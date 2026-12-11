@@ -1,0 +1,30 @@
+import { PLAYER_START } from "./world.js";
+
+export function createPlayer() {
+  return { ...PLAYER_START };
+}
+
+export function updatePlayer(player, input, deltaTime, wallAt) {
+  const dt = Math.min(deltaTime, 0.04);
+  player.angle += input.turn * 2.25 * dt;
+  player.angle += input.mouseDelta * 0.0024;
+
+  const forward = input.forward * 2.35 * dt;
+  const strafe = input.strafe * 2.35 * dt;
+  const dx = Math.cos(player.angle) * forward - Math.sin(player.angle) * strafe;
+  const dy = Math.sin(player.angle) * forward + Math.cos(player.angle) * strafe;
+  const radius = 0.19;
+
+  const blocked = (x, y) =>
+    wallAt(x - radius, y - radius) ||
+    wallAt(x + radius, y - radius) ||
+    wallAt(x - radius, y + radius) ||
+    wallAt(x + radius, y + radius);
+
+  if (!blocked(player.x + dx, player.y)) player.x += dx;
+  if (!blocked(player.x, player.y + dy)) player.y += dy;
+}
+
+export function distanceTo(player, object) {
+  return Math.hypot(object.x - player.x, object.y - player.y);
+}

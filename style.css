@@ -1,0 +1,100 @@
+:root {
+  color-scheme: dark;
+  --green: #00e84a;
+  --bright: #72ff9a;
+  --dim: #087a2b;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: var(--green);
+  font-family: Consolas, "Courier New", monospace;
+}
+body { cursor: crosshair; }
+#world {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  background: #000;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+#noteHint {
+  position: fixed;
+  left: 50%;
+  bottom: 5.5vh;
+  transform: translateX(-50%);
+  z-index: 3;
+  color: var(--bright);
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-shadow: 0 0 7px rgba(0, 255, 75, .7);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: hintPulse 1.8s steps(2, end) infinite;
+}
+#noteOverlay[hidden], #noteHint[hidden] { display: none; }
+#noteOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  background: #000;
+  color: var(--green);
+  cursor: default;
+}
+#noteRain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: .48;
+}
+.noteContent {
+  position: absolute;
+  left: max(8vw, 28px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(680px, 82vw);
+  pointer-events: none;
+  text-shadow: 0 0 8px rgba(0, 255, 75, .55);
+}
+.noteTitle {
+  margin-bottom: 28px;
+  color: var(--dim);
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+.noteText {
+  margin: 0;
+  min-height: 180px;
+  color: var(--bright);
+  font: 16px/1.9 Consolas, "Courier New", monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.noteText::after {
+  content: "█";
+  display: inline-block;
+  margin-left: 3px;
+  color: var(--green);
+  animation: cursorBlink .8s steps(2, end) infinite;
+}
+.noteFooter {
+  margin-top: 38px;
+  color: var(--dim);
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+@keyframes cursorBlink { 50% { opacity: 0; } }
+@keyframes hintPulse { 50% { opacity: .42; } }
+@media (max-width: 700px) {
+  .noteContent { left: 7vw; width: 86vw; }
+  .noteText { font-size: 13px; line-height: 1.8; }
+  .noteFooter { font-size: 8px; letter-spacing: 1px; }
+}

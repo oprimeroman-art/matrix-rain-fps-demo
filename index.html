@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="A walk through a forgotten node in a monochrome digital world.">
+  <title>DEAD NODE — Matrix Rain FPS</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <canvas id="world" aria-label="Игровой мир"></canvas>
+  <div id="noteHint" hidden>E — ПРОЧИТАТЬ ЗАПИСЬ</div>
+  <section id="noteOverlay" hidden aria-modal="true" role="dialog">
+    <canvas id="noteRain"></canvas>
+    <div class="noteContent">
+      <div id="noteTitle" class="noteTitle"></div>
+      <pre id="noteText" class="noteText"></pre>
+      <div class="noteFooter">ENTER — ДОЧИТАТЬ / ЗАКРЫТЬ&nbsp;&nbsp; ESC — ЗАКРЫТЬ</div>
+    </div>
+  </section>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
