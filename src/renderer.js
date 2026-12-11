@@ -15,7 +15,7 @@ const VS = [
 "uniform vec2 uDir;",
 "uniform float uPitch;",
 "uniform vec2 uProjection;",
-"uniform float uTime;",
+"uniform mediump float uTime;",
 "varying mediump vec2 vUV;",
 "varying mediump vec2 vLocal;",
 "varying mediump vec2 vSize;",
@@ -44,7 +44,7 @@ const VS = [
 const FS = [
 "precision mediump float;",
 "uniform sampler2D uRain;",
-"uniform float uTime;",
+"uniform mediump float uTime;",
 "uniform float uEchoActive;",
 "varying mediump vec2 vUV;",
 "varying mediump vec2 vLocal;",
