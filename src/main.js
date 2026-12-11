@@ -15,13 +15,15 @@ try {
 const reader = new NoteReader();
 const pressed = new Set();
 const foundRecords = new Set();
+let firstContact = false;
 let chapterComplete = false;
 
 function openInteraction(target) {
   if (target.type === "echo") {
     let title = "СУБЪЕКТ 07 // КОМНАТА НАБЛЮДЕНИЯ";
     let body;
-    if (foundRecords.size === 0) {
+    if (!firstContact) {
+      firstContact = true;
       body =
         "Ты всё-таки дошёл.\n\n" +
         "Не пытайся вспомнить моё лицо. Ты ещё не видел его по-настоящему.\n\n" +
