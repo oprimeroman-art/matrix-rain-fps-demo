@@ -31,13 +31,15 @@ Then open http://localhost:8000.
 - Higher-density rendering, scaled to the display up to 1920×1080
 - Human-scale desks, chairs, monitors, archive cabinets and server racks
 - Furniture blocks movement and is rendered in perspective
-- Interactive reception terminal, archive cabinet, server node and a discoverable message fragment
-- First contact is one continuous static 3D human echo with restrained anatomical proportions based on front, side and rear views: a smaller head, natural shoulders and torso, moderate waist and hips, long slim limbs, shaped hands and feet, and distinct front/back profiles; animated Matrix glyphs flow over the dark translucent surface
+- A dedicated observation chamber with the full-size 3D woman at its centre; she is a world character, not a floating note
+- The approved reference-derived mesh is used directly by the game renderer, with a fixed front-facing orientation toward the chamber entrance
+- Three records in the reception, archive and server room form the first exploration loop; bring them back to her to unlock the final conversation
+- The character's Matrix code becomes clearer as the three records are recovered
 - No HUD, health bar or ammo counter
 
 ## Direction
 
-A detective-like exploration game about noticing the structure behind the world. The player does not necessarily escape the Matrix — they discover that seeing it differently does not mean leaving it.
+A quiet first-person mystery about a woman who remembers previous visits to the same digital node. Explore the connected rooms, recover three records, return to the observation chamber and discover who left the route for you. No combat or conventional HUD.
 
 
 ## Human echo mesh

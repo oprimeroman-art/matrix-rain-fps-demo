@@ -14,6 +14,62 @@ try {
 }
 const reader = new NoteReader();
 const pressed = new Set();
+const foundRecords = new Set();
+let chapterComplete = false;
+
+function openInteraction(target) {
+  if (target.type === "echo") {
+    let title = "СУБЪЕКТ 07 // КОМНАТА НАБЛЮДЕНИЯ";
+    let body;
+    if (foundRecords.size === 0) {
+      body =
+        "Ты всё-таки дошёл.\n\n" +
+        "Не пытайся вспомнить моё лицо. Ты ещё не видел его по-настоящему.\n\n" +
+        "В узле есть три записи: в приёмной, архиве и серверной. Прочитай их. " +
+        "Они объяснят, почему я здесь. А потом мы поговорим о том, почему здесь ты.";
+    } else if (foundRecords.size < 3) {
+      body =
+        "Я чувствую, когда узел что-то вспоминает.\n\n" +
+        "Ты нашёл " + foundRecords.size + " из трёх записей. Остальные ещё здесь.\n\n" +
+        "Не торопись. В этот раз у нас есть время.";
+    } else {
+      chapterComplete = true;
+      title = "СУБЪЕКТ 07 // СИНХРОНИЗАЦИЯ ЗАВЕРШЕНА";
+      body =
+        "Теперь ты видел все три записи.\n\n" +
+        "Они не рассказывают, кто я. Они показывают, что ты уже приходил сюда. " +
+        "Каждый раз ты оставлял мне новый маршрут и каждый раз забывал, зачем.\n\n" +
+        "Я не запись. Я помню предыдущие попытки.\n\n" +
+        "Вернись в приёмную. Терминал наконец покажет, кто отправил последнее сообщение.";
+    }
+    reader.open({ ...target, title, body });
+  } else if (target.id === "reception-terminal" && chapterComplete) {
+    reader.open({
+      ...target,
+      title: "ПРИЁМНАЯ // ПРОТОКОЛ ОПЕРАТОРА",
+      body:
+        "ОПЕРАТОР: ТЕКУЩИЙ ПОЛЬЗОВАТЕЛЬ\n" +
+        "СЕАНСЫ: 03\n" +
+        "ПАМЯТЬ: СБРОШЕНА\n" +
+        "МАРШРУТ: ВОССТАНОВЛЕН\n\n" +
+        "ПОСЛЕДНЯЯ КОМАНДА:\n" +
+        "\"Не показывать ему выход. Пусть сначала найдёт её.\"\n\n" +
+        "АВТОР: ТЕКУЩИЙ ОПЕРАТОР\n\n" +
+        "ВХОДЯЩИЙ ПАКЕТ — 00:00:01\n" +
+        "Источник: КОМНАТА НАБЛЮДЕНИЯ\n\n" +
+        "\"Теперь ты знаешь, что дверь не заперта.\""
+    });
+  } else {
+    const isNew = !foundRecords.has(target.id);
+    foundRecords.add(target.id);
+    const count = foundRecords.size;
+    const suffix = isNew
+      ? "\n\nЗАПИСИ ВОССТАНОВЛЕНО: " + count + " / 3"
+      : "\n\nЭТА ЗАПИСЬ УЖЕ БЫЛА ПРОЧИТАНА.";
+    reader.open({ ...target, body: target.body + suffix });
+  }
+  if (document.pointerLockElement === canvas) document.exitPointerLock();
+}
 
 let mouseDelta = 0;
 let mouseDeltaY = 0;
@@ -45,8 +101,7 @@ window.addEventListener("keydown", (event) => {
 
   if (event.code === "KeyE" && nearbyTarget) {
     pressed.clear();
-    reader.open(nearbyTarget);
-    if (document.pointerLockElement === canvas) document.exitPointerLock();
+    openInteraction(nearbyTarget);
     return;
   }
 
@@ -141,7 +196,8 @@ function frame(now) {
     NOTES,
     FURNITURE,
     now / 1000,
-    nearbyTarget?.type === "echo" ? nearbyTarget : null
+    nearbyTarget?.type === "echo" ? nearbyTarget : null,
+    foundRecords.size / 3
   );
   requestAnimationFrame(frame);
 }

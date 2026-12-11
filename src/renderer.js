@@ -1,5 +1,5 @@
 import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js";
-import { ECHO_VERTEX_COUNT, ECHO_INDEX_COUNT, ECHO_POSITION_SCALE, ECHO_UV_SCALE, ECHO_MESH_DATA } from "./echo-human.js";
+import { ECHO_VERTEX_COUNT, ECHO_INDEX_COUNT, ECHO_POSITION_SCALE, ECHO_UV_SCALE, ECHO_MESH_DATA } from "../character-lab/tpose-mesh.js";
 
 // One metric coordinate system, one perspective projection, real depth testing.
 const T = 512;
@@ -47,6 +47,7 @@ const FS = [
 "uniform sampler2D uRain;",
 "uniform mediump float uTime;",
 "uniform float uEchoActive;",
+"uniform float uEchoProgress;",
 "varying mediump vec2 vUV;",
 "varying mediump vec2 vLocal;",
 "varying mediump vec2 vSize;",
@@ -90,9 +91,10 @@ const FS = [
 "   float spineCode=back*smoothstep(0.38,0.86,vUV.y)*(1.0-smoothstep(0.86,1.0,vUV.y));",
 "   float pulse=0.90+0.10*sin(uTime*2.2+vUV.y*8.0);",
 "   float active=0.86+uEchoActive*0.24;",
+"   float restored=0.58+uEchoProgress*0.22;",
 "   vec3 body=vec3(0.0,0.006,0.001);",
-"   vec3 data=vec3(0.0,0.39,0.022)*(glyph*0.94+glyphFine*0.32+scan*0.16+faceCode*0.22+spineCode*0.25);",
-"   vec3 edge=vec3(0.0,0.38,0.018)*rim;",
+"   vec3 data=vec3(0.0,0.39,0.022)*(glyph*0.94+glyphFine*0.32+scan*0.16+faceCode*0.22+spineCode*0.25)*restored;",
+"   vec3 edge=vec3(0.0,0.38,0.018)*rim*(0.78+uEchoProgress*0.22);",
 "   vec3 color=(body+data+edge)*pulse*active*light;",
 "   float alpha=clamp(0.88+rim*0.08+glyph*0.03,0.88,0.98);",
 "   gl_FragColor=vec4(color,alpha);",
@@ -153,7 +155,7 @@ function decodeEchoSource(){
 function buildEchoMesh(note,player){
   const source=decodeEchoSource(), src=source.packed;
   const out=new Float32Array(ECHO_VERTEX_COUNT*13);
-  const facing=[player.x-note.x,player.y-note.y,0];
+  const facing=note.facing ? [note.facing[0],note.facing[1],0] : [player.x-note.x,player.y-note.y,0];
   if(Math.hypot(facing[0],facing[1])<0.001)facing[0]=1;
   const forward=normalize3(facing);
   const right=[-forward[1],forward[0],0];
@@ -209,7 +211,7 @@ export class MatrixRenderer{
     if(!gl)throw Error("Для игры требуется WebGL.");
     this.gl=gl; this.p=program(gl); gl.useProgram(this.p);
     this.attributes=["aPos","aUV","aLocal","aSize","aKind","aNormal"].map(n=>gl.getAttribLocation(this.p,n));
-    this.uniforms=Object.fromEntries(["uEye","uDir","uPitch","uProjection","uRain","uTime","uEchoActive"].map(n=>[n,gl.getUniformLocation(this.p,n)]));
+    this.uniforms=Object.fromEntries(["uEye","uDir","uPitch","uProjection","uRain","uTime","uEchoActive","uEchoProgress"].map(n=>[n,gl.getUniformLocation(this.p,n)]));
     this.sceneBuffer=gl.createBuffer(); this.noteBuffer=gl.createBuffer(); this.echoBuffer=gl.createBuffer(); this.echoIndexBuffer=gl.createBuffer(); this.sceneCount=0; this.echoCount=0; this.echoIndexCount=0; this.echoId=null;
     this.texture=document.createElement("canvas"); this.texture.width=T; this.texture.height=T;
     this.texCtx=this.texture.getContext("2d"); this.tex=gl.createTexture();
@@ -264,7 +266,7 @@ export class MatrixRenderer{
       gl.vertexAttribPointer(loc,sizes[i],gl.FLOAT,false,52,offsets[i]*4);
     });
   }
-  render(player,notes,furniture,time,nearbyNote){
+  render(player,notes,furniture,time,nearbyNote,echoProgress=0){
     const gl=this.gl;
     this.rain(time);
     if(!this.sceneCount){
@@ -294,6 +296,7 @@ export class MatrixRenderer{
     gl.uniform1f(this.uniforms.uPitch,player.pitch||0);
     gl.uniform1f(this.uniforms.uTime,time);
     gl.uniform1f(this.uniforms.uEchoActive,nearbyNote?.id===this.echoId?1:0);
+    gl.uniform1f(this.uniforms.uEchoProgress,Math.max(0,Math.min(1,echoProgress)));
     gl.uniform2f(this.uniforms.uProjection,fy/aspect,fy);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     this.bind(this.sceneBuffer);
