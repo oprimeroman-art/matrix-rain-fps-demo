@@ -1,4 +1,5 @@
 import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js";
+import { ECHO_VERTEX_COUNT, ECHO_INDEX_COUNT, ECHO_POSITION_SCALE, ECHO_UV_SCALE, ECHO_MESH_DATA } from "./echo-human.js";
 
 // One metric coordinate system, one perspective projection, real depth testing.
 const T = 512;
@@ -75,21 +76,24 @@ const FS = [
 " }else if(vKind<5.5){",
 "   vec3 N=normalize(vNormal);",
 "   vec3 V=normalize(vViewDir);",
-"   float diffuse=0.20+0.55*max(dot(N,normalize(vec3(-0.35,-0.5,0.78))),0.0);",
-"   float rim=pow(1.0-max(dot(N,V),0.0),2.15);",
-"   float rain=texture2D(uRain,vUV*vec2(1.35,1.65)+vec2(0.0,uTime*0.018)).g;",
-"   float glyph=smoothstep(0.24,0.78,rain);",
-"   float gridU=1.0-smoothstep(0.0,0.035,abs(fract(vUV.x*18.0)-0.5));",
-"   float gridV=1.0-smoothstep(0.0,0.035,abs(fract(vUV.y*24.0)-0.5));",
-"   float grid=max(gridU,gridV);",
-"   vec3 base=vec3(0.0,0.012,0.002)*(0.65+diffuse);",
-"   vec3 glow=vec3(0.0,0.145,0.016)*(rim*1.25+glyph*0.52+grid*0.12);",
-"   float scan=step(0.94,fract(vUV.y*31.0-uTime*0.52));",
-"   glow+=vec3(0.0,0.055,0.006)*scan;",
-"   float alpha=clamp(0.56+rim*0.22+glyph*0.10,0.56,0.86);",
-"   gl_FragColor=vec4((base+glow)*light,alpha);",
+"   float facing=max(dot(N,V),0.0);",
+"   float rim=pow(1.0-facing,2.7);",
+"   vec2 flowUV=vec2(vUV.x*2.45,vUV.y*1.45+uTime*0.045);",
+"   float rain=texture2D(uRain,flowUV).g;",
+"   float rainFine=texture2D(uRain,flowUV*vec2(1.65,1.12)+vec2(0.17,uTime*0.021)).g;",
+"   float glyph=smoothstep(0.055,0.43,rain);",
+"   float glyphFine=smoothstep(0.09,0.55,rainFine);",
+"   float scan=step(0.965,fract(vUV.y*46.0-uTime*0.34));",
+"   float pulse=0.88+0.12*sin(uTime*2.2+vUV.y*8.0);",
+"   float active=0.86+uEchoActive*0.24;",
+"   vec3 body=vec3(0.0,0.0045,0.0008);",
+"   vec3 data=vec3(0.0,0.20,0.012)*(glyph*0.78+glyphFine*0.24+scan*0.12);",
+"   vec3 edge=vec3(0.0,0.17,0.009)*rim;",
+"   vec3 color=(body+data+edge)*pulse*active*light;",
+"   float alpha=clamp(0.84+rim*0.08+glyph*0.04,0.84,0.96);",
+"   gl_FragColor=vec4(color,alpha);",
 "   return;",
-" }else{",
+" }else{",,
 "   float pulse=0.78+0.15*sin(uTime*2.7)+0.07*sin(uTime*8.1+vUV.y*12.0);",
 "   float active=0.82+uEchoActive*0.28;",
 "   float flicker=0.93+0.07*sin(uTime*13.0+vUV.y*19.0);",
@@ -131,103 +135,42 @@ function face(out,a,b,c,d,kind,uvOrigin=null){
     out.push(...v,origin[0]+q[0]*w/2.5,origin[1]+q[1]*h/2.5,...q,w,h,kind,...normal);
   }
 }
-function meshVertex(out,p,uv,normal,kind){
-  out.push(p[0],p[1],p[2],uv[0],uv[1],uv[0],uv[1],1,1,kind,normal[0],normal[1],normal[2]);
-}
-function meshTriangle(out,a,b,c,na,nb,nc,ua,ub,uc,kind){
-  meshVertex(out,a,ua,na,kind);meshVertex(out,b,ub,nb,kind);meshVertex(out,c,uc,nc,kind);
-}
-function echoPoint(note,right,forward,p){
-  return [note.x+right[0]*p[0]+forward[0]*p[1],note.y+right[1]*p[0]+forward[1]*p[1],p[2]];
-}
-function echoNormal(right,forward,n){
-  return normalize3([right[0]*n[0]+forward[0]*n[1],right[1]*n[0]+forward[1]*n[1],n[2]]);
-}
-function addEchoSphere(out,note,right,forward,center,radii,kind=5,segments=16,rings=10){
-  const point=(v,u)=>{
-    const theta=v*Math.PI,phi=u*Math.PI*2;
-    const sn=Math.sin(theta);
-    const local=[radii[0]*sn*Math.cos(phi),radii[1]*sn*Math.sin(phi),radii[2]*Math.cos(theta)];
-    const normal=normalize3([sn*Math.cos(phi)/radii[0],sn*Math.sin(phi)/radii[1],Math.cos(theta)/radii[2]]);
-    return {p:echoPoint(note,right,forward,[center[0]+local[0],center[1]+local[1],center[2]+local[2]]),n:echoNormal(right,forward,normal),uv:[u,1-v]};
-  };
-  for(let y=0;y<rings;y++)for(let x=0;x<segments;x++){
-    const u0=x/segments,u1=(x+1)/segments,v0=y/rings,v1=(y+1)/rings;
-    const a=point(v0,u0),b=point(v0,u1),c=point(v1,u1),d=point(v1,u0);
-    meshTriangle(out,a.p,b.p,c.p,a.n,b.n,c.n,a.uv,b.uv,c.uv,kind);
-    meshTriangle(out,a.p,c.p,d.p,a.n,c.n,d.n,a.uv,c.uv,d.uv,kind);
-  }
-}
-function addEchoTube(out,note,right,forward,start,end,r0,r1,kind=5,sides=9){
-  const A=echoPoint(note,right,forward,start),B=echoPoint(note,right,forward,end);
-  const axis=normalize3(sub3(B,A));
-  const reference=Math.abs(axis[2])<0.92?[0,0,1]:[0,1,0];
-  const u=normalize3(cross3(axis,reference)),v=normalize3(cross3(axis,u));
-  const rings=[];
-  for(let j=0;j<=sides;j++){
-    const angle=j/sides*Math.PI*2, radial=normalize3([u[0]*Math.cos(angle)+v[0]*Math.sin(angle),u[1]*Math.cos(angle)+v[1]*Math.sin(angle),u[2]*Math.cos(angle)+v[2]*Math.sin(angle)]);
-    const row=[];
-    for(let i=0;i<=1;i++){
-      const t=i, radius=r0+(r1-r0)*t;
-      row.push({p:[A[0]+(B[0]-A[0])*t+radial[0]*radius,A[1]+(B[1]-A[1])*t+radial[1]*radius,A[2]+(B[2]-A[2])*t+radial[2]*radius],n:radial,uv:[j/sides,t]});
-    }
-    rings.push(row);
-  }
-  for(let j=0;j<sides;j++){
-    const a=rings[j][0],b=rings[j+1][0],c=rings[j+1][1],d=rings[j][1];
-    const A1=rings[j][1],B1=rings[j+1][1];
-    meshTriangle(out,a.p,b.p,B1.p,a.n,b.n,B1.n,a.uv,b.uv,B1.uv,kind);
-    meshTriangle(out,a.p,B1.p,A1.p,a.n,B1.n,A1.n,a.uv,B1.uv,A1.uv,kind);
-  }
+let echoSource=null;
+function decodeEchoSource(){
+  if(echoSource)return echoSource;
+  const binary=atob(ECHO_MESH_DATA);
+  const bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  const packed=new Int16Array(bytes.buffer,0,ECHO_VERTEX_COUNT*8);
+  const indices=new Uint16Array(bytes.buffer,ECHO_VERTEX_COUNT*16,ECHO_INDEX_COUNT);
+  echoSource={packed,indices};
+  return echoSource;
 }
 function buildEchoMesh(note,player){
-  const out=[];
-  const forward=normalize3([player.x-note.x,player.y-note.y,0]);
+  const source=decodeEchoSource(), src=source.packed;
+  const out=new Float32Array(ECHO_VERTEX_COUNT*13);
+  const facing=[player.x-note.x,player.y-note.y,0];
+  if(Math.hypot(facing[0],facing[1])<0.001)facing[0]=1;
+  const forward=normalize3(facing);
   const right=[-forward[1],forward[0],0];
-  const shell=(c,r)=>addEchoSphere(out,note,right,forward,c,r,5,18,12);
-  const limb=(a,b,r0,r1)=>addEchoTube(out,note,right,forward,a,b,r0,r1,5,10);
-  const line=(a,b,r=0.008)=>addEchoTube(out,note,right,forward,a,b,r,r,6,7);
-
-  // A dark glass-like body assembled from real intersecting volumes.
-  shell([0,0,1.665],[0.12,0.115,0.145]);
-  limb([0,0,1.48],[0,0,1.535],0.067,0.07);
-  shell([0,0,1.17],[0.215,0.14,0.255]);
-  shell([0,-0.005,0.965],[0.158,0.12,0.17]);
-  shell([0,0,0.785],[0.195,0.14,0.135]);
-
-  for(const side of [-1,1]){
-    shell([side*0.215,0,1.345],[0.095,0.105,0.105]);
-    limb([side*0.22,0,1.34],[side*0.315,-0.015,1.085],0.074,0.054);
-    shell([side*0.315,-0.015,1.085],[0.06,0.065,0.065]);
-    limb([side*0.315,-0.015,1.085],[side*0.275,0.035,0.835],0.054,0.036);
-    shell([side*0.275,0.045,0.785],[0.052,0.06,0.075]);
-
-    limb([side*0.105,0,0.735],[side*0.125,0,0.425],0.086,0.065);
-    shell([side*0.125,0,0.425],[0.068,0.075,0.075]);
-    limb([side*0.125,0,0.425],[side*0.13,-0.005,0.135],0.061,0.041);
-    shell([side*0.13,0.065,0.075],[0.068,0.145,0.058]);
-
-    // Bright conduits run through the limbs, not around a flat silhouette.
-    line([side*0.245,0.075,1.28],[side*0.305,0.055,1.095],0.007);
-    line([side*0.30,0.075,1.03],[side*0.275,0.082,0.85],0.006);
-    line([side*0.115,0.082,0.68],[side*0.125,0.078,0.45],0.007);
-    line([side*0.125,0.078,0.39],[side*0.13,0.058,0.16],0.006);
+  for(let i=0;i<ECHO_VERTEX_COUNT;i++){
+    const a=i*8,o=i*13;
+    const x=src[a]/ECHO_POSITION_SCALE;
+    const y=src[a+1]/ECHO_POSITION_SCALE;
+    const z=src[a+2]/ECHO_POSITION_SCALE;
+    const nx=src[a+3]/32767,ny=src[a+4]/32767,nz=src[a+5]/32767;
+    out[o]=note.x+right[0]*x+forward[0]*y;
+    out[o+1]=note.y+right[1]*x+forward[1]*y;
+    out[o+2]=z;
+    const u=src[a+6]/ECHO_UV_SCALE,v=src[a+7]/ECHO_UV_SCALE;
+    out[o+3]=u;out[o+4]=v;
+    out[o+5]=u;out[o+6]=v;
+    out[o+7]=1;out[o+8]=1;out[o+9]=5;
+    out[o+10]=right[0]*nx+forward[0]*ny;
+    out[o+11]=right[1]*nx+forward[1]*ny;
+    out[o+12]=nz;
   }
-
-  // The face remains deliberately blank; only a thin signal slit is visible.
-  line([-0.072,0.104,1.68],[0.072,0.104,1.68],0.0065);
-  line([-0.19,0.095,1.36],[0.19,0.095,1.36],0.008);
-  line([-0.135,0.132,1.205],[0.135,0.132,1.205],0.008);
-  line([0,0.138,1.32],[0,0.132,0.86],0.006);
-  line([-0.12,0.115,0.985],[0.12,0.115,0.985],0.007);
-  line([-0.15,0.115,0.81],[0.15,0.115,0.81],0.007);
-
-  for(let i=0;i<5;i++){
-    const z=1.27-i*0.055;
-    const x=(i%2===0?-1:1)*(0.055+(i%3)*0.018);
-    line([x,0.137,z],[x+0.028,0.137,z],0.0038);
-  }
-  return new Float32Array(out);
+  return {vertices:out,indices:source.indices};
 }
 function boxFaces(out,b){
   const x=b.minX,X=b.maxX,y=b.minY,Y=b.maxY,z=b.z0,Z=b.z1;
@@ -263,7 +206,7 @@ export class MatrixRenderer{
     this.gl=gl; this.p=program(gl); gl.useProgram(this.p);
     this.attributes=["aPos","aUV","aLocal","aSize","aKind","aNormal"].map(n=>gl.getAttribLocation(this.p,n));
     this.uniforms=Object.fromEntries(["uEye","uDir","uPitch","uProjection","uRain","uTime","uEchoActive"].map(n=>[n,gl.getUniformLocation(this.p,n)]));
-    this.sceneBuffer=gl.createBuffer(); this.noteBuffer=gl.createBuffer(); this.echoBuffer=gl.createBuffer(); this.sceneCount=0; this.echoCount=0; this.echoId=null;
+    this.sceneBuffer=gl.createBuffer(); this.noteBuffer=gl.createBuffer(); this.echoBuffer=gl.createBuffer(); this.echoIndexBuffer=gl.createBuffer(); this.sceneCount=0; this.echoCount=0; this.echoIndexCount=0; this.echoId=null;
     this.texture=document.createElement("canvas"); this.texture.width=T; this.texture.height=T;
     this.texCtx=this.texture.getContext("2d"); this.tex=gl.createTexture();
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,this.tex);
@@ -331,8 +274,11 @@ export class MatrixRenderer{
       if(echo){
         const model=buildEchoMesh(echo,player);
         gl.bindBuffer(gl.ARRAY_BUFFER,this.echoBuffer);
-        gl.bufferData(gl.ARRAY_BUFFER,model,gl.STATIC_DRAW);
-        this.echoCount=model.length/13;
+        gl.bufferData(gl.ARRAY_BUFFER,model.vertices,gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.echoIndexBuffer);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,model.indices,gl.STATIC_DRAW);
+        this.echoCount=ECHO_VERTEX_COUNT;
+        this.echoIndexCount=model.indices.length;
         this.echoId=echo.id;
       }
     }
@@ -363,6 +309,7 @@ export class MatrixRenderer{
     }
     if(this.echoCount){
       this.bind(this.echoBuffer);
-      gl.drawArrays(gl.TRIANGLES,0,this.echoCount);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.echoIndexBuffer);
+      gl.drawElements(gl.TRIANGLES,this.echoIndexCount,gl.UNSIGNED_SHORT,0);
     }
   }}
