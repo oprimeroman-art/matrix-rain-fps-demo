@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#020704">
+  <title>Human Echo — Character Lab</title>
+  <link rel="stylesheet" href="./lab.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">DEAD NODE / MODEL WORKSHOP 01</div>
+        <h1>HUMAN ECHO</h1>
+        <p>Отдельная мастерская модели. Без игровой камеры, комнаты и перспективных искажений.</p>
+      </div>
+      <a class="back" href="../">Вернуться в игру <span>↗</span></a>
+    </header>
+    <main class="layout">
+      <aside class="reference">
+        <div class="section-label"><span>01</span> ОРИГИНАЛЬНЫЙ РЕФЕРЕНС</div>
+        <img src="./reference.jpg" alt="Референс персонажа: вид спереди, сбоку и сзади">
+        <div class="ref-note">
+          <b>ЦЕЛЬ</b>
+          <p>Повторить пропорции и читаемую анатомию. Не копировать свет и детали буквально.</p>
+        </div>
+        <div class="metrics" id="metrics">
+          <div><span>HEIGHT</span><b>—</b></div>
+          <div><span>SHOULDERS</span><b>—</b></div>
+          <div><span>WAIST</span><b>—</b></div>
+          <div><span>HIPS</span><b>—</b></div>
+        </div>
+      </aside>
+      <section class="workbench">
+        <div class="section-label"><span>02</span> ТЕКУЩАЯ 3D-МОДЕЛЬ</div>
+        <div class="toolbar">
+          <div class="modes">
+            <button class="active" data-mode="shape">АНАТОМИЯ</button>
+            <button data-mode="matrix">МАТРИЦА</button>
+            <button id="wire">КАРКАС</button>
+          </div>
+          <button id="reset" class="reset">СБРОСИТЬ РАКУРСЫ</button>
+        </div>
+        <div class="views">
+          <canvas id="model" aria-label="Три ортографических ракурса 3D модели"></canvas>
+          <div class="view-label front">FRONT <small>спереди</small></div>
+          <div class="view-label side">PROFILE <small>сбоку</small></div>
+          <div class="view-label back">BACK <small>сзади</small></div>
+          <div class="divider d1"></div><div class="divider d2"></div>
+          <div class="loading" id="loading">ЗАГРУЗКА МОДЕЛИ…</div>
+        </div>
+        <div class="hint">
+          <span>ЛКМ + движение — вращать отдельный ракурс</span>
+          <span>Колесо — масштаб</span>
+        </div>
+        <div class="bottom-note">
+          <span class="dot"></span>
+          <span>Ортографическая камера · единый масштаб по высоте · без перспективы</span>
+        </div>
+      </section>
+    </main>
+    <footer><span>CHARACTER LAB / BUILD 01</span><span>Лаборатория работает отдельно от игрового интерфейса</span></footer>
+  </div>
+  <script type="module" src="./lab.js"></script>
+</body>
+</html>

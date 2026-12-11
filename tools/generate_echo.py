@@ -6,7 +6,7 @@ from scipy.ndimage import map_coordinates, label
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "src" / "echo-human.js"
-STEP = 0.012
+STEP = 0.010
 
 x=np.arange(-.39,.391,STEP,dtype=np.float32)
 y=np.arange(-.27,.271,STEP,dtype=np.float32)
@@ -34,9 +34,9 @@ def union(a,b,k=.021):
 
 # Cross-sections are intentionally restrained. +Y is the front, -Y is the back.
 zk=np.array([.675,.715,.765,.815,.865,.915,.965,1.015,1.075,1.135,1.195,1.255,1.315,1.365,1.405,1.445],np.float32)
-rxk=np.array([.105,.135,.164,.177,.169,.148,.129,.121,.126,.137,.151,.164,.177,.187,.167,.095],np.float32)
-frontk=np.array([.071,.087,.103,.112,.105,.093,.081,.075,.078,.086,.098,.105,.101,.092,.075,.052],np.float32)
-backk=np.array([.078,.098,.119,.128,.119,.104,.091,.083,.086,.092,.096,.095,.089,.080,.069,.050],np.float32)
+rxk=np.array([.095,.125,.158,.176,.168,.145,.122,.113,.117,.129,.145,.160,.172,.177,.151,.083],np.float32)
+frontk=np.array([.060,.073,.085,.092,.088,.078,.068,.064,.067,.074,.084,.098,.106,.096,.075,.052],np.float32)
+backk=np.array([.068,.082,.096,.103,.098,.087,.077,.071,.073,.078,.082,.090,.112,.120,.086,.052],np.float32)
 cyk=np.array([-.004,-.004,-.006,-.007,-.006,-.003,0,0,.001,.002,.002,.001,0,0,0,0],np.float32)
 rx=np.interp(z,zk,rxk)[:,None,None]
 fd=np.interp(z,zk,frontk)[:,None,None]
@@ -45,57 +45,66 @@ cy=np.interp(z,zk,cyk)[:,None,None]
 depth=np.where(Y>=cy,fd,bd)
 q=np.sqrt((X/np.maximum(rx,1e-5))**2+((Y-cy)/np.maximum(depth,1e-5))**2)
 radial=(q-1)*np.minimum(rx,depth)
-vertical=np.maximum(zk[0]-Z,Z-zk[-1])
+lower=.675+.105*np.power(np.clip(np.abs(X)/np.maximum(rx,1e-5),0,1),1.55)
+upper=1.445-.045*np.clip(np.abs(X)/np.maximum(rx,1e-5),0,1)
+vertical=np.maximum(lower-Z,Z-upper)
 field=np.maximum(radial,vertical)
 
 # Neck, head and profile features. The face points toward +Y.
 head=[
- cap((0,0,1.405),(0,0,1.555),.040,.044),
- ell(0,-.002,1.665,.073,.078,.100),       # cranium
- ell(0,.018,1.602,.055,.061,.055),        # jaw and chin
- ell(0,.079,1.642,.011,.024,.016),        # nose
- ell(-.071,-.002,1.645,.011,.018,.024),   # ears
- ell(.071,-.002,1.645,.011,.018,.024),
+ cap((0,0,1.405),(0,0,1.555),.032,.035),
+ ell(0,-.002,1.665,.066,.070,.091),       # cranium
+ ell(0,.018,1.606,.050,.055,.047),        # jaw and chin
+ ell(0,.075,1.644,.010,.020,.014),        # nose
+ ell(-.064,-.002,1.646,.009,.015,.020),   # ears
+ ell(.064,-.002,1.646,.009,.015,.020),
+ ell(0,.055,1.682,.038,.018,.014),        # brow plane
 ]
 for p in head: field=union(field,p,.019)
 
 # Subtle chest volume: enough to read as a body, not exaggerated spheres.
 for side in (-1,1):
-    field=union(field,ell(side*.061,.094,1.222,.045,.024,.047),.012)
+    field=union(field,ell(side*.055,.101,1.222,.036,.015,.038),.012)
 
 # Shoulders, arms, wrists and palms. Hands reach the upper thigh.
 for side in (-1,1):
     parts=[
-      ell(side*.158,0,1.365,.058,.057,.063),
-      cap((side*.174,0,1.355),(side*.207,-.002,1.015),.037,.029),
-      ell(side*.207,-.002,1.005,.030,.031,.034),
-      cap((side*.207,-.002,1.005),(side*.229,.010,.705),.028,.020),
-      cap((side*.229,.010,.705),(side*.232,.018,.670),.020,.018),
-      ell(side*.232,.030,.626,.022,.028,.043),
+      ell(side*.150,0,1.365,.049,.048,.052),
+      cap((side*.168,0,1.355),(side*.255,-.002,1.075),.032,.025),
+      ell(side*.255,-.002,1.065,.026,.027,.030),
+      cap((side*.255,-.002,1.065),(side*.345,.010,.735),.024,.016),
+      cap((side*.345,.010,.735),(side*.355,.018,.690),.016,.014),
+      ell(side*.355,.030,.658,.019,.022,.034),
     ]
     for p in parts: field=union(field,p,.018)
     lengths=(.073,.084,.081,.067)
     for j,length in enumerate(lengths):
-        fx=side*(.216+j*.010)
+        fx=side*(.342+j*.008)
         spread=side*(j-1.5)*.003
-        field=union(field,cap((fx,.041,.606),(fx+spread,.045,.606-length),.0068,.0055),.008)
-    field=union(field,cap((side*.215,.028,.642),(side*.194,.050,.594),.010,.0075),.009)
+        field=union(field,cap((fx,.041,.642),(fx+spread,.045,.642-length*.78),.0058,.0048),.008)
+    field=union(field,cap((side*.352,.028,.670),(side*.318,.050,.615),.011,.008),.013)
 
 # Long, slim legs with shaped knees and calves, narrow ankles and small feet.
 for side in (-1,1):
     parts=[
-      cap((side*.087,-.004,.755),(side*.078,-.004,.455),.050,.037),
-      ell(side*.078,-.004,.445,.038,.040,.043),
-      cap((side*.078,-.004,.445),(side*.058,.002,.275),.036,.029),
-      cap((side*.058,.002,.275),(side*.052,.006,.105),.029,.019),
-      ell(side*.052,.010,.096,.020,.024,.031),
-      ell(side*.052,.055,.052,.032,.078,.029),
-      cap((side*.052,.105,.043),(side*.052,.132,.040),.022,.016),
+      cap((side*.080,-.004,.755),(side*.068,-.004,.455),.050,.036),
+      ell(side*.068,-.004,.445,.037,.039,.041),
+      cap((side*.068,-.004,.445),(side*.050,.002,.285),.036,.030),
+      cap((side*.050,.002,.285),(side*.046,.006,.105),.030,.018),
+      ell(side*.046,.010,.096,.018,.021,.028),
+      ell(side*.046,.052,.050,.029,.070,.025),
+      cap((side*.046,.100,.042),(side*.046,.126,.039),.019,.014),
     ]
     for p in parts: field=union(field,p,.018)
 
 components,count=label(field<0)
-if count!=1: raise RuntimeError(f"Expected one connected human surface, got {count}")
+if count!=1:
+    import numpy as np
+    for k in range(1,count+1):
+        q=np.argwhere(components==k)
+        lo=q.min(axis=0);hi=q.max(axis=0)
+        print("COMP",k,"voxels",len(q),"z",float(z[lo[0]]),float(z[hi[0]]),"y",float(y[lo[1]]),float(y[hi[1]]),"x",float(x[lo[2]]),float(x[hi[2]]))
+    raise RuntimeError(f"Expected one connected human surface, got {count}")
 raw,faces,_,_=marching_cubes(field,0,spacing=(STEP,STEP,STEP),allow_degenerate=False)
 coords=raw.T/STEP
 gz,gy,gx=np.gradient(field,STEP,STEP,STEP)

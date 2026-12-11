@@ -45,3 +45,9 @@ A detective-like exploration game about noticing the structure behind the world.
 The static human surface is generated offline from a smooth anatomical volume. To regenerate it after editing tools/generate_echo.py, install numpy, scipy and scikit-image, then run: 
 
 python tools/generate_echo.py
+
+## Character lab
+
+A standalone anatomy viewer lives in the character-lab folder. It shows the reference beside front, profile and rear orthographic views of the current mesh. Drag within each view to rotate it; use the wheel to zoom. The lab is separate from the playable game interface.
+
+Public browser route: https://oprimeroman-art.github.io/matrix-rain-fps-demo/character-lab/
