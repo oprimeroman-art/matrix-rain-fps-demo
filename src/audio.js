@@ -26,19 +26,59 @@ export class Soundscape{
     gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),t+.012);
     gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
     osc.connect(gain);gain.connect(this.master);
+    osc.onended=()=>{osc.disconnect();gain.disconnect();};
     osc.start(t);osc.stop(t+duration+.03);
+  }
+  noise(duration=.12,volume=.025,freq=900,when=0){
+    if(!this.ensure())return;
+    const c=this.ctx,t=c.currentTime+when;
+    const frames=Math.ceil(c.sampleRate*duration);
+    const buffer=c.createBuffer(1,frames,c.sampleRate),samples=buffer.getChannelData(0);
+    for(let i=0;i<frames;i++)samples[i]=(Math.random()*2-1)*Math.pow(1-i/frames,1.7);
+    const source=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain();
+    source.buffer=buffer;filter.type="bandpass";filter.frequency.value=freq;filter.Q.value=.7;
+    gain.gain.value=volume;source.connect(filter);filter.connect(gain);gain.connect(this.master);
+    source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();};
+    source.start(t);
+  }
+  sweep(from,to,duration=.24,volume=.035,type="triangle",when=0){
+    if(!this.ensure())return;
+    const c=this.ctx,t=c.currentTime+when,osc=c.createOscillator(),gain=c.createGain();
+    osc.type=type;osc.frequency.setValueAtTime(from,t);osc.frequency.exponentialRampToValueAtTime(to,t+duration);
+    gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(volume,t+.018);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+    osc.connect(gain);gain.connect(this.master);
+    osc.onended=()=>{osc.disconnect();gain.disconnect();};
+    osc.start(t);osc.stop(t+duration+.01);
   }
   cue(name){
     if(!this.ensure())return;
-    if(name==="paper"){
+    if(name==="screen-on"){
+      this.noise(.09,.035,1800);this.sweep(180,720,.16,.026,"triangle");
+    }else if(name==="screen-off"){
+      this.sweep(440,70,.15,.022);this.noise(.08,.017,800);
+    }else if(name==="pickup"){
+      this.tone(520,.065,"triangle",.030);this.tone(780,.09,"triangle",.025,.045);
+    }else if(name==="shift"){
+      this.noise(.36,.045,160);this.sweep(95,32,.48,.045,"sine");
+      this.noise(.08,.018,1800,.13);this.noise(.10,.015,1300,.31);
+    }else if(name==="ada-disappear"){
+      this.sweep(920,110,.48,.028,"sine");this.noise(.24,.026,2100);
+    }else if(name==="ada-appear"){
+      this.sweep(110,660,.38,.023,"sine");this.noise(.19,.019,1300);
+    }else if(name==="flicker"){
+      this.noise(.055,.027,2200);this.tone(82,.09,"triangle",.025);
+    }else if(name==="paper"){
+      this.noise(.10,.023,1600);
       this.tone(620,.035,"square",.018);
       this.tone(390,.055,"triangle",.014,.045);
     }else if(name==="glitch"){
+      this.noise(.19,.065,1400);this.noise(.06,.040,2500,.17);
       this.tone(92,.16,"sawtooth",.055);
       this.tone(47,.28,"square",.028,.04);
       this.tone(740,.045,"square",.018,.22);
     }else if(name==="terminal"){
-      this.tone(58,.55,"sine",.035);
+      this.noise(.04,.023,1000);this.tone(58,.55,"sine",.035);
       this.tone(116,.36,"triangle",.018,.12);
     }else if(name==="glass"){
       this.tone(880,.34,"sine",.022);

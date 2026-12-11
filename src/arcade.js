@@ -16,11 +16,12 @@ export class ArcadePanel{
     this.title=document.getElementById("arcadeTitle");
     this.status=document.getElementById("arcadeStatus");
     this.help=document.getElementById("arcadeHelp");
-    this.isOpen=false;this.mode=null;this.timer=0;this.pendingTimeout=0;this.callback=null;this.state=null;this.onTerminalPress=null;
+    this.isOpen=false;this.mode=null;this.timer=0;this.pendingTimeout=0;this.callback=null;this.state=null;this.onTerminalPress=null;this.onCue=null;
   }
   open(mode,callback){
     this.close(false);
     this.isOpen=true;this.mode=mode;this.callback=callback;this.overlay.hidden=false;
+    this.onCue?.("screen-on");
     this.canvas.width=480;this.canvas.height=mode==="snake"?360:480;
     if(mode==="snake"){
       this.title.textContent="АРКАДА // SNAKE.EXE";
@@ -87,7 +88,7 @@ export class ArcadePanel{
     clearInterval(this.timer);this.timer=0;
     if(this.pendingTimeout){clearTimeout(this.pendingTimeout);this.pendingTimeout=0;}
     if(!this.isOpen)return;
-    this.isOpen=false;this.overlay.hidden=true;
+    this.isOpen=false;this.overlay.hidden=true;this.onCue?.("screen-off");
     const cb=this.callback;this.callback=null;this.mode=null;this.state=null;
     if(cb)cb(!!success);
   }
@@ -96,13 +97,20 @@ export class ArcadePanel{
     this.state.over=true;this.state.completed=success;
     clearInterval(this.timer);this.timer=0;
     this.status.textContent=message+" · ENTER";
-    this.drawEnd(message);
+    this.onCue?.("glitch");this.drawEnd(message);
   }
   drawEnd(message){
     const c=this.ctx,w=this.canvas.width,h=this.canvas.height;
     c.fillStyle="#000";c.fillRect(0,0,w,h);
     c.strokeStyle="#075c27";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
-    c.textAlign="center";c.fillStyle="#00ed58";c.font="bold 25px monospace";c.fillText(message,w/2,h/2-8);
+    c.textAlign="center";c.fillStyle="#00ed58";c.font="bold 21px monospace";
+    const lines=[];let line="";
+    for(const word of message.split(/\s+/)){
+      const candidate=line?line+" "+word:word;
+      if(line&&c.measureText(candidate).width>w-70){lines.push(line);line=word;}else line=candidate;
+    }
+    if(line)lines.push(line);
+    lines.forEach((text,i)=>c.fillText(text,w/2,h/2-18+(i-(lines.length-1)/2)*27,w-70));
     c.fillStyle="#54ff91";c.font="13px monospace";c.fillText("ENTER — ПРОДОЛЖИТЬ",w/2,h/2+34);
   }
   drawGrid(){
@@ -118,7 +126,7 @@ export class ArcadePanel{
     c.fillStyle="#00e84a";
     s.snake.forEach((p,i)=>{c.fillStyle=i===0?"#b5ffc9":"#00b84a";c.fillRect(ox+p.x*cell+2,oy+p.y*cell+2,cell-4,cell-4);});
     c.fillStyle="#72ff9a";c.fillRect(ox+s.food.x*cell+6,oy+s.food.y*cell+6,cell-12,cell-12);
-    c.fillStyle="#087a2b";c.font="12px monospace";c.textAlign="left";c.fillText("ЗНАКИ: "+s.score+"/2",18,350);
+    c.fillStyle="#087a2b";c.font="12px monospace";c.textAlign="left";c.fillText("ЗНАКИ: "+s.score,18,350);
   }
   tickSnake(){
     const s=this.state;if(!s||s.over)return;
@@ -141,7 +149,7 @@ export class ArcadePanel{
     if(head.y>=15)head.y=0;
     s.snake.unshift(head);
     if(head.x===s.food.x&&head.y===s.food.y){
-      s.score++;
+      s.score++;this.onCue?.("pickup");
       let f;
       do{f={x:Math.floor(Math.random()*18)+1,y:Math.floor(Math.random()*13)+1};}
       while(s.snake.some(p=>p.x===f.x&&p.y===f.y));

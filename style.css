@@ -141,3 +141,10 @@ body { cursor: crosshair; }
   92%{transform:translateX(1px);opacity:.88}
   93%{transform:translateX(-1px);opacity:1}
 }
+
+.arcadeHead{flex-wrap:wrap}
+#arcadeStatus{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.5}
+#world{transform:translateZ(0)}
+.system-flicker #world{animation:system-dim .32s ease-out}
+@keyframes system-dim{0%{filter:brightness(.65)}45%{filter:brightness(.88)}100%{filter:none}}
+@media(prefers-reduced-motion:reduce){.system-flicker #world{animation:none}}

@@ -1,9 +1,9 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, EYE_HEIGHT, isSolid, setTile, moveAda } from "./world.js";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, EYE_HEIGHT, isSolid, setTile, moveAda, hideAda } from "./world.js?v=story4";
 import { createPlayer, updatePlayer } from "./player.js";
-import { MatrixRenderer } from "./renderer.js";
-import { NoteReader } from "./interaction.js";
-import { ArcadePanel } from "./arcade.js";
-import { Soundscape } from "./audio.js";
+import { MatrixRenderer } from "./renderer.js?v=story4";
+import { NoteReader } from "./interaction.js?v=story4";
+import { ArcadePanel } from "./arcade.js?v=story4";
+import { Soundscape } from "./audio.js?v=story4";
 
 const canvas=document.getElementById("world");
 const player=createPlayer();
@@ -15,6 +15,7 @@ const reader=new NoteReader();
 const arcade=new ArcadePanel();
 const sound=new Soundscape();
 arcade.onTerminalPress=()=>sound.cue("terminal");
+arcade.onCue=name=>sound.cue(name);
 const progress={
   metAda:false,
   note1Read:false,
@@ -136,6 +137,15 @@ function showNote(note){
   reader.open(note);
 }
 function rebuild(){renderer.rebuildScene();}
+function hideNote(id){const n=NOTES.find(n=>n.id===id);if(n)n.visible=false;}
+function worldShift(){sound.cue("shift");rebuild();}
+function flicker(){
+  sound.cue("flicker");
+  document.body.classList.remove("system-flicker");
+  void document.body.offsetWidth;
+  document.body.classList.add("system-flicker");
+}
+
 
 function unlockTerminal(){
   const terminalNote=NOTES.find(n=>n.id==="jack-note-2");
@@ -144,7 +154,7 @@ function unlockTerminal(){
   setTile(10,6,false);setTile(11,6,false);
   setTile(14,3,true);
   setTile(17,6,true);setTile(18,6,true);
-  rebuild();
+  worldShift();
 }
 function moveAdaToQuietCorridor(){
   moveAda(16.5,12.4);
@@ -152,17 +162,17 @@ function moveAdaToQuietCorridor(){
   if(model)model.facing=[0,-1];
   const target=INTERACTABLES.find(n=>n.type==="ada-corridor");
   if(target){target.x=16.5;target.y=12.4;}
-  rebuild();
+  sound.cue("ada-appear");rebuild();
 }
 function openApartment(){
-  setTile(6,10,true);setTile(7,10,true);rebuild();
+  setTile(6,10,true);setTile(7,10,true);worldShift();
 }
 function openQuietCorridor(){
   setTile(16,10,true);setTile(17,10,true);
   moveAdaToQuietCorridor();
 }
 function openFinalRoom(){
-  setTile(7,15,true);setTile(8,15,true);rebuild();
+  setTile(7,15,true);setTile(8,15,true);worldShift();
 }
 
 function endGame(choice){
@@ -203,14 +213,15 @@ reader.onClose=(note)=>{
       progress.metAda=true;sound.startAmbient();
       break;
     case "jack-note-1":
-      progress.note1Read=true;
+      progress.note1Read=true;hideNote(note.id);
       break;
     case "ada-snake-dialogue":
       progress.snakeLineRead=true;
-      setTile(10,6,true);setTile(11,6,true);rebuild();
+      hideAda();sound.cue("ada-disappear");
+      setTile(10,6,true);setTile(11,6,true);worldShift();
       break;
     case "jack-note-2":
-      progress.note2Read=true;
+      progress.note2Read=true;hideNote(note.id);
       showNote(notes.adaMiddle);
       break;
     case "ada-middle-dialogue":
@@ -221,7 +232,7 @@ reader.onClose=(note)=>{
       openApartment();
       break;
     case "jack-note-4":
-      progress.note4Read=true;
+      progress.note4Read=true;hideNote(note.id);
       openQuietCorridor();
       sound.silence(2000);
       setTimeout(()=>sound.setMood("sad"),2000);
@@ -233,7 +244,7 @@ reader.onClose=(note)=>{
       sound.setMood("final");
       break;
     case "jack-note-5":
-      progress.note5Read=true;
+      progress.note5Read=true;hideNote(note.id);
       openFinalRoom();
       break;
     case "ada-final-dialogue":
@@ -254,7 +265,7 @@ function openInteraction(target){
       arcade.open("snake",completed=>{
         if(completed&&!progress.snakeDone){
           progress.snakeDone=true;
-          sound.cue("glitch");
+          flicker();
           showNote(notes.snakeAda);
         }
       });
@@ -264,7 +275,7 @@ function openInteraction(target){
       arcade.open("terminal",success=>{
         if(success&&!progress.terminalUsed){
           progress.terminalUsed=true;
-          unlockTerminal();
+          unlockTerminal();flicker();
           showNote(notes.jack2);
         }
       });
@@ -302,6 +313,7 @@ const pressed=new Set();
 const movementKeys=new Set(["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"]);
 window.addEventListener("resize",()=>renderer.resize());
 window.addEventListener("keydown",event=>{
+  if(!progress.ending)sound.startAmbient();
   if(arcade.handleKey(event))return;
   if(movementKeys.has(event.code))event.preventDefault();
   if(reader.isOpen){
@@ -320,6 +332,7 @@ window.addEventListener("keydown",event=>{
 window.addEventListener("keyup",event=>pressed.delete(event.code));
 window.addEventListener("blur",()=>pressed.clear());
 canvas.addEventListener("click",()=>{
+  if(!progress.ending)sound.startAmbient();
   if(!reader.isOpen&&!arcade.isOpen&&!progress.ending&&document.pointerLockElement!==canvas)canvas.requestPointerLock?.();
 });
 document.addEventListener("mousemove",event=>{
@@ -365,7 +378,7 @@ function frame(now){
     updatePlayer(player,getInput(),deltaTime,isSolid);
     nearbyTarget=findNearbyTarget();
     if(nearbyTarget?.type==="endingdoor"&&progress.finalSpeechClosed){
-      nearbyTarget={...nearbyTarget,prompt:nearbyTarget.choice==="life"?"E — БЕЛАЯ ДВЕРЬ / ВЫЙТИ":"E — ЗЕЛЁНАЯ ДВЕРЬ / ОСТАТЬСЯ"};
+      nearbyTarget={...nearbyTarget,prompt:nearbyTarget.choice==="life"?"E — ВЕРНУТЬСЯ":"E — ОСТАТЬСЯ"};
     }
     reader.setHint(nearbyTarget);
   }else{

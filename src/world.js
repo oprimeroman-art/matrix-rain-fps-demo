@@ -61,12 +61,12 @@ function addCabinet(id,x,y,width=.82,depth=.65,height=1.8){
   addCollision(x,y,width+.08,depth+.08);
 }
 function addVase(id,x,y){
-  // Stepped silhouette: a red, unmistakable vase on the table.
-  addBox(id+"-foot",x,y,.25,.25,.76,.83,"vase");
-  addBox(id+"-body",x,y,.34,.34,.83,1.12,"vase");
-  addBox(id+"-shoulder",x,y,.27,.27,1.12,1.22,"vase");
-  addBox(id+"-neck",x,y,.14,.14,1.22,1.36,"vase");
-  addBox(id+"-rim",x,y,.20,.20,1.34,1.39,"vase");
+  // The vase is red in memory only; its geometry uses the same green code as the world.
+  addBox(id+"-foot",x,y,.25,.25,.76,.83,"surface");
+  addBox(id+"-body",x,y,.34,.34,.83,1.12,"surface");
+  addBox(id+"-shoulder",x,y,.27,.27,1.12,1.22,"surface");
+  addBox(id+"-neck",x,y,.14,.14,1.22,1.36,"surface");
+  addBox(id+"-rim",x,y,.20,.20,1.34,1.39,"surface");
 }
 function addTable(id,x,y,width=1.35,depth=.75){
   addBox(id+"-top",x,y,width,depth,.70,.77);
@@ -93,19 +93,21 @@ function addPortal(id,x,y,kind){
 addDesk("first-desk",2.65,1.65,1.25,.62);
 addChair("first-chair",4.35,1.72,.78);
 addCabinet("first-cabinet",5.85,4.55,.62,.48,1.62);
-addWallScreen("snake-wall",4.75,5.88,1.55,.10,1.02,1.98);
+addWallScreen("snake-wall",5.86,5.95,1.55,.08,1.02,1.98);
 
 // Ada's first position; she moves to the quiet corridor after the apartment note.
 const ada={id:"ada-echo",visual:"echo",x:5.25,y:3.48,facing:[-1,0],title:"АДА",body:""};
 let adaCollision={x:ada.x,y:ada.y};
 export function moveAda(x,y){
   adaCollision={x,y};
-  ada.x=x;ada.y=y;
+  ada.x=x;ada.y=y;ada.visible=true;
 }
+
+export function hideAda(){ada.visible=false;adaCollision=null;}
 
 // 2. Terminal room.
 addDesk("terminal-desk",11.65,3.55,1.25,.66);
-addWallScreen("four-terminal",10.8,1.12,1.65,.10,1.02,1.98);
+addWallScreen("four-terminal",10.8,1.05,1.65,.08,1.02,1.98);
 addCabinet("terminal-cabinet",8.8,4.45,.62,.48,1.6);
 
 // 3. Living zone: ordinary table, chairs and the red vase.
@@ -119,11 +121,11 @@ addCabinet("living-sideboard",18.95,1.7,.62,.52,1.35);
 addSofa("memory-sofa",7.15,12.15);
 addTable("memory-coffee-table",7.15,13.15,1.0,.55);
 addCabinet("memory-bookcase",4.15,12.0,.52,.62,1.82);
-addBox("memory-picture",9.9,11.55,.10,.9,.95,1.85,"screen");
+addBox("memory-picture",9.9,11.05,.9,.08,.95,1.85,"surface");
 addChair("memory-chair",10.1,13.65,.82);
 
 // The side corridor is intentionally almost empty: Ada appears here later.
-addWallScreen("quiet-corridor-panel",18.75,12.4,.08,1.2,.95,1.85);
+addWallScreen("quiet-corridor-panel",19.95,12.4,.08,1.2,.95,1.85);
 
 // 9. Two distinct doors at the end of the last corridor.
 addPortal("door-return",6.45,18.86,"portal-white");
@@ -133,22 +135,21 @@ export const FURNITURE=furniture;
 export const PLAYER_COLLISIONS=collisionAreas;
 export const NOTES=[
   ada,
-  {id:"jack-note-1",visual:"note",x:2.25,y:2.25,z:1.28,title:"ЗАПИСКА 01"},
-  {id:"jack-note-2",visual:"note",visible:false,x:12.8,y:4.45,z:1.28,title:"ЗАПИСКА 02"},
-  {id:"jack-note-3",visual:"note",x:17.1,y:3.25,z:1.42,title:"ЗАПИСКА 03"},
-  {id:"jack-note-4",visual:"note",x:5.15,y:13.6,z:1.28,title:"ЗАПИСКА 04"},
-  {id:"jack-note-5",visual:"note",visible:false,x:8.7,y:14.45,z:1.28,title:"ЗАПИСКА 05"}
+  {id:"jack-note-1",visual:"note",wall:"north",x:2.25,y:1.08,z:1.48,title:"ЗАПИСКА 01"},
+  {id:"jack-note-2",visual:"note",wall:"east",visible:false,x:13.92,y:4.45,z:1.48,title:"ЗАПИСКА 02"},
+  {id:"jack-note-4",visual:"note",wall:"south",x:5.15,y:14.92,z:1.48,title:"ЗАПИСКА 04"},
+  {id:"jack-note-5",visual:"note",wall:"south",visible:false,x:8.7,y:14.92,z:1.48,title:"ЗАПИСКА 05"}
 ];
 export const INTERACTABLES=[
   {...ada,type:"ada-first",z:1.30,prompt:"E — ПОГОВОРИТЬ С АДОЙ"},
-  {id:"jack-note-1",type:"note1",x:2.25,y:2.25,z:1.28,prompt:"E — ПРОЧИТАТЬ ЗАПИСКУ"},
-  {id:"snake-game",type:"snake",x:4.75,y:5.48,z:1.48,prompt:"E — ИГРАТЬ В ЗМЕЙКУ"},
+  {id:"jack-note-1",type:"note1",x:2.25,y:1.08,z:1.48,prompt:"E — ПРОЧИТАТЬ ЗАПИСКУ"},
+  {id:"snake-game",type:"snake",x:5.86,y:5.68,z:1.48,prompt:"E — ИГРАТЬ В ЗМЕЙКУ"},
   {id:"four-terminal",type:"terminal4",x:10.8,y:1.48,z:1.48,prompt:"E — НАЖАТЬ 4"},
-  {id:"jack-note-2",type:"note2",x:12.8,y:4.45,z:1.28,prompt:"E — ПРОЧИТАТЬ ЗАПИСКУ"},
+  {id:"jack-note-2",type:"note2",x:13.92,y:4.45,z:1.48,prompt:"E — ПРОЧИТАТЬ ЗАПИСКУ"},
   {id:"red-vase",type:"vase",x:17.1,y:3.25,z:1.35,prompt:"E — ОСМОТРЕТЬ ВАЗУ"},
-  {id:"jack-note-4",type:"note4",x:5.15,y:13.6,z:1.28,prompt:"E — ПРОЧИТАТЬ ЗАПИСКУ"},
+  {id:"jack-note-4",type:"note4",x:5.15,y:14.92,z:1.48,prompt:"E — ПРОЧИТАТЬ ЗАПИСКУ"},
   {id:"ada-echo",type:"ada-corridor",x:16.5,y:12.4,z:1.30,prompt:"E — ПОГОВОРИТЬ С АДОЙ"},
-  {id:"jack-note-5",type:"note5",x:8.7,y:14.45,z:1.28,prompt:"E — ПРОЧИТАТЬ ПОСЛЕДНЮЮ ЗАПИСКУ"},
+  {id:"jack-note-5",type:"note5",x:8.7,y:14.92,z:1.48,prompt:"E — ПРОЧИТАТЬ ПОСЛЕДНЮЮ ЗАПИСКУ"},
   {id:"door-return",type:"endingdoor",choice:"life",x:6.45,y:18.08,z:1.38,prompt:"E — ПОСЛУШАТЬ АДУ"},
   {id:"door-stay",type:"endingdoor",choice:"stay",x:14.45,y:18.08,z:1.38,prompt:"E — ПОСЛУШАТЬ АДУ"}
 ];
@@ -156,6 +157,6 @@ export function isSolid(x,y){
   const cellX=Math.floor(x),cellY=Math.floor(y);
   if(cellY<0||cellY>=MAP.length||cellX<0||cellX>=MAP[0].length)return true;
   if(MAP[cellY][cellX]!=="." )return true;
-  if(Math.abs(x-adaCollision.x)<.31&&Math.abs(y-adaCollision.y)<.31)return true;
+  if(adaCollision&&Math.abs(x-adaCollision.x)<.31&&Math.abs(y-adaCollision.y)<.31)return true;
   return PLAYER_COLLISIONS.some(a=>x>=a.minX&&x<=a.maxX&&y>=a.minY&&y<=a.maxY);
 }

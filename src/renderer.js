@@ -1,4 +1,4 @@
-import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js";
+import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=story4";
 import { ECHO_VERTEX_COUNT, ECHO_INDEX_COUNT, ECHO_POSITION_SCALE, ECHO_UV_SCALE, ECHO_MESH_DATA } from "./echo-human.js";
 
 // One metric coordinate system, one perspective projection, real depth testing.
@@ -26,7 +26,7 @@ const VS = [
 "varying mediump vec3 vViewDir;",
 "void main(){",
 " vec3 worldPos=aPos;",
-" if(aKind>=5.0 && aKind<8.0){",
+" if(aKind>=4.5 && aKind<5.5){",
 "   worldPos.z+=sin(uTime*1.15)*0.016;",
 "   worldPos.x+=sin(uTime*0.73)*0.005;",
 " }",
@@ -97,29 +97,29 @@ const FS = [
 "   vec3 edge=vec3(0.0,0.38,0.018)*rim*(0.78+uEchoProgress*0.22);",
 "   vec3 color=(body+data+edge)*pulse*active*light;",
 "   float alpha=clamp(0.88+rim*0.08+glyph*0.03,0.88,0.98);",
-"   gl_FragColor=vec4(color,alpha);",
+"   gl_FragColor=vec4(0.0,color.g,0.0,alpha);",
 "   return;",
 " }else if(vKind<6.5){",
 "   float pulse=0.78+0.15*sin(uTime*2.7)+0.07*sin(uTime*8.1+vUV.y*12.0);",
 "   float active=0.82+uEchoActive*0.28;",
 "   float flicker=0.93+0.07*sin(uTime*13.0+vUV.y*19.0);",
-"   float energy=pulse*active*flicker;",
-"   gl_FragColor=vec4(0.0,0.42*energy,0.025*energy,0.98);",
+"   float energy=pulse*active*flicker*max(line,code*.62);",
+"   gl_FragColor=vec4(0.0,0.42*energy,0.0,1.0);",
 "   return;",
 " }else if(vKind<7.5){",
 "   float pulse=0.88+0.12*sin(uTime*1.6+vUV.y*5.0);",
 "   float edgeGlow=0.82+0.18*step(0.82,fract(vUV.y*9.0));",
 "   float energy=pulse*edgeGlow;",
-"   gl_FragColor=vec4(0.72*energy,0.82*energy,0.76*energy,0.98);",
+"   gl_FragColor=vec4(0.0,0.76*energy,0.0,1.0);",
 "   return;",
 " }else{",
 "   float pulse=0.90+0.10*sin(uTime*2.0+vUV.y*7.0);",
 "   float edgeGlow=0.75+0.25*step(0.88,fract(vUV.y*6.0));",
 "   float energy=pulse*edgeGlow;",
-"   gl_FragColor=vec4(0.52*energy,0.012*energy,0.006*energy,0.98);",
+"   gl_FragColor=vec4(0.0,0.52*energy,0.0,1.0);",
 "   return;",
 " }",
-" gl_FragColor=vec4(0.0,brightness*light,brightness*light*0.18,1.0);",
+" gl_FragColor=vec4(0.0,brightness*light,0.0,1.0);",
 "}"
 ].join("\n");
 
@@ -197,7 +197,7 @@ function boxFaces(out,b){
   const kind=b.kind==="screen"?3:
     b.kind==="portal-green"?6:
     b.kind==="portal-white"?7:
-    b.kind==="vase"?8:2;
+    2;
   face(out,a,bb,B,A,kind); face(out,bb,c,C,B,kind);
   face(out,c,d,D,C,kind); face(out,d,a,A,D,kind);
   face(out,A,B,C,D,kind); face(out,a,d,c,bb,kind);
@@ -294,9 +294,9 @@ export class MatrixRenderer{
       gl.bufferData(gl.ARRAY_BUFFER,scene,gl.STATIC_DRAW);
       this.sceneCount=scene.length/13;
     }
-    const echo=notes.find(n=>n.visual==="echo"||n.id==="node-log-01");
+    const echo=notes.find(n=>n.visible!==false&&(n.visual==="echo"||n.id==="node-log-01"));
     const echoPoseKey=echo?[echo.id,echo.x,echo.y,(echo.facing||[]).join(",")].join(":"):"";
-    if(echoPoseKey!==this.echoPoseKey){this.echoCount=0;this.echoPoseKey=echoPoseKey;}
+    if(echoPoseKey!==this.echoPoseKey){this.echoCount=0;this.echoIndexCount=0;this.echoId=null;this.echoPoseKey=echoPoseKey;}
     if(!this.echoCount){
       if(echo){
         const model=buildEchoMesh(echo,player);
@@ -326,8 +326,8 @@ export class MatrixRenderer{
     const out=[];
     for(const n of notes){
       if(n.visual==="echo"||n.id==="node-log-01"||n.visible===false)continue;
-      const w=nearbyNote?.id===n.id?0.21:0.18, h=w*1.35, z=1.23;
-      const sx=-dy*w/2, sy=dx*w/2;
+      const w=.26,h=.34,z=(n.z||1.48)-h/2;
+      const sx=n.wall==="east"?0:w/2,sy=n.wall==="east"?w/2:0;
       face(out,[n.x-sx,n.y-sy,z],[n.x+sx,n.y+sy,z],[n.x+sx,n.y+sy,z+h],[n.x-sx,n.y-sy,z+h],4);
     }
     if(out.length){

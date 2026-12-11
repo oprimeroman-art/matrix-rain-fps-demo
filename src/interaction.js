@@ -61,6 +61,7 @@ export class NoteReader {
     if (!this.complete && this.activeNote) {
       const count = Math.min(this.activeNote.body.length, Math.floor((now - this.startedAt) / 24));
       this.text.textContent = this.activeNote.body.slice(0, count);
+      if(count===this.activeNote.body.length)this.complete=true;
     }
 
     const ctx = this.rainContext;
