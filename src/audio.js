@@ -53,7 +53,16 @@ export class Soundscape{
   }
   cue(name){
     if(!this.ensure())return;
-    if(name==="screen-on"){
+    if(name==="rain"){
+      this.noise(.62,.016,520);this.noise(.44,.009,1450,.12);
+      this.sweep(180,120,.68,.010,"sine");
+    }else if(name==="door-close"){
+      this.noise(.22,.040,115);this.sweep(310,48,.42,.045,"sine");
+      this.tone(42,.24,"triangle",.024,.18);
+    }else if(name==="door-open"){
+      this.sweep(48,310,.52,.038,"sine");this.noise(.12,.022,1650,.36);
+      this.tone(440,.055,"square",.014,.49);
+    }else if(name==="screen-on"){
       this.noise(.09,.035,1800);this.sweep(180,720,.16,.026,"triangle");
     }else if(name==="screen-off"){
       this.sweep(440,70,.15,.022);this.noise(.08,.017,800);

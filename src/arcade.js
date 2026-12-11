@@ -51,7 +51,8 @@ export class ArcadePanel{
       if(!this.state.fired&&(e.code==="Digit4"||e.code==="Numpad4"||e.key==="4")){
         this.state.fired=true;
         if(this.onTerminalPress)this.onTerminalPress();
-        // No confirmation: leave the terminal unchanged. The room itself responds later.
+        this.status.textContent="ГОТОВО · ПОТЕРЯНО: 1 ЗАПИСЬ";
+        this.drawTerminalResult();
         this.pendingTimeout=setTimeout(()=>this.close(true),3800);
       }
       return true;
@@ -226,5 +227,15 @@ export class ArcadePanel{
     c.fillStyle="#087a2b";c.font="14px monospace";c.textAlign="left";c.fillText("SYSTEM INPUT // NODE 04",36,58);
     c.fillStyle="#72ff9a";c.font="bold 48px monospace";c.textAlign="center";c.fillText("4",w/2,h/2+16);
     c.fillStyle="#00e84a";c.font="13px monospace";c.fillText("PRESS THE KEY",w/2,h/2+62);
+  }
+  drawTerminalResult(){
+    const c=this.ctx,w=this.canvas.width,h=this.canvas.height;
+    c.fillStyle="#000";c.fillRect(0,0,w,h);
+    c.strokeStyle="#087a2b";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
+    c.fillStyle="#087a2b";c.font="13px monospace";c.textAlign="left";c.fillText("SYSTEM PROCESS // NODE 04",36,58);
+    c.fillStyle="#72ff9a";c.textAlign="center";c.font="bold 24px monospace";c.fillText("ОБРАБОТКА…",w/2,h/2-62);
+    c.fillStyle="#00e84a";c.font="bold 20px monospace";c.fillText("ГОТОВО.",w/2,h/2-20);
+    c.font="15px monospace";c.fillText("ПОТЕРЯНО: 1 ЗАПИСЬ.",w/2,h/2+28);
+    c.fillText("КАКАЯ — НЕ УКАЗАНО.",w/2,h/2+58);
   }
 }
