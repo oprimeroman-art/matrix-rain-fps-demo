@@ -32,6 +32,7 @@ Then open http://localhost:8000.
 - Human-scale desks, chairs, monitors, archive cabinets and server racks
 - Furniture blocks movement and is rendered in perspective
 - Interactive reception terminal, archive cabinet, server node and a discoverable message fragment
+- First contact is a volumetric, depth-tested 3D digital echo: glass-dark body volumes, articulated limbs, animated Matrix glyphs and luminous data conduits
 - No HUD, health bar or ammo counter
 
 ## Direction
