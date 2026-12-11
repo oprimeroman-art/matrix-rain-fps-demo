@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#020704">
   <title>Human Echo — Character Lab</title>
-  <link rel="stylesheet" href="./lab.css">
+  <link rel="stylesheet" href="./lab.css?v=tpose1">
 </head>
 <body>
   <div class="shell">
@@ -18,7 +18,7 @@
       <a class="back" href="../">Вернуться в игру <span>↗</span></a>
     </header>
     <main class="layout">
-      <aside class="reference">
+      <aside class="reference" hidden>
         <div class="section-label"><span>01</span> ОРИГИНАЛЬНЫЙ РЕФЕРЕНС</div>
         <img src="./reference.jpg" alt="Референс персонажа: вид спереди, сбоку и сзади">
         <div class="ref-note">
@@ -33,11 +33,11 @@
         </div>
       </aside>
       <section class="workbench">
-        <div class="section-label"><span>02</span> ТЕКУЩАЯ 3D-МОДЕЛЬ</div>
+        <div class="section-label"><span>02</span> T-POSE / 3D-МОДЕЛЬ</div>
         <div class="toolbar">
           <div class="modes">
-            <button class="active" data-mode="shape">АНАТОМИЯ</button>
-            <button data-mode="matrix">МАТРИЦА</button>
+            <button data-mode="shape">АНАТОМИЯ</button>
+            <button class="active" data-mode="matrix">МАТРИЦА</button>
             <button id="wire">КАРКАС</button>
           </div>
           <button id="reset" class="reset">СБРОСИТЬ РАКУРСЫ</button>
@@ -60,8 +60,8 @@
         </div>
       </section>
     </main>
-    <footer><span>CHARACTER LAB / BUILD 01</span><span>Лаборатория работает отдельно от игрового интерфейса</span></footer>
+    <footer><span>CHARACTER LAB / T-POSE 01</span><span>Лаборатория работает отдельно от игрового интерфейса</span></footer>
   </div>
-  <script type="module" src="./lab.js"></script>
+  <script type="module" src="./lab.js?v=tpose1"></script>
 </body>
 </html>

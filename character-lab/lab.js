@@ -1,7 +1,7 @@
 import {
   ECHO_VERTEX_COUNT, ECHO_INDEX_COUNT, ECHO_POSITION_SCALE,
   ECHO_UV_SCALE, ECHO_MESH_DATA
-} from "../src/echo-human.js";
+} from "./tpose-mesh.js?v=1";
 
 const canvas=document.getElementById("model");
 const gl=canvas.getContext("webgl",{antialias:true,alpha:false,preserveDrawingBuffer:false});
@@ -11,7 +11,7 @@ if(!gl){loading.textContent="WEBGL НЕ ДОСТУПЕН В ЭТОМ БРАУЗ�
 const VS=[
 "attribute vec3 aPosition;","attribute vec3 aNormal;","attribute vec2 aUv;",
 "uniform mat4 uMvp;",
-"varying vec3 vNormal;","varying vec3 vPosition;","varying vec2 vUv;",
+"varying mediump vec3 vNormal;","varying mediump vec3 vPosition;","varying mediump vec2 vUv;",
 "void main(){"," vec4 world=vec4(aPosition,1.0);",
 " gl_Position=uMvp*world;"," vNormal=aNormal;",
 " vPosition=aPosition;"," vUv=aUv;","}"
@@ -19,24 +19,24 @@ const VS=[
 const FS=[
 "precision mediump float;","uniform vec3 uCamera;","uniform float uTime;",
 "uniform float uMode;","uniform float uWire;","uniform sampler2D uRain;",
-"varying vec3 vNormal;","varying vec3 vPosition;","varying vec2 vUv;",
+"varying mediump vec3 vNormal;","varying mediump vec3 vPosition;","varying mediump vec2 vUv;",
 "void main(){"," vec3 N=normalize(vNormal);"," vec3 V=normalize(uCamera-vPosition);",
 " vec3 L=normalize(vec3(-0.45,0.72,0.86));"," float diffuse=max(dot(N,L),0.0);",
 " float fill=max(dot(N,normalize(vec3(0.65,-0.25,0.4))),0.0)*0.32;",
 " float rim=pow(1.0-max(dot(N,V),0.0),2.4);",
 " if(uWire>0.5){gl_FragColor=vec4(0.0,0.9,0.24,0.88);return;}",
-" if(uMode<0.5){","  vec3 base=vec3(0.028,0.047,0.035);",
-"  vec3 lit=vec3(0.13,0.20,0.14)*(diffuse+fill);",
-"  vec3 edge=vec3(0.0,0.42,0.15)*rim;",
+" if(uMode<0.5){","  vec3 base=vec3(0.055,0.065,0.060);",
+"  vec3 lit=vec3(0.32,0.36,0.34)*(diffuse+fill);",
+"  vec3 edge=vec3(0.0,0.23,0.14)*rim;",
 "  gl_FragColor=vec4(base+lit+edge,1.0);",
-" }else{","  vec2 uv=vec2(vUv.x*2.4,vUv.y*1.55-uTime*0.085);",
+" }else{","  vec2 uv=vec2(mix(vPosition.y,vPosition.x,abs(N.y))*1.65,vUv.y*.80+uTime*.045);",
 "  float code=texture2D(uRain,uv).g;",
 "  float fine=texture2D(uRain,uv*vec2(1.7,1.1)+vec2(.13,-uTime*.025)).g;",
 "  float glyph=smoothstep(.045,.38,code);",
 "  float detail=smoothstep(.08,.5,fine);",
 "  vec3 base=vec3(.001,.006,.002);",
-"  vec3 data=vec3(0.0,.30,.018)*(glyph*.9+detail*.32);",
-"  vec3 edge=vec3(0.0,.25,.012)*rim;",
+"  vec3 data=vec3(0.0,.65,.42)*(glyph*.9+detail*.32);",
+"  vec3 edge=vec3(0.0,.57,.38)*rim;",
 "  gl_FragColor=vec4(base+data+edge,1.0);",
 " }","}"
 ].join("\n");
@@ -134,7 +134,7 @@ function multiply(a,b){
   return o;
 }
 const views=[{yaw:0,pitch:0},{yaw:Math.PI/2,pitch:0},{yaw:Math.PI,pitch:0}];
-let zoom=1,mode=0,wire=false,activePointer=null,lastX=0,lastY=0,activeView=0;
+let zoom=1,mode=1,wire=false,activePointer=null,lastX=0,lastY=0,activeView=0;
 function resize(){
   const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.5);
   const w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));
@@ -158,7 +158,7 @@ function render(now){
     gl.clearColor(.006,.018,.010,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     const v=views[i],distance=3.4,cp=Math.cos(v.pitch),sp=Math.sin(v.pitch);
     const eye=[Math.sin(v.yaw)*cp*distance,Math.cos(v.yaw)*cp*distance,.88+sp*distance],center=[0,0,.88];
-    const view=lookAt(eye,center,[0,0,1]),halfH=.98/zoom,aspect=width/H;
+    const view=lookAt(eye,center,[0,0,1]),aspect=width/H,halfH=Math.max(1.02,.76/aspect)/zoom;
     const proj=ortho(-halfH*aspect,halfH*aspect,-halfH,halfH,.1,10),mvp=multiply(proj,view);
     gl.uniformMatrix4fv(loc.mvp,false,mvp);
     gl.uniform3f(loc.camera,eye[0],eye[1],eye[2]);
