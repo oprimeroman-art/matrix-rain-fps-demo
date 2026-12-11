@@ -32,9 +32,16 @@ Then open http://localhost:8000.
 - Human-scale desks, chairs, monitors, archive cabinets and server racks
 - Furniture blocks movement and is rendered in perspective
 - Interactive reception terminal, archive cabinet, server node and a discoverable message fragment
-- First contact is one continuous, static 3D feminine human mesh with an hourglass silhouette, a narrower waist, distinct chest/front and pelvis/back contours, a readable face profile, slender limbs and joined hands/feet; animated Matrix glyphs flow across the dark translucent surface, with a brighter green rim and subtle front-face/rear-spine code accents
+- First contact is one continuous static 3D human echo with restrained anatomical proportions based on front, side and rear views: a smaller head, natural shoulders and torso, moderate waist and hips, long slim limbs, shaped hands and feet, and distinct front/back profiles; animated Matrix glyphs flow over the dark translucent surface
 - No HUD, health bar or ammo counter
 
 ## Direction
 
 A detective-like exploration game about noticing the structure behind the world. The player does not necessarily escape the Matrix — they discover that seeing it differently does not mean leaving it.
+
+
+## Human echo mesh
+
+The static human surface is generated offline from a smooth anatomical volume. To regenerate it after editing tools/generate_echo.py, install numpy, scipy and scikit-image, then run: 
+
+python tools/generate_echo.py
