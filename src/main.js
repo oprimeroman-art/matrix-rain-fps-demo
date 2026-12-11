@@ -5,7 +5,11 @@ import { NoteReader } from "./interaction.js";
 
 const canvas = document.getElementById("world");
 const player = createPlayer();
-const renderer = new MatrixRenderer(canvas, MAP);
+let renderer;
+try { renderer = new MatrixRenderer(canvas, MAP); } catch (error) {
+  document.body.textContent = "Не удалось запустить 3D: " + error.message;
+  throw error;
+}
 const reader = new NoteReader();
 const pressed = new Set();
 
@@ -37,6 +41,7 @@ window.addEventListener("keydown", (event) => {
   }
 
   if (event.code === "KeyE" && nearbyNote) {
+    pressed.clear();
     reader.open(nearbyNote);
     if (document.pointerLockElement === canvas) document.exitPointerLock();
     return;

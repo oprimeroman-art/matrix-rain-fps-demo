@@ -9,8 +9,9 @@ export function updatePlayer(player, input, deltaTime, wallAt) {
   player.angle += input.turn * 2.25 * dt;
   player.angle += input.mouseDelta * 0.0024;
 
-  const forward = input.forward * 2.35 * dt;
-  const strafe = input.strafe * 2.35 * dt;
+  const normalization = Math.max(1, Math.hypot(input.forward,input.strafe));
+  const forward = input.forward * 1.8 * dt / normalization;
+  const strafe = input.strafe * 1.8 * dt / normalization;
   const dx = Math.cos(player.angle) * forward - Math.sin(player.angle) * strafe;
   const dy = Math.sin(player.angle) * forward + Math.cos(player.angle) * strafe;
   const radius = 0.19;

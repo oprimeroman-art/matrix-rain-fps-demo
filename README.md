@@ -6,7 +6,7 @@ The world is built from black space and moving green code. The current focus is 
 
 ## Run
 
-Open index.html in a modern browser. No build step, package installation, or external library is required.
+Serve the folder over HTTP and open it in a WebGL-capable browser. No build step, package installation, or external library is required.
 
 For local testing:
 
@@ -26,10 +26,10 @@ Then open http://localhost:8000.
 
 ## Current build
 
-- Raycasted first-person world with connected rooms and corridors
+- Depth-tested first-person WebGL world with metric room and furniture geometry
 - Black-and-green Matrix rain on walls, floor and ceiling
 - Higher-density rendering, scaled to the display up to 1920×1080
-- Geometric desks, chairs, monitors, filing cabinets and a server rack
+- Human-scale desks, chairs, monitors, archive cabinets and server racks
 - Furniture blocks movement and is rendered in perspective
 - One discoverable message fragment
 - No HUD, health bar or ammo counter
