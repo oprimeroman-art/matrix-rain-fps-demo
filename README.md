@@ -32,7 +32,7 @@ Then open http://localhost:8000.
 - Human-scale desks, chairs, monitors, archive cabinets and server racks
 - Furniture blocks movement and is rendered in perspective
 - Interactive reception terminal, archive cabinet, server node and a discoverable message fragment
-- First contact is one continuous, static 3D human mesh with a dark translucent material, animated Matrix glyphs flowing across its surface and a restrained green edge glow; no skeletal rig or separate visible body primitives
+- First contact is one continuous, static 3D feminine human mesh with an hourglass silhouette, a narrower waist, distinct chest/front and pelvis/back contours, a readable face profile, slender limbs and joined hands/feet; animated Matrix glyphs flow across the dark translucent surface, with a brighter green rim and subtle front-face/rear-spine code accents
 - No HUD, health bar or ammo counter
 
 ## Direction
