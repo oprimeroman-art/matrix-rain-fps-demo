@@ -129,6 +129,7 @@ export const PLAYER_COLLISIONS = collisionAreas;
 export const NOTES = [
   {
     id: "node-log-01",
+    visual: "echo",
     x: 4.0,
     y: 2.0,
     title: "ЛОКАЛЬНЫЙ ФРАГМЕНТ // 04:17:09",
@@ -147,9 +148,9 @@ export const NOTES = [
 export const INTERACTABLES = [
   {
     ...NOTES[0],
-    type: "note",
-    z: 1.35,
-    prompt: "E — ПРОЧИТАТЬ ЗАПИСЬ"
+    type: "echo",
+    z: 1.05,
+    prompt: "E — КОСНУТЬСЯ ОТПЕЧАТКА"
   },
   {
     id: "reception-terminal",

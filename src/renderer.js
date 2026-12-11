@@ -34,11 +34,63 @@ const VS = [
 const FS = [
 "precision mediump float;",
 "uniform sampler2D uRain;",
+"uniform float uTime;",
 "varying mediump vec2 vUV;",
 "varying mediump vec2 vLocal;",
 "varying mediump vec2 vSize;",
 "varying mediump float vKind;",
 "varying mediump float vDepth;",
+"float segmentDistance(vec2 p, vec2 a, vec2 b){",
+" vec2 pa=p-a; vec2 ba=b-a;",
+" float h=clamp(dot(pa,ba)/max(dot(ba,ba),0.0001),0.0,1.0);",
+" return length(pa-ba*h);",
+"}",
+"float circleOutline(vec2 p, vec2 c, float r){",
+" return abs(length(p-c)-r);",
+"}",
+"float humanContour(vec2 p){",
+" float d=10.0;",
+" // Head and neck",
+" d=min(d,circleOutline(p,vec2(0.0,1.60),0.105));",
+" d=min(d,segmentDistance(p,vec2(-0.045,1.49),vec2(-0.055,1.40)));",
+" d=min(d,segmentDistance(p,vec2(0.045,1.49),vec2(0.055,1.40)));",
+" // Shoulders and torso outline",
+" d=min(d,segmentDistance(p,vec2(-0.055,1.40),vec2(-0.205,1.35)));",
+" d=min(d,segmentDistance(p,vec2(-0.205,1.35),vec2(-0.145,1.13)));",
+" d=min(d,segmentDistance(p,vec2(-0.145,1.13),vec2(-0.135,0.86)));",
+" d=min(d,segmentDistance(p,vec2(-0.135,0.86),vec2(-0.155,0.72)));",
+" d=min(d,segmentDistance(p,vec2(0.055,1.40),vec2(0.205,1.35)));",
+" d=min(d,segmentDistance(p,vec2(0.205,1.35),vec2(0.145,1.13)));",
+" d=min(d,segmentDistance(p,vec2(0.145,1.13),vec2(0.135,0.86)));",
+" d=min(d,segmentDistance(p,vec2(0.135,0.86),vec2(0.155,0.72)));",
+" // Arms, elbows and hands",
+" d=min(d,segmentDistance(p,vec2(-0.205,1.35),vec2(-0.285,1.12)));",
+" d=min(d,segmentDistance(p,vec2(-0.285,1.12),vec2(-0.255,0.91)));",
+" d=min(d,segmentDistance(p,vec2(-0.255,0.91),vec2(-0.205,0.82)));",
+" d=min(d,segmentDistance(p,vec2(-0.125,1.31),vec2(-0.195,1.10)));",
+" d=min(d,segmentDistance(p,vec2(-0.195,1.10),vec2(-0.165,0.88)));",
+" d=min(d,segmentDistance(p,vec2(0.205,1.35),vec2(0.285,1.12)));",
+" d=min(d,segmentDistance(p,vec2(0.285,1.12),vec2(0.255,0.91)));",
+" d=min(d,segmentDistance(p,vec2(0.255,0.91),vec2(0.205,0.82)));",
+" d=min(d,segmentDistance(p,vec2(0.125,1.31),vec2(0.195,1.10)));",
+" d=min(d,segmentDistance(p,vec2(0.195,1.10),vec2(0.165,0.88)));",
+" // Waist and hips",
+" d=min(d,segmentDistance(p,vec2(-0.135,0.86),vec2(0.135,0.86)));",
+" d=min(d,segmentDistance(p,vec2(-0.155,0.72),vec2(0.155,0.72)));",
+" // Legs and feet",
+" d=min(d,segmentDistance(p,vec2(-0.155,0.72),vec2(-0.175,0.12)));",
+" d=min(d,segmentDistance(p,vec2(-0.175,0.12),vec2(-0.045,0.12)));",
+" d=min(d,segmentDistance(p,vec2(-0.045,0.12),vec2(-0.005,0.69)));",
+" d=min(d,segmentDistance(p,vec2(0.155,0.72),vec2(0.175,0.12)));",
+" d=min(d,segmentDistance(p,vec2(0.175,0.12),vec2(0.045,0.12)));",
+" d=min(d,segmentDistance(p,vec2(0.045,0.12),vec2(0.005,0.69)));",
+" // A few internal traces: collar, chest and knee marks",
+" d=min(d,segmentDistance(p,vec2(-0.075,1.29),vec2(0.075,1.29)));",
+" d=min(d,segmentDistance(p,vec2(-0.105,1.02),vec2(0.105,1.02)));",
+" d=min(d,segmentDistance(p,vec2(-0.11,0.43),vec2(-0.055,0.43)));",
+" d=min(d,segmentDistance(p,vec2(0.055,0.43),vec2(0.11,0.43)));",
+" return d;",
+"}",
 "void main(){",
 " float code=texture2D(uRain,vUV).g;",
 " float edge=min(min(vLocal.x,1.0-vLocal.x)*vSize.x,min(vLocal.y,1.0-vLocal.y)*vSize.y);",
@@ -54,14 +106,27 @@ const FS = [
 " }else if(vKind<3.5){",
 "   float rows=step(0.83,fract(vLocal.y*7.0))*step(0.08,vLocal.x)*step(vLocal.x,0.92);",
 "   brightness=max(max(code*0.86,line*0.96),rows*0.55);",
-" }else{",
+" }else if(vKind<4.5){",
 "   float rows=step(0.78,fract(vLocal.y*4.0))*step(0.2,vLocal.x)*step(vLocal.x,0.8);",
 "   brightness=max(line*0.95,rows*0.85);",
+"   light=1.0;",
+" }else{",
+"   vec2 p=vec2((vLocal.x-0.5)*vSize.x,vLocal.y*vSize.y);",
+"   float d=humanContour(p);",
+"   if(d>0.035) discard;",
+"   float core=1.0-smoothstep(0.0035,0.009,d);",
+"   float aura=1.0-smoothstep(0.009,0.032,d);",
+"   float pulse=0.84+0.10*sin(uTime*3.1)+0.06*sin(uTime*11.7);",
+"   float scan=step(0.94,fract(vLocal.y*34.0-uTime*0.72));",
+"   brightness=max(core*0.98,aura*0.24);",
+"   brightness=max(brightness,scan*aura*0.32);",
+"   brightness*=pulse;",
 "   light=1.0;",
 " }",
 " gl_FragColor=vec4(0.0,brightness*light,brightness*light*0.18,1.0);",
 "}"
 ].join("\n");
+
 
 function shader(gl,type,src){
   const sh=gl.createShader(type);
@@ -121,7 +186,7 @@ export class MatrixRenderer{
     if(!gl)throw Error("Для игры требуется WebGL.");
     this.gl=gl; this.p=program(gl); gl.useProgram(this.p);
     this.attributes=["aPos","aUV","aLocal","aSize","aKind"].map(n=>gl.getAttribLocation(this.p,n));
-    this.uniforms=Object.fromEntries(["uEye","uDir","uPitch","uProjection","uRain"].map(n=>[n,gl.getUniformLocation(this.p,n)]));
+    this.uniforms=Object.fromEntries(["uEye","uDir","uPitch","uProjection","uRain","uTime"].map(n=>[n,gl.getUniformLocation(this.p,n)]));
     this.sceneBuffer=gl.createBuffer(); this.noteBuffer=gl.createBuffer(); this.sceneCount=0;
     this.texture=document.createElement("canvas"); this.texture.width=T; this.texture.height=T;
     this.texCtx=this.texture.getContext("2d"); this.tex=gl.createTexture();
@@ -190,15 +255,24 @@ export class MatrixRenderer{
     gl.uniform3f(this.uniforms.uEye,player.x,player.y,EYE_HEIGHT);
     gl.uniform2f(this.uniforms.uDir,dx,dy);
     gl.uniform1f(this.uniforms.uPitch,player.pitch||0);
+    gl.uniform1f(this.uniforms.uTime,time);
     gl.uniform2f(this.uniforms.uProjection,fy/aspect,fy);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     this.bind(this.sceneBuffer);
     gl.drawArrays(gl.TRIANGLES,0,this.sceneCount);
     const out=[];
     for(const n of notes){
-      const w=nearbyNote?.id===n.id?0.21:0.18, h=w*1.35, z=1.23;
-      const sx=-dy*w/2, sy=dx*w/2;
-      face(out,[n.x-sx,n.y-sy,z],[n.x+sx,n.y+sy,z],[n.x+sx,n.y+sy,z+h],[n.x-sx,n.y-sy,z+h],4);
+      if(n.visual==="echo" || n.id==="node-log-01"){
+        const w=nearbyNote?.id===n.id?0.78:0.72;
+        const h=1.84;
+        const z=0.12+Math.sin(time*1.35)*0.022;
+        const sx=-dy*w/2, sy=dx*w/2;
+        face(out,[n.x-sx,n.y-sy,z],[n.x+sx,n.y+sy,z],[n.x+sx,n.y+sy,z+h],[n.x-sx,n.y-sy,z+h],5);
+      }else{
+        const w=nearbyNote?.id===n.id?0.21:0.18, h=w*1.35, z=1.23;
+        const sx=-dy*w/2, sy=dx*w/2;
+        face(out,[n.x-sx,n.y-sy,z],[n.x+sx,n.y+sy,z],[n.x+sx,n.y+sy,z+h],[n.x-sx,n.y-sy,z+h],4);
+      }
     }
     if(out.length){
       this.bind(this.noteBuffer);

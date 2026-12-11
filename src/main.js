@@ -141,7 +141,7 @@ function frame(now) {
     NOTES,
     FURNITURE,
     now / 1000,
-    nearbyTarget?.type === "note" ? nearbyTarget : null
+    nearbyTarget?.type === "echo" ? nearbyTarget : null
   );
   requestAnimationFrame(frame);
 }
