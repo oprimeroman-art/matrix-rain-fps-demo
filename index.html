@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="A first-person exploration game about a woman left inside a forgotten digital node.">
-  <title>DEAD NODE — Субъект 07</title>
-  <link rel="stylesheet" href="./style.css?v=subject07">
+  <meta name="description" content="A short first-person Matrix-style adventure about Jack, Ada, and the way out of limbo.">
+  <title>DEAD NODE — Джек и Ада</title>
+  <link rel="stylesheet" href="./style.css?v=jam16">
 </head>
 <body>
   <canvas id="world" aria-label="Игровой мир"></canvas>
@@ -19,6 +19,21 @@
       <div class="noteFooter">ENTER — ДОЧИТАТЬ / ЗАКРЫТЬ&nbsp;&nbsp; ESC — ЗАКРЫТЬ</div>
     </div>
   </section>
-  <script type="module" src="./src/main.js?v=subject07"></script>
+  <section id="arcadeOverlay" hidden aria-modal="true" role="dialog">
+    <div class="arcadeFrame">
+      <div class="arcadeHead"><div id="arcadeTitle">АРКАДА</div><div id="arcadeStatus"></div></div>
+      <canvas id="arcadeCanvas" width="480" height="480"></canvas>
+      <div id="arcadeHelp"></div>
+    </div>
+  </section>
+  <section id="endingOverlay" hidden aria-modal="true" role="dialog">
+    <div class="endingFrame">
+      <div class="endingMark">DEAD NODE // 1-BIT JAM 16</div>
+      <h1 id="endingTitle"></h1>
+      <pre id="endingText"></pre>
+      <div class="endingFooter">КОНЕЦ</div>
+    </div>
+  </section>
+  <script type="module" src="./src/main.js?v=jam16"></script>
 </body>
 </html>

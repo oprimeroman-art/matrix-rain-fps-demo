@@ -182,9 +182,10 @@ function boxFaces(out,b){
   const x=b.minX,X=b.maxX,y=b.minY,Y=b.maxY,z=b.z0,Z=b.z1;
   const a=[x,y,z],c=[X,Y,z],bb=[X,y,z],d=[x,Y,z];
   const A=[x,y,Z],B=[X,y,Z],C=[X,Y,Z],D=[x,Y,Z];
-  face(out,a,bb,B,A,2); face(out,bb,c,C,B,2);
-  face(out,c,d,D,C,2); face(out,d,a,A,D,b.kind==="screen"?3:2);
-  face(out,A,B,C,D,2); face(out,a,d,c,bb,2);
+  const kind=b.kind==="screen"?3:(b.kind==="portal"?6:2);
+  face(out,a,bb,B,A,kind); face(out,bb,c,C,B,kind);
+  face(out,c,d,D,C,kind); face(out,d,a,A,D,kind);
+  face(out,A,B,C,D,kind); face(out,a,d,c,bb,kind);
 }
 export function buildScene(map,furniture){
   const out=[], H=ROOM_HEIGHT;
@@ -226,6 +227,9 @@ export class MatrixRenderer{
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(0,0,0,1); this.lastTick=-1;
     this.resize();
+  }
+  rebuildScene(){
+    this.sceneCount=0;
   }
   resize(){
     const w=Math.max(1,window.innerWidth), h=Math.max(1,window.innerHeight);

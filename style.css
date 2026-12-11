@@ -97,3 +97,25 @@ body { cursor: crosshair; }
   .noteText { font-size: 13px; line-height: 1.8; }
   .noteFooter { font-size: 8px; letter-spacing: 1px; }
 }
+
+#arcadeOverlay[hidden],#endingOverlay[hidden]{display:none}
+#arcadeOverlay,#endingOverlay{
+  position:fixed;inset:0;z-index:20;display:grid;place-items:center;
+  background:rgba(0,0,0,.97);color:var(--green);cursor:default;
+}
+.arcadeFrame,.endingFrame{
+  width:min(700px,94vw);padding:clamp(16px,3vw,30px);
+  border:1px solid #087a2b;background:#000;
+  box-shadow:0 0 35px rgba(0,220,70,.12),inset 0 0 24px rgba(0,120,40,.08);
+}
+.arcadeHead{display:flex;justify-content:space-between;gap:12px;align-items:center;
+  padding-bottom:14px;border-bottom:1px solid #06451d;font-size:12px;letter-spacing:2px}
+#arcadeStatus{color:#72ff9a;text-align:right}
+#arcadeCanvas{display:block;width:min(480px,82vw);height:auto;max-height:58vh;object-fit:contain;
+  margin:18px auto 12px;border:1px solid #06451d;background:#000;image-rendering:pixelated}
+#arcadeHelp{color:#087a2b;text-align:center;font-size:10px;letter-spacing:1px;line-height:1.7}
+.endingFrame{width:min(760px,90vw);padding:clamp(24px,5vw,56px)}
+.endingMark,.endingFooter{color:#087a2b;font-size:10px;letter-spacing:3px}
+#endingTitle{margin:34px 0 24px;color:#72ff9a;font-size:clamp(25px,5vw,42px);font-weight:400;letter-spacing:3px}
+#endingText{white-space:pre-wrap;overflow-wrap:anywhere;color:#a4ffbb;font:15px/2 Consolas,"Courier New",monospace}
+.endingFooter{margin-top:36px}

@@ -1,55 +1,44 @@
-# DEAD NODE — Matrix Rain Exploration
+# DEAD NODE — Джек и Ада
 
-A browser-based first-person exploration prototype for 1-Bit Jam 16.
+A short first-person Matrix-style adventure for 1-Bit Jam 16.
 
-The world is built from black space and moving green code. The current focus is exploration, environmental geometry and discovered fragments — not combat.
+Jack is a 34-year-old programmer. He wakes in a black-and-green world of rooms, terminals and impossible rules. Ada — his closest friend since childhood — is waiting somewhere inside it.
 
-## Run
+## Play
 
-Serve the folder over HTTP and open it in a WebGL-capable browser. No build step, package installation, or external library is required.
-
-For local testing:
+Serve this folder over HTTP and open it in a WebGL-capable browser. No build step or external library is required.
 
     python -m http.server 8000
 
-Then open http://localhost:8000.
-
 ## Controls
 
-- W / S — move forward / backward
-- A / D — strafe
-- Mouse — look left/right and up/down (click the game once to capture the mouse)
-- Arrow keys — turn
-- E — interact with a nearby terminal, archive, server node or data fragment
-- Enter — finish the text reveal; press again to close
-- Esc — close the fragment
+- WASD — move
+- Mouse — look around (click the game to capture the mouse)
+- E — interact
+- G — glitch a wall after Ada teaches you
+- Arrow keys — play Snake / Tetris
+- G in Tetris — break the field boundary
+- 4 — enter the deceptive terminal command
+- Enter — reveal / close a note or finish a mini-game
+- Esc — close an overlay
 
-## Current build
+## The short route
 
-- Depth-tested first-person WebGL world with metric room and furniture geometry
-- Black-and-green Matrix rain on walls, floor and ceiling
-- Higher-density rendering, scaled to the display up to 1920×1080
-- Human-scale desks, chairs, monitors, archive cabinets and server racks
-- Furniture blocks movement and is rendered in perspective
-- A dedicated observation chamber with the full-size 3D woman at its centre; she is a world character, not a floating note
-- The approved reference-derived mesh is used directly by the game renderer, with a fixed front-facing orientation toward the chamber entrance
-- Three records in the reception, archive and server room form the first exploration loop; bring them back to her to unlock the final conversation
-- The character's Matrix code becomes clearer as the three records are recovered
-- No HUD, health bar or ammo counter
+1. Read Jack's profile.
+2. Play Snake. The system cheats and opens the way to Ada.
+3. Meet Ada. She teaches Jack to stop obeying the rules.
+4. Break Tetris with G, then create a door in a wall that had no door.
+5. Find Ada's old letter in the archive.
+6. Enter 4 at the server terminal. The route behind changes and a new passage appears.
+7. Find the last medical record: Jack is in a coma, and this place is his limbo.
+8. Return to Ada. The only real choice is to go back to life or stay with her.
 
-## Direction
+## Technical notes
 
-A quiet first-person mystery about a woman who remembers previous visits to the same digital node. Explore the connected rooms, recover three records, return to the observation chamber and discover who left the route for you. No combat or conventional HUD.
-
-
-## Human echo mesh
-
-The static woman mesh is fitted to the supplied front, profile and rear reference views. Its torso is a smooth loft measured in reference pixels; the arms, hands, legs, feet, neck and head are joined into one connected surface. The black-white extraction is saved as character-lab/reference-mask.png. To regenerate the mesh after editing tools/generate_echo.py, install numpy, scipy, scikit-image and Pillow, then run: 
-
-python tools/generate_echo.py
-
-## Character lab
-
-A standalone anatomy viewer lives in the character-lab folder. It shows the reference beside front, profile and rear orthographic views of the current mesh. Drag within each view to rotate it; use the wheel to zoom. The lab is separate from the playable game interface.
-
-Public browser route: https://oprimeroman-art.github.io/matrix-rain-fps-demo/character-lab/
+- Browser-based WebGL, no third-party runtime.
+- Matrix rain is used for room surfaces, furniture, terminals and the character.
+- Ada uses the reference-derived T-pose mesh in character-lab/tpose-mesh.js.
+- Doors are actual map geometry changes; player collision and renderer geometry update together.
+- Snake and Tetris are playable canvas mini-games. Both demonstrate the system breaking its own rules.
+- The final choice has two endings: waking up, or staying with Ada.
+- The standalone character workshop remains available at /character-lab/.
