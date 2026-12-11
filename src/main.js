@@ -1,4 +1,4 @@
-import { MAP, NOTES, FURNITURE, isSolid } from "./world.js";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, EYE_HEIGHT, isSolid } from "./world.js";
 import { createPlayer, updatePlayer, distanceTo } from "./player.js";
 import { MatrixRenderer } from "./renderer.js";
 import { NoteReader } from "./interaction.js";
@@ -6,7 +6,9 @@ import { NoteReader } from "./interaction.js";
 const canvas = document.getElementById("world");
 const player = createPlayer();
 let renderer;
-try { renderer = new MatrixRenderer(canvas, MAP); } catch (error) {
+try {
+  renderer = new MatrixRenderer(canvas, MAP);
+} catch (error) {
   document.body.textContent = "Не удалось запустить 3D: " + error.message;
   throw error;
 }
@@ -14,7 +16,8 @@ const reader = new NoteReader();
 const pressed = new Set();
 
 let mouseDelta = 0;
-let nearbyNote = null;
+let mouseDeltaY = 0;
+let nearbyTarget = null;
 let previousTime = performance.now();
 
 const movementKeys = new Set([
@@ -40,9 +43,9 @@ window.addEventListener("keydown", (event) => {
     return;
   }
 
-  if (event.code === "KeyE" && nearbyNote) {
+  if (event.code === "KeyE" && nearbyTarget) {
     pressed.clear();
-    reader.open(nearbyNote);
+    reader.open(nearbyTarget);
     if (document.pointerLockElement === canvas) document.exitPointerLock();
     return;
   }
@@ -62,6 +65,7 @@ canvas.addEventListener("click", () => {
 document.addEventListener("mousemove", (event) => {
   if (document.pointerLockElement === canvas && !reader.isOpen) {
     mouseDelta += event.movementX;
+    mouseDeltaY += event.movementY;
   }
 });
 
@@ -70,20 +74,52 @@ function getInput() {
     Number(pressed.has("KeyS") || pressed.has("ArrowDown"));
   const strafe = Number(pressed.has("KeyD")) - Number(pressed.has("KeyA"));
   const turn = Number(pressed.has("ArrowRight")) - Number(pressed.has("ArrowLeft"));
-  return { forward, strafe, turn, mouseDelta };
+  return { forward, strafe, turn, mouseDelta, mouseDeltaY };
 }
 
-function findNearbyNote() {
-  let nearest = null;
-  let nearestDistance = 1.05;
-  for (const note of NOTES) {
-    const distance = distanceTo(player, note);
-    if (distance < nearestDistance) {
-      nearest = note;
-      nearestDistance = distance;
+function angleDifference(a, b) {
+  return Math.atan2(Math.sin(a - b), Math.cos(a - b));
+}
+
+function hasWallLineOfSight(target) {
+  const dx = target.x - player.x;
+  const dy = target.y - player.y;
+  const distance = Math.hypot(dx, dy);
+  const steps = Math.ceil(distance / 0.12);
+  for (let i = 1; i < steps; i++) {
+    const x = player.x + dx * i / steps;
+    const y = player.y + dy * i / steps;
+    if (MAP[Math.floor(y)]?.[Math.floor(x)] !== ".") return false;
+  }
+  return true;
+}
+
+function findNearbyTarget() {
+  let best = null;
+  let bestScore = Infinity;
+
+  for (const target of INTERACTABLES) {
+    const dx = target.x - player.x;
+    const dy = target.y - player.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance > 3.0 || distance < 0.25) continue;
+
+    const targetAngle = Math.atan2(dy, dx);
+    const horizontalError = Math.abs(angleDifference(targetAngle, player.angle));
+    if (horizontalError > 0.43) continue;
+
+    const targetPitch = Math.atan2((target.z ?? 1.25) - EYE_HEIGHT, distance);
+    const verticalError = Math.abs(targetPitch - (player.pitch || 0));
+    if (verticalError > 0.42) continue;
+    if (!hasWallLineOfSight(target)) continue;
+
+    const score = distance + horizontalError * 2.2 + verticalError * 1.6;
+    if (score < bestScore) {
+      best = target;
+      bestScore = score;
     }
   }
-  return nearest;
+  return best;
 }
 
 function frame(now) {
@@ -92,14 +128,21 @@ function frame(now) {
 
   if (!reader.isOpen) {
     updatePlayer(player, getInput(), deltaTime, isSolid);
-    nearbyNote = findNearbyNote();
-    reader.setHint(nearbyNote);
+    nearbyTarget = findNearbyTarget();
+    reader.setHint(nearbyTarget);
   } else {
-    nearbyNote = null;
+    nearbyTarget = null;
   }
 
   mouseDelta = 0;
-  renderer.render(player, NOTES, FURNITURE, now / 1000, nearbyNote);
+  mouseDeltaY = 0;
+  renderer.render(
+    player,
+    NOTES,
+    FURNITURE,
+    now / 1000,
+    nearbyTarget?.type === "note" ? nearbyTarget : null
+  );
   requestAnimationFrame(frame);
 }
 

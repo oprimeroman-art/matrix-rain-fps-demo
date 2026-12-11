@@ -12,6 +12,7 @@ const VS = [
 "attribute float aKind;",
 "uniform vec3 uEye;",
 "uniform vec2 uDir;",
+"uniform float uPitch;",
 "uniform vec2 uProjection;",
 "varying mediump vec2 vUV;",
 "varying mediump vec2 vLocal;",
@@ -20,9 +21,13 @@ const VS = [
 "varying mediump float vDepth;",
 "void main(){",
 " vec3 p=aPos-uEye;",
-" float d=dot(p.xy,uDir);",
+" float horizontal=dot(p.xy,uDir);",
+" float cp=cos(uPitch);",
+" float sp=sin(uPitch);",
+" float d=horizontal*cp+p.z*sp;",
 " float side=dot(p.xy,vec2(-uDir.y,uDir.x));",
-" gl_Position=vec4(side*uProjection.x,p.z*uProjection.y,1.001*d-0.10005,d);",
+" float up=-horizontal*sp+p.z*cp;",
+" gl_Position=vec4(side*uProjection.x,up*uProjection.y,1.001*d-0.10005,d);",
 " vUV=aUV; vLocal=aLocal; vSize=aSize; vKind=aKind; vDepth=d;",
 "}"
 ].join("\n");
@@ -116,7 +121,7 @@ export class MatrixRenderer{
     if(!gl)throw Error("Для игры требуется WebGL.");
     this.gl=gl; this.p=program(gl); gl.useProgram(this.p);
     this.attributes=["aPos","aUV","aLocal","aSize","aKind"].map(n=>gl.getAttribLocation(this.p,n));
-    this.uniforms=Object.fromEntries(["uEye","uDir","uProjection","uRain"].map(n=>[n,gl.getUniformLocation(this.p,n)]));
+    this.uniforms=Object.fromEntries(["uEye","uDir","uPitch","uProjection","uRain"].map(n=>[n,gl.getUniformLocation(this.p,n)]));
     this.sceneBuffer=gl.createBuffer(); this.noteBuffer=gl.createBuffer(); this.sceneCount=0;
     this.texture=document.createElement("canvas"); this.texture.width=T; this.texture.height=T;
     this.texCtx=this.texture.getContext("2d"); this.tex=gl.createTexture();
@@ -146,7 +151,7 @@ export class MatrixRenderer{
     ctx.font="11px monospace"; ctx.textBaseline="top";
     for(let i=0;i<64;i++){
       const x=i*8, speed=24+(i*19%65);
-      const head=(time*speed+i*113)% (T+180)-90;
+      const head=T+90-((time*speed+i*113)%(T+180));
       const len=18+i%12;
       for(let j=0;j<len;j++){
         const y=head-j*11;
@@ -184,6 +189,7 @@ export class MatrixRenderer{
     const fy=1/Math.tan(65*Math.PI/360);
     gl.uniform3f(this.uniforms.uEye,player.x,player.y,EYE_HEIGHT);
     gl.uniform2f(this.uniforms.uDir,dx,dy);
+    gl.uniform1f(this.uniforms.uPitch,player.pitch||0);
     gl.uniform2f(this.uniforms.uProjection,fy/aspect,fy);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     this.bind(this.sceneBuffer);

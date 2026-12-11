@@ -16,8 +16,9 @@ export class NoteReader {
     this.columns = [];
   }
 
-  setHint(note) {
-    this.hint.hidden = !note || this.isOpen;
+  setHint(target) {
+    this.hint.textContent = target?.prompt || "E — ВЗАИМОДЕЙСТВОВАТЬ";
+    this.hint.hidden = !target || this.isOpen;
   }
 
   open(note) {

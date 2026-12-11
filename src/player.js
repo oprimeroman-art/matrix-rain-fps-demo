@@ -1,13 +1,14 @@
 import { PLAYER_START } from "./world.js";
 
 export function createPlayer() {
-  return { ...PLAYER_START };
+  return { ...PLAYER_START, pitch: 0 };
 }
 
 export function updatePlayer(player, input, deltaTime, wallAt) {
   const dt = Math.min(deltaTime, 0.04);
   player.angle += input.turn * 2.25 * dt;
   player.angle += input.mouseDelta * 0.0024;
+  player.pitch = Math.max(-0.82, Math.min(0.82, player.pitch - input.mouseDeltaY * 0.0024));
 
   const normalization = Math.max(1, Math.hypot(input.forward,input.strafe));
   const forward = input.forward * 1.8 * dt / normalization;

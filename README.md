@@ -18,9 +18,9 @@ Then open http://localhost:8000.
 
 - W / S — move forward / backward
 - A / D — strafe
-- Mouse — look around (click the game once to capture the mouse)
+- Mouse — look left/right and up/down (click the game once to capture the mouse)
 - Arrow keys — turn
-- E — read a nearby data fragment
+- E — interact with a nearby terminal, archive, server node or data fragment
 - Enter — finish the text reveal; press again to close
 - Esc — close the fragment
 
@@ -31,7 +31,7 @@ Then open http://localhost:8000.
 - Higher-density rendering, scaled to the display up to 1920×1080
 - Human-scale desks, chairs, monitors, archive cabinets and server racks
 - Furniture blocks movement and is rendered in perspective
-- One discoverable message fragment
+- Interactive reception terminal, archive cabinet, server node and a discoverable message fragment
 - No HUD, health bar or ammo counter
 
 ## Direction
