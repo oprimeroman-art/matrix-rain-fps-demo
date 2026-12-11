@@ -14,6 +14,7 @@ export class NoteReader {
     this.startedAt = 0;
     this.raf = 0;
     this.columns = [];
+    this.onClose = null;
   }
 
   setHint(target) {
@@ -27,6 +28,7 @@ export class NoteReader {
     this.complete = false;
     this.startedAt = performance.now();
     this.title.textContent = note.title;
+    this.overlay.dataset.noteStyle = note.style || "plain";
     this.text.textContent = "";
     this.hint.hidden = true;
     this.overlay.hidden = false;
@@ -84,10 +86,12 @@ export class NoteReader {
   }
 
   close() {
+    const closedNote=this.activeNote;
     this.isOpen = false;
     this.activeNote = null;
     this.overlay.hidden = true;
     this.hint.hidden = true;
     cancelAnimationFrame(this.raf);
+    if(closedNote&&this.onClose)this.onClose(closedNote);
   }
 }

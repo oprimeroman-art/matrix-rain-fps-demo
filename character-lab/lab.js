@@ -1,7 +1,7 @@
 import {
   ECHO_VERTEX_COUNT, ECHO_INDEX_COUNT, ECHO_POSITION_SCALE,
   ECHO_UV_SCALE, ECHO_MESH_DATA
-} from "./tpose-mesh.js?v=1";
+} from "../src/echo-human.js?v=standing2";
 
 const canvas=document.getElementById("model");
 const gl=canvas.getContext("webgl",{antialias:true,alpha:false,preserveDrawingBuffer:false});

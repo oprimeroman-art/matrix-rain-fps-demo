@@ -1,5 +1,5 @@
 import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js";
-import { ECHO_VERTEX_COUNT, ECHO_INDEX_COUNT, ECHO_POSITION_SCALE, ECHO_UV_SCALE, ECHO_MESH_DATA } from "../character-lab/tpose-mesh.js";
+import { ECHO_VERTEX_COUNT, ECHO_INDEX_COUNT, ECHO_POSITION_SCALE, ECHO_UV_SCALE, ECHO_MESH_DATA } from "./echo-human.js";
 
 // One metric coordinate system, one perspective projection, real depth testing.
 const T = 512;
@@ -26,7 +26,7 @@ const VS = [
 "varying mediump vec3 vViewDir;",
 "void main(){",
 " vec3 worldPos=aPos;",
-" if(aKind>=5.0){",
+" if(aKind>=5.0 && aKind<8.0){",
 "   worldPos.z+=sin(uTime*1.15)*0.016;",
 "   worldPos.x+=sin(uTime*0.73)*0.005;",
 " }",
@@ -99,12 +99,24 @@ const FS = [
 "   float alpha=clamp(0.88+rim*0.08+glyph*0.03,0.88,0.98);",
 "   gl_FragColor=vec4(color,alpha);",
 "   return;",
-" }else{",
+" }else if(vKind<6.5){",
 "   float pulse=0.78+0.15*sin(uTime*2.7)+0.07*sin(uTime*8.1+vUV.y*12.0);",
 "   float active=0.82+uEchoActive*0.28;",
 "   float flicker=0.93+0.07*sin(uTime*13.0+vUV.y*19.0);",
 "   float energy=pulse*active*flicker;",
 "   gl_FragColor=vec4(0.0,0.42*energy,0.025*energy,0.98);",
+"   return;",
+" }else if(vKind<7.5){",
+"   float pulse=0.88+0.12*sin(uTime*1.6+vUV.y*5.0);",
+"   float edgeGlow=0.82+0.18*step(0.82,fract(vUV.y*9.0));",
+"   float energy=pulse*edgeGlow;",
+"   gl_FragColor=vec4(0.72*energy,0.82*energy,0.76*energy,0.98);",
+"   return;",
+" }else{",
+"   float pulse=0.90+0.10*sin(uTime*2.0+vUV.y*7.0);",
+"   float edgeGlow=0.75+0.25*step(0.88,fract(vUV.y*6.0));",
+"   float energy=pulse*edgeGlow;",
+"   gl_FragColor=vec4(0.52*energy,0.012*energy,0.006*energy,0.98);",
 "   return;",
 " }",
 " gl_FragColor=vec4(0.0,brightness*light,brightness*light*0.18,1.0);",
@@ -182,7 +194,10 @@ function boxFaces(out,b){
   const x=b.minX,X=b.maxX,y=b.minY,Y=b.maxY,z=b.z0,Z=b.z1;
   const a=[x,y,z],c=[X,Y,z],bb=[X,y,z],d=[x,Y,z];
   const A=[x,y,Z],B=[X,y,Z],C=[X,Y,Z],D=[x,Y,Z];
-  const kind=b.kind==="screen"?3:(b.kind==="portal"?6:2);
+  const kind=b.kind==="screen"?3:
+    b.kind==="portal-green"?6:
+    b.kind==="portal-white"?7:
+    b.kind==="vase"?8:2;
   face(out,a,bb,B,A,kind); face(out,bb,c,C,B,kind);
   face(out,c,d,D,C,kind); face(out,d,a,A,D,kind);
   face(out,A,B,C,D,kind); face(out,a,d,c,bb,kind);
@@ -213,7 +228,7 @@ export class MatrixRenderer{
     this.gl=gl; this.p=program(gl); gl.useProgram(this.p);
     this.attributes=["aPos","aUV","aLocal","aSize","aKind","aNormal"].map(n=>gl.getAttribLocation(this.p,n));
     this.uniforms=Object.fromEntries(["uEye","uDir","uPitch","uProjection","uRain","uTime","uEchoActive","uEchoProgress"].map(n=>[n,gl.getUniformLocation(this.p,n)]));
-    this.sceneBuffer=gl.createBuffer(); this.noteBuffer=gl.createBuffer(); this.echoBuffer=gl.createBuffer(); this.echoIndexBuffer=gl.createBuffer(); this.sceneCount=0; this.echoCount=0; this.echoIndexCount=0; this.echoId=null;
+    this.sceneBuffer=gl.createBuffer(); this.noteBuffer=gl.createBuffer(); this.echoBuffer=gl.createBuffer(); this.echoIndexBuffer=gl.createBuffer(); this.sceneCount=0; this.echoCount=0; this.echoIndexCount=0; this.echoId=null; this.echoPoseKey=null;
     this.texture=document.createElement("canvas"); this.texture.width=T; this.texture.height=T;
     this.texCtx=this.texture.getContext("2d"); this.tex=gl.createTexture();
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,this.tex);
@@ -279,8 +294,10 @@ export class MatrixRenderer{
       gl.bufferData(gl.ARRAY_BUFFER,scene,gl.STATIC_DRAW);
       this.sceneCount=scene.length/13;
     }
+    const echo=notes.find(n=>n.visual==="echo"||n.id==="node-log-01");
+    const echoPoseKey=echo?[echo.id,echo.x,echo.y,(echo.facing||[]).join(",")].join(":"):"";
+    if(echoPoseKey!==this.echoPoseKey){this.echoCount=0;this.echoPoseKey=echoPoseKey;}
     if(!this.echoCount){
-      const echo=notes.find(n=>n.visual==="echo"||n.id==="node-log-01");
       if(echo){
         const model=buildEchoMesh(echo,player);
         gl.bindBuffer(gl.ARRAY_BUFFER,this.echoBuffer);
@@ -308,7 +325,7 @@ export class MatrixRenderer{
 
     const out=[];
     for(const n of notes){
-      if(n.visual==="echo"||n.id==="node-log-01")continue;
+      if(n.visual==="echo"||n.id==="node-log-01"||n.visible===false)continue;
       const w=nearbyNote?.id===n.id?0.21:0.18, h=w*1.35, z=1.23;
       const sx=-dy*w/2, sy=dx*w/2;
       face(out,[n.x-sx,n.y-sy,z],[n.x+sx,n.y+sy,z],[n.x+sx,n.y+sy,z+h],[n.x-sx,n.y-sy,z+h],4);

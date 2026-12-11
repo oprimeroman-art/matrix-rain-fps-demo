@@ -119,3 +119,25 @@ body { cursor: crosshair; }
 #endingTitle{margin:34px 0 24px;color:#72ff9a;font-size:clamp(25px,5vw,42px);font-weight:400;letter-spacing:3px}
 #endingText{white-space:pre-wrap;overflow-wrap:anywhere;color:#a4ffbb;font:15px/2 Consolas,"Courier New",monospace}
 .endingFooter{margin-top:36px}
+
+/* Note textures follow the reliability of Jack's memory. */
+#noteOverlay[data-note-style="typed"] .noteText{
+  font-family:Consolas,"Courier New",monospace;
+  letter-spacing:0;
+}
+#noteOverlay[data-note-style="glitch"] .noteText{
+  text-shadow:1px 0 rgba(0,255,90,.32),-1px 0 rgba(0,95,35,.5),0 0 10px rgba(0,255,75,.38);
+  letter-spacing:.12px;
+  animation:noteBreak 7s steps(2,end) infinite;
+}
+#noteOverlay[data-note-style="fragment"] .noteText{
+  font-size:15px;
+  line-height:1.72;
+  letter-spacing:.45px;
+  text-shadow:0 0 5px rgba(0,255,75,.45);
+}
+@keyframes noteBreak{
+  0%,91%,94%,100%{transform:translateX(0);opacity:1}
+  92%{transform:translateX(1px);opacity:.88}
+  93%{transform:translateX(-1px);opacity:1}
+}

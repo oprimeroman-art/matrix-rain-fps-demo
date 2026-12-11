@@ -16,7 +16,7 @@ export class ArcadePanel{
     this.title=document.getElementById("arcadeTitle");
     this.status=document.getElementById("arcadeStatus");
     this.help=document.getElementById("arcadeHelp");
-    this.isOpen=false;this.mode=null;this.timer=0;this.pendingTimeout=0;this.callback=null;this.state=null;
+    this.isOpen=false;this.mode=null;this.timer=0;this.pendingTimeout=0;this.callback=null;this.state=null;this.onTerminalPress=null;
   }
   open(mode,callback){
     this.close(false);
@@ -24,7 +24,7 @@ export class ArcadePanel{
     this.canvas.width=480;this.canvas.height=mode==="snake"?360:480;
     if(mode==="snake"){
       this.title.textContent="АРКАДА // SNAKE.EXE";
-      this.help.textContent="СТРЕЛКИ — ДВИЖЕНИЕ · СОБЕРИ ДВА ЗНАКА · ESC — ВЫХОД";
+      this.help.textContent="СТРЕЛКИ — ДВИЖЕНИЕ · ESC — ВЫХОД";
       this.state={snake:[{x:7,y:7},{x:6,y:7},{x:5,y:7}],dir:{x:0,y:0},next:{x:0,y:0},food:{x:13,y:7},score:0,over:false,forced:false,message:"",ticks:0};
       this.status.textContent="НАЖМИ СТРЕЛКУ, ЧТОБЫ НАЧАТЬ";
       this.drawSnake();this.timer=setInterval(()=>this.tickSnake(),145);
@@ -49,10 +49,9 @@ export class ArcadePanel{
     if(this.mode==="terminal"){
       if(!this.state.fired&&(e.code==="Digit4"||e.code==="Numpad4"||e.key==="4")){
         this.state.fired=true;
-        this.status.textContent="";
-        this.ctx.fillStyle="#000";this.ctx.fillRect(0,0,this.canvas.width,this.canvas.height);
-        // The terminal gives no confirmation. The room itself is the response.
-        this.pendingTimeout=setTimeout(()=>this.close(true),850);
+        if(this.onTerminalPress)this.onTerminalPress();
+        // No confirmation: leave the terminal unchanged. The room itself responds later.
+        this.pendingTimeout=setTimeout(()=>this.close(true),3800);
       }
       return true;
     }
@@ -123,28 +122,31 @@ export class ArcadePanel{
   }
   tickSnake(){
     const s=this.state;if(!s||s.over)return;
-    s.ticks++;
-    if(s.forced){this.finish("ПРОИГРЫШ // СИСТЕМА ПЕРЕМЕСТИЛА СТЕНУ",true);return;}
     if(!s.dir.x&&!s.dir.y){
       if(!s.next.x&&!s.next.y){this.drawSnake();return;}
-      s.dir=s.next;
+      s.dir=s.next;s.started=true;
     }else{
       s.dir=s.next;
     }
-    const head={x:s.snake[0].x+s.dir.x,y:s.snake[0].y+s.dir.y};
-    if(head.x<0||head.x>=20||head.y<0||head.y>=15||s.snake.some(p=>p.x===head.x&&p.y===head.y)){
-      this.finish("ПРОИГРЫШ // ПОЛЕ ИЗМЕНИЛОСЬ",true);return;
+    s.ticks++;
+    if(s.ticks>=82){
+      this.finish("СБОЙ // ЗМЕЙКА ПРОВАЛИЛАСЬ СКВОЗЬ СТЕНУ",true);
+      return;
     }
+    const head={x:s.snake[0].x+s.dir.x,y:s.snake[0].y+s.dir.y};
+    // The boundary behaves normally until the exact moment the system lets the snake pass through it.
+    if(head.x<0)head.x=19;
+    if(head.x>=20)head.x=0;
+    if(head.y<0)head.y=14;
+    if(head.y>=15)head.y=0;
     s.snake.unshift(head);
     if(head.x===s.food.x&&head.y===s.food.y){
       s.score++;
-      if(s.score>=2){s.forced=true;this.status.textContent="ПОЛЕ ПЕРЕСТРАИВАЕТСЯ...";}
-      else{
-        let f;do{f={x:Math.floor(Math.random()*18)+1,y:Math.floor(Math.random()*13)+1};}while(s.snake.some(p=>p.x===f.x&&p.y===f.y));
-        s.food=f;
-      }
+      let f;
+      do{f={x:Math.floor(Math.random()*18)+1,y:Math.floor(Math.random()*13)+1};}
+      while(s.snake.some(p=>p.x===f.x&&p.y===f.y));
+      s.food=f;
     }else s.snake.pop();
-    if(s.ticks>190){this.finish("ПРОИГРЫШ // ВРЕМЯ ИЗМЕНЕНО",true);return;}
     this.drawSnake();
   }
   spawnPiece(){

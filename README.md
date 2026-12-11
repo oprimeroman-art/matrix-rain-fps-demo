@@ -1,44 +1,37 @@
 # DEAD NODE — Джек и Ада
 
-A short first-person Matrix-style adventure for 1-Bit Jam 16.
+Короткое first-person приключение в матричном мире.
 
-Jack is a 34-year-old programmer. He wakes in a black-and-green world of rooms, terminals and impossible rules. Ada — his closest friend since childhood — is waiting somewhere inside it.
+## Управление
 
-## Play
+- WASD — ходьба
+- Мышь — осмотр
+- E — взаимодействие
+- Стрелки — управление «Змейкой»
+- 4 — ответ терминалу
+- Enter — дочитать записку / продолжить после сбоя
+- Esc — закрыть записку
 
-Serve this folder over HTTP and open it in a WebGL-capable browser. No build step or external library is required.
+Игра начинается сразу в первой комнате. Стартового меню нет.
 
-    python -m http.server 8000
+## Последовательность
 
-## Controls
+1. Первая встреча с Адой.
+2. Записка Джека.
+3. «Змейка» нарушает собственные границы; Ада отвечает из ниоткуда.
+4. Терминал просит нажать 4. Мир меняется с задержкой, без подтверждения.
+5. Жилая зона и красная ваза с запиской о матери.
+6. Квартира из памяти и запись о смерти Ады.
+7. Ада появляется в пустом коридоре и говорит о марте.
+8. Последняя записка раскрывает лимб и состояние Джека.
+9. Две двери: вернуться к жизни или остаться с Адой.
 
-- WASD — move
-- Mouse — look around (click the game to capture the mouse)
-- E — interact
-- G — glitch a wall after Ada teaches you
-- Arrow keys — play Snake / Tetris
-- G in Tetris — break the field boundary
-- 4 — enter the deceptive terminal command
-- Enter — reveal / close a note or finish a mini-game
-- Esc — close an overlay
+## Технически
 
-## The short route
-
-1. Read Jack's profile.
-2. Play Snake. The system cheats and opens the way to Ada.
-3. Meet Ada. She teaches Jack to stop obeying the rules.
-4. Break Tetris with G, then create a door in a wall that had no door.
-5. Find Ada's old letter in the archive.
-6. Enter 4 at the server terminal. The route behind changes and a new passage appears.
-7. Find the last medical record: Jack is in a coma, and this place is his limbo.
-8. Return to Ada. The only real choice is to go back to life or stay with her.
-
-## Technical notes
-
-- Browser-based WebGL, no third-party runtime.
-- Matrix rain is used for room surfaces, furniture, terminals and the character.
-- Ada uses the reference-derived T-pose mesh in character-lab/tpose-mesh.js.
-- Doors are actual map geometry changes; player collision and renderer geometry update together.
-- Snake and Tetris are playable canvas mini-games. Both demonstrate the system breaking its own rules.
-- The final choice has two endings: waking up, or staying with Ada.
-- The standalone character workshop remains available at /character-lab/.
+- WebGL без стороннего runtime.
+- Ада использует связную стоящую модель с опущенными вдоль тела руками (src/echo-human.js).
+- Character Lab загружает ту же модель, что и игровая сцена.
+- Двери и проходы меняются в реальной геометрии уровня.
+- Snake остаётся короткой игрой; системный сбой завершает её примерно через 12 секунд.
+- Звуковые маркеры и тихий фоновый гул синтезируются Web Audio API.
+- Записанные реплики Ады пока не подключены: диалоги отображаются текстом.

@@ -1,27 +1,36 @@
-// All dimensions are metres. The room plan is deliberately compact for a short jam game.
+// Compact room plan for DEAD NODE. Dimensions are metres.
 export const ROOM_HEIGHT = 2.8;
 export const EYE_HEIGHT = 1.68;
 const WIDTH=21, HEIGHT=19;
 const grid=Array.from({length:HEIGHT},()=>Array(WIDTH).fill("#"));
 function room(x,y,w,h){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)grid[j][i]=".";}
-room(1,1,6,5);       // reception
-room(8,1,6,5);       // office
-room(15,1,5,5);      // archive
-room(1,7,19,3);      // long corridor
-room(3,11,9,4);      // Ada's room
-room(14,11,6,4);     // server room
-room(3,16,9,3);      // final threshold
-room(3,6,2,1); room(10,6,2,1); room(17,6,2,1);
-room(6,10,2,1); room(16,10,2,1);
-// The doors are intentionally absent until the world allows them.
-for(const [x,y] of [[6,10],[7,10],[10,6],[11,6],[17,6],[18,6],[16,10],[17,10],[14,3],[12,12],[13,12],[7,15]]) grid[y][x]="#";
+
+// The rooms follow the story in order: first room, terminal, living zone,
+// the main corridor, the remembered apartment, the quiet corridor and the ending.
+room(1,1,6,5);       // first room with Ada
+room(8,1,6,5);       // terminal room
+room(15,1,5,5);      // living zone
+room(1,7,19,3);      // main corridor
+room(3,11,9,4);      // apartment memory
+room(14,11,6,4);     // empty side corridor
+room(3,16,15,3);     // final room
+
+// Door cells. Only the first room is connected when the game begins.
+room(3,6,2,1);       // first room -> main corridor
+room(10,6,2,1);      // corridor -> terminal room
+room(17,6,2,1);     // living zone -> main corridor
+room(6,10,2,1);      // main corridor -> apartment
+room(16,10,2,1);    // main corridor -> empty side corridor
+room(7,15,2,1);     // apartment -> final room
+for(const [x,y] of [[10,6],[11,6],[17,6],[18,6],[6,10],[7,10],[16,10],[17,10],[7,15],[8,15],[14,3]])grid[y][x]="#";
+
 export const MAP=grid.map(row=>row.join(""));
 export function setTile(x,y,open){
   if(!grid[y]||x<0||x>=WIDTH)return;
   grid[y][x]=open?".":"#";
   MAP[y]=grid[y].join("");
 }
-export const PLAYER_START={x:4.0,y:4.15,angle:0.9};
+export const PLAYER_START={x:2.55,y:3.55,angle:0};
 
 const furniture=[];
 const collisionAreas=[];
@@ -51,101 +60,102 @@ function addCabinet(id,x,y,width=.82,depth=.65,height=1.8){
   for(let i=0;i<3;i++)addBox(id+"-drawer-"+i,x-width/2-.025,y,.055,depth*.82,.34+i*.34,.58+i*.34,"screen");
   addCollision(x,y,width+.08,depth+.08);
 }
-function addRack(id,x,y){
-  addBox(id+"-body",x,y,.82,.78,0,1.95);
-  for(let i=0;i<5;i++)addBox(id+"-front-"+i,x-.43,y,.045,.66,.18+i*.29,.38+i*.29,"screen");
-  addCollision(x,y,.9,.86);
+function addVase(id,x,y){
+  // Stepped silhouette: a red, unmistakable vase on the table.
+  addBox(id+"-foot",x,y,.25,.25,.76,.83,"vase");
+  addBox(id+"-body",x,y,.34,.34,.83,1.12,"vase");
+  addBox(id+"-shoulder",x,y,.27,.27,1.12,1.22,"vase");
+  addBox(id+"-neck",x,y,.14,.14,1.22,1.36,"vase");
+  addBox(id+"-rim",x,y,.20,.20,1.34,1.39,"vase");
+}
+function addTable(id,x,y,width=1.35,depth=.75){
+  addBox(id+"-top",x,y,width,depth,.70,.77);
+  for(const dx of [-width/2+.10,width/2-.10])for(const dy of [-depth/2+.10,depth/2-.10])addBox(id+"-leg",x+dx,y+dy,.055,.055,0,.70);
+}
+function addSofa(id,x,y){
+  addBox(id+"-seat",x,y,1.7,.66,.42,.55);
+  addBox(id+"-back",x,y-.27,1.7,.14,.5,1.0);
+  addBox(id+"-arm-a",x-.79,y,.13,.66,.45,.82);
+  addBox(id+"-arm-b",x+.79,y,.13,.66,.45,.82);
+  addCollision(x,y,1.72,.72);
 }
 function addWallScreen(id,x,y,width=1.5,depth=.10,z0=.95,z1=1.95){
   addBox(id,x,y,width,depth,z0,z1,"screen");
 }
-function addSideScreen(id,x,y,width=.10,depth=1.5,z0=.95,z1=1.95){
-  addBox(id,x,y,width,depth,z0,z1,"screen");
-}
-function addVase(id,x,y){
-  addBox(id+"-base",x,y,.16,.16,.78,.91);
-  addBox(id+"-neck",x,y,.09,.09,.91,1.03);
-  addBox(id+"-stem",x,y,.018,.018,1.03,1.28,"screen");
-  addBox(id+"-leaf-a",x-.09,y,.16,.025,1.16,1.20,"screen");
-  addBox(id+"-leaf-b",x+.09,y,.16,.025,1.21,1.25,"screen");
-}
-function addBench(id,x,y){
-  addBox(id+"-seat",x,y,1.5,.42,.42,.49);
-  addBox(id+"-back",x,y-.18,1.5,.08,.48,.95);
-  for(const dx of [-.62,.62])addBox(id+"-leg",x+dx,y,.07,.07,0,.42);
-  addCollision(x,y,1.55,.48);
+function addPortal(id,x,y,kind){
+  addBox(id+"-field",x,y,1.05,.075,.08,2.38,kind);
+  addBox(id+"-left",x-.58,y,.09,.13,0,2.48,kind);
+  addBox(id+"-right",x+.58,y,.09,.13,0,2.48,kind);
+  addBox(id+"-top",x,y,1.25,.13,2.38,2.49,kind);
 }
 
-// Reception: a desk, chair, filing cabinet and the first game on the wall.
-addDesk("reception-desk",5.35,3.45,1.35,.72);
-addChair("reception-chair",4.2,3.45,.82);
-addCabinet("reception-files",5.65,1.65,.78,.58,1.78);
-addWallScreen("snake-wall",5.0,5.88,1.55,.10,1.02,1.98);
+// 1. First room. Ada is already here when the player gains control.
+addDesk("first-desk",2.65,1.65,1.25,.62);
+addChair("first-chair",4.35,1.72,.78);
+addCabinet("first-cabinet",5.85,4.55,.62,.48,1.62);
+addWallScreen("snake-wall",4.75,5.88,1.55,.10,1.02,1.98);
 
-// Office: workstations and a wall-mounted Tetris screen.
-addDesk("office-desk-a",12.15,2.15,1.42,.72);
-addChair("office-chair-a",10.95,2.15,.8);
-addDesk("office-desk-b",12.15,4.45,1.42,.72);
-addChair("office-chair-b",10.95,4.45,.8);
-addWallScreen("tetris-wall",9.5,1.12,1.6,.10,1.02,1.98);
-addSideScreen("glitch-wall-seam",13.94,3.5,.08,1.18,1.02,1.92);
-addBox("office-bin",9.0,4.8,.32,.32,0,.48);
-addBox("office-shelf",8.45,2.2,.18,1.2,.2,1.9);
+// Ada's first position; she moves to the quiet corridor after the apartment note.
+const ada={id:"ada-echo",visual:"echo",x:5.25,y:3.48,facing:[-1,0],title:"АДА",body:""};
+let adaCollision={x:ada.x,y:ada.y};
+export function moveAda(x,y){
+  adaCollision={x,y};
+  ada.x=x;ada.y=y;
+}
 
-// Archive: shelves, drawers and a small reading table.
-addCabinet("archive-shelf-a",18.9,1.65,.82,.58,1.92);
-addCabinet("archive-shelf-b",18.9,2.72,.82,.58,1.92);
-addCabinet("archive-shelf-c",18.9,3.79,.82,.58,1.92);
-addDesk("archive-table",16.25,3.4,1.35,.68);
-addChair("archive-chair",16.25,4.55,.75);
-addWallScreen("archive-record",17.25,5.88,1.55,.10,1.02,1.98);
+// 2. Terminal room.
+addDesk("terminal-desk",11.65,3.55,1.25,.66);
+addWallScreen("four-terminal",10.8,1.12,1.65,.10,1.02,1.98);
+addCabinet("terminal-cabinet",8.8,4.45,.62,.48,1.6);
 
-// Ada's room: no laboratory furniture. It should feel like a familiar room reconstructed from memory.
-addBench("ada-sofa",4.55,13.1);
-addBox("ada-coffee-table",5.95,12.15,1.05,.62,.68,.75);
-addVase("ada-vase",5.95,12.15);
-addChair("ada-armchair",9.85,12.75,.92);
-addBox("ada-side-table",9.75,13.85,.55,.48,.66,.73);
-addVase("ada-small-vase",9.75,13.85);
-addBox("ada-bookcase",4.1,11.55,.45,.7,0,1.75);
-addBox("ada-book-a",4.1,11.55,.48,.72,.55,.61,"screen");
-addBox("ada-book-b",4.1,11.55,.48,.72,1.02,1.08,"screen");
-addBox("ada-window-frame",7.5,14.65,2.4,.08,1.0,2.15,"screen");
+// 3. Living zone: ordinary table, chairs and the red vase.
+addTable("living-table",17.1,3.25,1.45,.82);
+addChair("living-chair-a",16.0,3.25,.82);
+addChair("living-chair-b",18.2,3.25,.82);
+addVase("mother-red-vase",17.1,3.25);
+addCabinet("living-sideboard",18.95,1.7,.62,.52,1.35);
 
-// Server room.
-addRack("server-rack-a",18.65,11.7);
-addRack("server-rack-b",18.65,12.75);
-addRack("server-rack-c",18.65,13.8);
-addWallScreen("four-terminal",16.5,14.88,1.65,.10,1.02,1.98);
-addBox("server-floor-unit",15.0,12.0,.55,.55,0,.75);
+// 6. Apartment memory: sofa, coffee table, books and a quiet domestic room.
+addSofa("memory-sofa",7.15,12.15);
+addTable("memory-coffee-table",7.15,13.15,1.0,.55);
+addCabinet("memory-bookcase",4.15,12.0,.52,.62,1.82);
+addBox("memory-picture",9.9,11.55,.10,.9,.95,1.85,"screen");
+addChair("memory-chair",10.1,13.65,.82);
 
-// Final threshold: an empty space with one bright-looking code panel, still rendered in Matrix green.
-addWallScreen("final-record-screen",4.15,18.88,1.45,.10,1.02,1.98);
-addBox("life-gate-light",11.88,17.5,.10,1.55,.18,2.4,"portal");
-addBox("life-gate-threshold",10.95,17.5,.78,.06,.015,.045,"portal");
-addBench("last-bench",7.3,17.9);
+// The side corridor is intentionally almost empty: Ada appears here later.
+addWallScreen("quiet-corridor-panel",18.75,12.4,.08,1.2,.95,1.85);
 
-// The collision shell around Ada keeps the player close enough to talk, but not inside the mesh.
-addCollision(7.5,13.0,1.18,.62);
+// 9. Two distinct doors at the end of the last corridor.
+addPortal("door-return",6.45,18.86,"portal-white");
+addPortal("door-stay",14.45,18.86,"portal-green");
 
 export const FURNITURE=furniture;
 export const PLAYER_COLLISIONS=collisionAreas;
 export const NOTES=[
-  {id:"ada-echo",visual:"echo",x:7.5,y:13.0,facing:[0,-1],title:"АДА",body:""}
+  ada,
+  {id:"jack-note-1",visual:"note",x:2.25,y:2.25,z:1.28,title:"ЗАПИСКА 01"},
+  {id:"jack-note-2",visual:"note",visible:false,x:12.8,y:4.45,z:1.28,title:"ЗАПИСКА 02"},
+  {id:"jack-note-3",visual:"note",x:17.1,y:3.25,z:1.42,title:"ЗАПИСКА 03"},
+  {id:"jack-note-4",visual:"note",x:5.15,y:13.6,z:1.28,title:"ЗАПИСКА 04"},
+  {id:"jack-note-5",visual:"note",visible:false,x:8.7,y:14.45,z:1.28,title:"ЗАПИСКА 05"}
 ];
 export const INTERACTABLES=[
-  {...NOTES[0],type:"ada",z:1.48,prompt:"E — ПОГОВОРИТЬ С АДОЙ"},
-  {id:"snake-game",type:"snake",x:5.0,y:5.52,z:1.48,prompt:"E — ИГРАТЬ В ЗМЕЙКУ"},
-  {id:"tetris-game",type:"tetris",x:9.5,y:1.45,z:1.48,prompt:"E — ИГРАТЬ В ТЕТРИС"},
-  {id:"glitch-wall",type:"glitchwall",x:13.72,y:3.5,z:1.48,prompt:"G — НАРИСОВАТЬ ДВЕРЬ"},
-  {id:"ada-letter",type:"archive",x:17.25,y:5.25,z:1.55,prompt:"E — ПРОЧИТАТЬ ПИСЬМО"},
-  {id:"four-terminal",type:"terminal4",x:16.5,y:14.48,z:1.48,prompt:"E — ОТКРЫТЬ ТЕРМИНАЛ"},
-  {id:"final-record",type:"finalrecord",x:4.15,y:18.45,z:1.55,prompt:"E — ПРОЧИТАТЬ ПОСЛЕДНЮЮ ЗАПИСЬ"},
-  {id:"life-exit",type:"lifeexit",x:11.35,y:17.5,z:1.55,prompt:"E — ВЕРНУТЬСЯ К ЖИЗНИ"}
+  {...ada,type:"ada-first",z:1.30,prompt:"E — ПОГОВОРИТЬ С АДОЙ"},
+  {id:"jack-note-1",type:"note1",x:2.25,y:2.25,z:1.28,prompt:"E — ПРОЧИТАТЬ ЗАПИСКУ"},
+  {id:"snake-game",type:"snake",x:4.75,y:5.48,z:1.48,prompt:"E — ИГРАТЬ В ЗМЕЙКУ"},
+  {id:"four-terminal",type:"terminal4",x:10.8,y:1.48,z:1.48,prompt:"E — НАЖАТЬ 4"},
+  {id:"jack-note-2",type:"note2",x:12.8,y:4.45,z:1.28,prompt:"E — ПРОЧИТАТЬ ЗАПИСКУ"},
+  {id:"red-vase",type:"vase",x:17.1,y:3.25,z:1.35,prompt:"E — ОСМОТРЕТЬ ВАЗУ"},
+  {id:"jack-note-4",type:"note4",x:5.15,y:13.6,z:1.28,prompt:"E — ПРОЧИТАТЬ ЗАПИСКУ"},
+  {id:"ada-echo",type:"ada-corridor",x:16.5,y:12.4,z:1.30,prompt:"E — ПОГОВОРИТЬ С АДОЙ"},
+  {id:"jack-note-5",type:"note5",x:8.7,y:14.45,z:1.28,prompt:"E — ПРОЧИТАТЬ ПОСЛЕДНЮЮ ЗАПИСКУ"},
+  {id:"door-return",type:"endingdoor",choice:"life",x:6.45,y:18.08,z:1.38,prompt:"E — ПОСЛУШАТЬ АДУ"},
+  {id:"door-stay",type:"endingdoor",choice:"stay",x:14.45,y:18.08,z:1.38,prompt:"E — ПОСЛУШАТЬ АДУ"}
 ];
 export function isSolid(x,y){
   const cellX=Math.floor(x),cellY=Math.floor(y);
   if(cellY<0||cellY>=MAP.length||cellX<0||cellX>=MAP[0].length)return true;
   if(MAP[cellY][cellX]!=="." )return true;
+  if(Math.abs(x-adaCollision.x)<.31&&Math.abs(y-adaCollision.y)<.31)return true;
   return PLAYER_COLLISIONS.some(a=>x>=a.minX&&x<=a.maxX&&y>=a.minY&&y<=a.maxY);
 }
