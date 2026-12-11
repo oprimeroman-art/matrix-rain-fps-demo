@@ -42,7 +42,7 @@ A detective-like exploration game about noticing the structure behind the world.
 
 ## Human echo mesh
 
-The static human surface is generated offline from a smooth anatomical volume. To regenerate it after editing tools/generate_echo.py, install numpy, scipy and scikit-image, then run: 
+The static woman mesh is fitted to the supplied front, profile and rear reference views. Its torso is a smooth loft measured in reference pixels; the arms, hands, legs, feet, neck and head are joined into one connected surface. The black-white extraction is saved as character-lab/reference-mask.png. To regenerate the mesh after editing tools/generate_echo.py, install numpy, scipy, scikit-image and Pillow, then run: 
 
 python tools/generate_echo.py
 
