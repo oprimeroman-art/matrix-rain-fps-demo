@@ -20,8 +20,7 @@ body { cursor: crosshair; }
   width: 100vw;
   height: 100vh;
   background: #000;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
+  image-rendering: auto;
 }
 #noteHint {
   position: fixed;

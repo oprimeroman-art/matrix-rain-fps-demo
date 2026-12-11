@@ -1,4 +1,4 @@
-import { MAP, NOTES, isWall } from "./world.js";
+import { MAP, NOTES, FURNITURE, isSolid } from "./world.js";
 import { createPlayer, updatePlayer, distanceTo } from "./player.js";
 import { MatrixRenderer } from "./renderer.js";
 import { NoteReader } from "./interaction.js";
@@ -17,6 +17,8 @@ const movementKeys = new Set([
   "KeyW", "KeyA", "KeyS", "KeyD",
   "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"
 ]);
+
+window.addEventListener("resize", () => renderer.resize());
 
 window.addEventListener("keydown", (event) => {
   if (movementKeys.has(event.code)) event.preventDefault();
@@ -39,6 +41,7 @@ window.addEventListener("keydown", (event) => {
     if (document.pointerLockElement === canvas) document.exitPointerLock();
     return;
   }
+
   pressed.add(event.code);
 });
 
@@ -83,7 +86,7 @@ function frame(now) {
   previousTime = now;
 
   if (!reader.isOpen) {
-    updatePlayer(player, getInput(), deltaTime, isWall);
+    updatePlayer(player, getInput(), deltaTime, isSolid);
     nearbyNote = findNearbyNote();
     reader.setHint(nearbyNote);
   } else {
@@ -91,7 +94,7 @@ function frame(now) {
   }
 
   mouseDelta = 0;
-  renderer.render(player, NOTES, now / 1000, nearbyNote);
+  renderer.render(player, NOTES, FURNITURE, now / 1000, nearbyNote);
   requestAnimationFrame(frame);
 }
 
