@@ -1,4 +1,4 @@
-import { PLAYER_START } from "./world.js?v=adaopening2";
+import { PLAYER_START } from "./world.js?v=snakeinvite1";
 
 export const MOVE_SPEED=2.16;
 export const PLAYER_RADIUS=0.19;

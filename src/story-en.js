@@ -1,5 +1,8 @@
 // Literary English subtitles. Russian authored recordings remain unchanged.
 export const EN={
+"ada-snake-invitation":`Remember playing Snake? In '94. On the neighbour's Spectrum.
+
+It's on the wall. Go on, play.`,
 'ui-044':'Ada Limb',
 'caption-016':'Ada Limb',
 'ada-first-dialogue':`Don't look so surprised. No sudden movements. You're Jack. You're home.

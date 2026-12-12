@@ -1,16 +1,16 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=adaopening2";
-import { createPlayer, updatePlayer, hasClearedGate } from "./player.js?v=adaopening2";
-import { MenuBackdrop } from "./menu-backdrop.js?v=adaopening2";
-import { MatrixRenderer } from "./renderer.js?v=adaopening2";
-import { NoteReader } from "./interaction.js?v=adaopening2";
-import { ArcadePanel } from "./arcade.js?v=adaopening2";
-import { Soundscape } from "./audio.js?v=adaopening2";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=snakeinvite1";
+import { createPlayer, updatePlayer, hasClearedGate } from "./player.js?v=snakeinvite1";
+import { MenuBackdrop } from "./menu-backdrop.js?v=snakeinvite1";
+import { MatrixRenderer } from "./renderer.js?v=snakeinvite1";
+import { NoteReader } from "./interaction.js?v=snakeinvite1";
+import { ArcadePanel } from "./arcade.js?v=snakeinvite1";
+import { Soundscape } from "./audio.js?v=snakeinvite1";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=adaopening2";
-import { STORY_TEXT } from "./story-text.js?v=adaopening2";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=snakeinvite1";
+import { STORY_TEXT } from "./story-text.js?v=snakeinvite1";
 
-import {EN} from './story-en.js?v=adaopening2';
-import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=adaopening2';
+import {EN} from './story-en.js?v=snakeinvite1';
+import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=snakeinvite1';
 const canvas=document.getElementById("world");
 const player=createPlayer();
 let renderer;
@@ -20,7 +20,7 @@ catch(error){const isWebGL=/webgl/i.test(error.message);const message=translated
 const reader=new NoteReader();
 const arcade=new ArcadePanel();
 const sound=new Soundscape();
-sound.loadMedia("./media.json?v=adaopening2");
+sound.loadMedia("./media.json?v=snakeinvite1");
 reader.onClose=()=>sound.stopVoice();
 arcade.onTerminalPress=()=>sound.cue("terminal");
 arcade.onCue=name=>sound.cue(name);
@@ -49,6 +49,7 @@ const notes={
  "Здесь тихо. Здесь нет окон, но есть свет. Свет без источника — это неправильно. Фиксирую, чтобы потом разобраться.",
  "Если я это записываю — значит, я считаю, что потом разберусь.",
  "Хорошо.")},
+ adaSnakeInvite:{id:"ada-snake-invitation",title:"АДА",body:"Помнишь мы играли в змейку? В девяносто четвертом. На «Спектруме» у соседа.\n\nОна на стене. Поиграй."},
  snakeAda:{id:"ada-snake-dialogue",title:"АДА // ПОСЛЕ СБОЯ",cue:"whisper",body:txt(
  "— Ты играл по правилам. Тут правила существуют, чтобы их соблюдали.",
  "— А здесь — чтобы существовали. Чувствуешь разницу? Нет? Хорошо. Тогда пойдём, я покажу.")},
@@ -499,7 +500,7 @@ reader.onClose=note=>{
   case "ada-first-dialogue":
    progress.metAda=true;progress.adaAvailable=false;sound.startAmbient();break;
   case "jack-note-1":
-   progress.note1Read=true;break;
+   progress.note1Read=true;progress.adaDialogue=notes.adaSnakeInvite;progress.adaAvailable=true;break;
   case "jack-note-2":
    progress.note2Read=true;hideAda();progress.adaAvailable=false;showNote(notes.snakeAda);break;
   case "ada-snake-dialogue":
@@ -567,6 +568,7 @@ function openInteraction(target){
  switch(target.type){
   case "ada":
    if(modemHelp.present&&!progress[modemHelp.mode+"Done"]){speakModemHelp();break;}
+   if(progress.note1Read&&!progress.snakeDone){showNote(notes.adaSnakeInvite);break;}
    if(progress.adaAvailable&&progress.adaDialogue)showNote(progress.adaDialogue);
    else{
     const variants=notes.repeatAda.map((n,i)=>i).filter(i=>i!==progress.lastRepeatIndex);

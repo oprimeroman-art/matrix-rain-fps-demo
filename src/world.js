@@ -1,4 +1,4 @@
-import { PLAN, ROUTE, ROOM_FRAMES, roomPoint } from "./layout.js?v=adaopening2";
+import { PLAN, ROUTE, ROOM_FRAMES, roomPoint } from "./layout.js?v=snakeinvite1";
 export { PLAN, ROUTE, ROOM_FRAMES, roomPoint };
 export const ROOM_HEIGHT=2.8;
 export const EYE_HEIGHT=1.68;
