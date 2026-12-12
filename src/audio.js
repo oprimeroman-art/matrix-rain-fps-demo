@@ -77,12 +77,12 @@ export class Soundscape{
   if(this.buffers.has(file))return start(this.buffers.get(file));
   this.loadSample(file).then(start).catch(()=>{});return null;
  }
- cue(name,target=null){
+ cue(name,target=null,{priority=false}={}){
   if(!this.ensure())return;
   const now=this.ctx.currentTime;
   if(now-(this.lastPlayed.get(name)??-10)<.055)return;
   this.lastPlayed.set(name,now);
-  if(now<this.quietUntil||names[name]?.length===0)return;
+  if((now<this.quietUntil&&!priority)||names[name]?.length===0)return;
   this.play(name,{target,volume:cueVolume[name]??.10});
  }
  spatialCue(name,target){this.cue(name,target);}
@@ -130,7 +130,8 @@ export class Soundscape{
   }
 
   const phone=room==='apartment'?(progress.note8Read&&!progress.note9Read?ANCHORS.phone:progress.note6Read&&!progress.note7Read?ANCHORS.phone:null):room==='final'&&!progress.note15Read?ANCHORS.finalphone:null;
-  if(inWorld&&phone&&t>=this.quietUntil&&t>this.nextRing){this.nextRing=t+8;this.spatialCue('ring',phone);}
+  const recalling=room==='apartment'&&progress.note8Read&&!progress.note9Read;
+  if(inWorld&&phone&&(recalling||t>=this.quietUntil)&&t>=this.nextRing){this.nextRing=t+8;this.cue('ring',phone,{priority:recalling});}
  }
  stopCue(name){
   for(const v of this.active)if(v.name===name){try{v.source.stop();}catch(_){}this.active.delete(v);}
@@ -140,6 +141,7 @@ export class Soundscape{
   else if(['vase','mug'].includes(type))this.spatialCue('glass',target);
   else if(['thought1','terminal4','snake','tetris','serverlog','integrity'].includes(type))this.spatialCue('key',target);
  }
+ recallPhone(delay=2){this.stopCue('ring');this.nextRing=(this.ctx?.currentTime||0)+delay;}
  quietFor(seconds){this.quietUntil=(this.ctx?.currentTime||0)+seconds;this.stopCue('ring');}
  setMood(mood){this.mood=mood;}
  playVoice(id){

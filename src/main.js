@@ -3,7 +3,7 @@ import { createPlayer, updatePlayer } from "./player.js?v=polish7";
 import { MatrixRenderer } from "./renderer.js?v=polish7";
 import { NoteReader } from "./interaction.js?v=polish7";
 import { ArcadePanel } from "./arcade.js?v=keypad1";
-import { Soundscape } from "./audio.js?v=polish7";
+import { Soundscape } from "./audio.js?v=phonefix1";
 
 import { clearInteractionRay, adaMark } from "./spatial.js?v=polish7";
 
@@ -323,7 +323,7 @@ reader.onClose=note=>{
   case "jack-note-7":
    progress.note7Read=true;openGate("apartmentMemory");break;
   case "jack-note-8":
-   progress.note8Read=true;sound.quietFor(60);changeSpace(()=>{});break;
+   progress.note8Read=true;sound.quietFor(60);sound.recallPhone(2);changeSpace(()=>{});break;
   case "jack-note-9":
    progress.note9Read=true;setAdaNearPlayer(notes.adaFebruary);break;
   case "ada-february-dialogue":
