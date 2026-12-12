@@ -1,6 +1,6 @@
 import {writeFileSync,mkdirSync} from 'node:fs';
-import {MAP,FURNITURE,NOTES,GATES,setTile} from '../src/world.js?v=polish5';
-import {VS,FS,buildScene,buildEchoMesh} from '../src/renderer.js?v=polish5';
+import {MAP,FURNITURE,NOTES,GATES,setTile} from '../src/world.js?v=polish6';
+import {VS,FS,buildScene,buildEchoMesh} from '../src/renderer.js?v=polish6';
 mkdirSync('/tmp/dead-node-render',{recursive:true});
 for(const cells of Object.values(GATES))for(const [x,y] of cells)setTile(x,y,true);
 const scene=buildScene(MAP,FURNITURE),echo=buildEchoMesh(NOTES[0],{x:2.55,y:4.35});

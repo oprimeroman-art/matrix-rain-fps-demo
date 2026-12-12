@@ -1,30 +1,26 @@
-import { ANCHORS, PLACEMENTS } from "./world.js?v=polish5";
+import { ANCHORS, PLACEMENTS } from "./world.js?v=polish6";
 // Downloaded CC0 recordings; provenance and pack licences: assets/audio/.
 const names={
- key:['click_001','click_002'],medical:['select_001'],ring:['impactBell_heavy_000'],
- receiver:['impactMetal_light_000'], 'arcade-move':['click_002'],
- 'arcade-lock':['switch_001'],'arcade-line':['confirmation_001'],
- 'door-open':['doorOpen_000'],'door-close':['doorClose_000'],
- 'screen-on':['open_001'],'screen-off':['close_001'],pickup:['confirmation_001'],
- shift:['forceField_000'], 'ada-appear':['forceField_000'], 'ada-disappear':['forceField_000'],
- flicker:['glitch_003'],paper:['switch_001'],glitch:['error_003','glitch_003'],
- terminal:['switch_001'],glass:['glass_001'],whisper:['forceField_000'],
- exit:['forceField_000'],stay:['close_001'],
+ key:['natural-typing'],medical:[],ring:['natural-phone'],receiver:['natural-receiver'],
+ 'arcade-move':['natural-typing'],'arcade-lock':['natural-typing'],'arcade-line':[],
+ 'door-open':['wood-door-open'],'door-close':['wood-door-close'],
+ 'screen-on':[],'screen-off':[],pickup:['cloth-touch'],shift:['cloth-touch'],
+ 'ada-appear':[],'ada-disappear':[],flicker:[],paper:['cloth-touch'],glitch:['glitch_003'],
+ terminal:['natural-typing'],glass:['natural-cup'],whisper:[],exit:[],stay:[],
  concrete:['footstep_concrete_000','footstep_concrete_001','footstep_concrete_002'],
  wood:['footstep_wood_000','footstep_wood_001','footstep_wood_002'],
  carpet:['footstep_carpet_000','footstep_carpet_001'],grass:['footstep_grass_000','footstep_grass_001'],
- computer:['computerNoise_000'],fan:['spaceEngineLow_000'],rain:['rain-loop']
+ computer:['natural-computer-hum'],fan:['natural-computer-hum'],fridge:['natural-fridge'],rain:['rain-loop']
 };
-const cueVolume={key:.22,medical:.07,ring:.24,receiver:.24, 'arcade-move':.08,'arcade-lock':.20,'arcade-line':.16,
- 'door-open':.26,'door-close':.26,'screen-on':.16,'screen-off':.12,pickup:.14,shift:.16,
- 'ada-appear':.07,'ada-disappear':.06,flicker:.10,paper:.14,glitch:.24,terminal:.18,glass:.17,whisper:.025,exit:.11,stay:.10};
+const cueVolume={key:.13,ring:.22,receiver:.18,'arcade-move':.055,'arcade-lock':.08,
+ 'door-open':.14,'door-close':.13,pickup:.07,shift:.025,paper:.06,glitch:.07,terminal:.12,glass:.14};
 export const SAMPLE_FILES=[...new Set(Object.values(names).flat())];
 export class Soundscape{
  constructor(){
   this.ctx=null;this.master=null;this.buffers=new Map();this.loading=new Map();
   this.encoded=new Map();this.lastPlayed=new Map();this.variants=new Map();this.active=new Set();
   this.sources=null;this.media={};this.mood='neutral';this.ended=false;this.footDistance=0;
-  this.listener={x:0,y:0,angle:0};this.nextRing=0;this.nextPulse=0;
+  this.listener={x:0,y:0,angle:0};this.nextRing=0;this.nextPulse=0;this.quietUntil=0;
  }
  async loadMedia(url){
   try{const r=await fetch(url);if(r.ok)this.media=await r.json();}catch(_){this.media={};}
@@ -65,6 +61,7 @@ export class Soundscape{
  play(name,{target=null,volume=1,rate=1,delay=0,loop=false}={}){
   if(!this.ensure()||this.ended)return;
   const options=names[name]||[name],index=this.variants.get(name)||0;
+  if(!options.length)return null;
   const file=options[index%options.length];this.variants.set(name,index+1);
   const requested=this.ctx.currentTime;
   const start=buffer=>{
@@ -73,7 +70,7 @@ export class Soundscape{
    source.buffer=buffer;source.loop=loop;source.playbackRate.value=rate;
    gain.gain.value=volume;source.connect(gain);let panner=null;
    if(target){panner=this.makePanner(target);gain.connect(panner);}else gain.connect(this.master);
-   const voice={source,gain,panner};this.active.add(voice);
+   const voice={source,gain,panner,name};this.active.add(voice);
    source.onended=()=>{source.disconnect();gain.disconnect();panner?.disconnect();this.active.delete(voice);};
    source.start(this.ctx.currentTime+delay);return voice;
   };
@@ -85,23 +82,21 @@ export class Soundscape{
   const now=this.ctx.currentTime;
   if(now-(this.lastPlayed.get(name)??-10)<.055)return;
   this.lastPlayed.set(name,now);
-  if(name==='ring'){
-   for(const delay of [0,.28,.8,1.08])this.play(name,{target,volume:.19,rate:1.55,delay});
-  }else this.play(name,{target,volume:cueVolume[name]??.12,rate:name==='ada-disappear'?.78:1,delay:name==='stay'?1.25:0});
+  if(now<this.quietUntil||names[name]?.length===0)return;
+  this.play(name,{target,volume:cueVolume[name]??.10});
  }
  spatialCue(name,target){this.cue(name,target);}
  startAmbient(){this.ensure();}
  initRooms(){
   if(this.sources)return;
   this.sources=[
-   {room:'wake',x:3.35,y:2.55,sample:'computer',volume:.035},
-   {room:'terminal',x:15.3,y:4.15,sample:'computer',volume:.045},
-   {room:'office',x:41.25,y:4.35,sample:'fan',volume:.035},
-   {room:'archive',x:36,y:14.3,sample:'fan',volume:.055},
-   {room:'server',x:24,y:30.8,sample:'fan',volume:.10},
-   {room:'rain',x:14.4,y:43.2,z:2.6,sample:'rain',volume:.45},
-   {room:'kitchen',x:35.5,y:33,sample:'fan',volume:.018},
-   {room:'hospital',x:50.7,y:44.6,sample:'fan',volume:.025}
+   {room:'wake',x:3.35,y:2.55,sample:'computer',volume:.06},
+   {room:'terminal',x:15.3,y:4.15,sample:'computer',volume:.065},
+   {room:'office',x:41.25,y:4.35,sample:'fan',volume:.05},
+   {room:'archive',x:36,y:14.3,sample:'fan',volume:.035},
+   {room:'server',x:24,y:30.8,sample:'fan',volume:.09},
+   {room:'rain',x:14.4,y:43.2,z:2.6,sample:'rain',volume:.20},
+   {room:'kitchen',x:35.5,y:33,sample:'fridge',volume:.07}
   ];
   const ids={wake:'jack-desk',terminal:'node04-console',office:'office-tower',archive:'archive-rack-a',server:'server-rack-a',kitchen:'kitchen-fridge',hospital:'coma-bed'};
   for(const source of this.sources){const p=PLACEMENTS.find(p=>p.id===ids[source.room]);if(p){source.x=p.x;source.y=p.y;}}
@@ -118,7 +113,7 @@ export class Soundscape{
   for(const def of this.sources){
    if(playing&&def.room===room&&!def.voice&&this.buffers.has(names[def.sample][0]))
     def.voice=this.play(def.sample,{target:def,volume:0,loop:true});
-   if(def.voice)def.voice.gain.gain.setTargetAtTime(playing&&def.room===room?def.volume*(inWorld?1:.22):0,t,.45);
+   if(def.voice)def.voice.gain.gain.setTargetAtTime(playing&&t>=this.quietUntil&&def.room===room?def.volume*(inWorld?1:.22):0,t,.45);
   }
   if(playing&&!this.music&&typeof this.media.music==='string'){
    this.music=new Audio(this.media.music);this.music.loop=true;this.music.play().catch(()=>{});
@@ -130,18 +125,22 @@ export class Soundscape{
    if(this.footDistance>.67){
     this.footDistance%=.67;
     const surface=room==='yard'?'grass':['mother','apartment','kitchen'].includes(room)?'wood':room==='doorless'?'carpet':'concrete';
-    this.play(surface,{volume:room==='rain'?.30:.23,rate:.96+Math.random()*.08});
+    this.play(surface,{volume:t<this.quietUntil?.065:room==='rain'?.17:.13,rate:.96+Math.random()*.08});
    }
   }
-  if(inWorld&&room==='hospital'&&t>this.nextPulse){this.nextPulse=t+1.4;this.spatialCue('medical',ANCHORS.monitor);}
+
   const phone=room==='apartment'?(progress.note8Read&&!progress.note9Read?ANCHORS.phone:progress.note6Read&&!progress.note7Read?ANCHORS.phone:null):room==='final'&&!progress.note15Read?ANCHORS.finalphone:null;
-  if(inWorld&&phone&&t>this.nextRing){this.nextRing=t+8;this.spatialCue('ring',phone);}
+  if(inWorld&&phone&&t>=this.quietUntil&&t>this.nextRing){this.nextRing=t+8;this.spatialCue('ring',phone);}
+ }
+ stopCue(name){
+  for(const v of this.active)if(v.name===name){try{v.source.stop();}catch(_){}this.active.delete(v);}
  }
  interact(type,target){
-  if(['phone1','phone2','finalphone'].includes(type))this.spatialCue('receiver',target);
+  if(['phone1','phone2','finalphone'].includes(type)){this.quietUntil=0;this.stopCue('ring');this.spatialCue('receiver',target);}
   else if(['vase','mug'].includes(type))this.spatialCue('glass',target);
-  else if(type!=='ada')this.spatialCue('key',target);
+  else if(['thought1','terminal4','snake','tetris','serverlog','integrity'].includes(type))this.spatialCue('key',target);
  }
+ quietFor(seconds){this.quietUntil=(this.ctx?.currentTime||0)+seconds;this.stopCue('ring');}
  setMood(mood){this.mood=mood;}
  playVoice(id){
   this.stopVoice();const url=this.media.voices?.[id];

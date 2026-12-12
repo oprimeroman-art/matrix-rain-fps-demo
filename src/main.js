@@ -1,11 +1,11 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=polish5";
-import { createPlayer, updatePlayer } from "./player.js?v=polish5";
-import { MatrixRenderer } from "./renderer.js?v=polish5";
-import { NoteReader } from "./interaction.js?v=polish5";
-import { ArcadePanel } from "./arcade.js?v=polish5";
-import { Soundscape } from "./audio.js?v=polish5";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=polish6";
+import { createPlayer, updatePlayer } from "./player.js?v=polish6";
+import { MatrixRenderer } from "./renderer.js?v=polish6";
+import { NoteReader } from "./interaction.js?v=polish6";
+import { ArcadePanel } from "./arcade.js?v=polish6";
+import { Soundscape } from "./audio.js?v=polish6";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=polish5";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=polish6";
 
 const canvas=document.getElementById("world");
 const player=createPlayer();
@@ -191,8 +191,9 @@ let shiftingUntil=0;
 function showNote(note){
  pressed.clear();mouseDelta=0;mouseDeltaY=0;
  sound.playVoice(note.id);
- const cue=note.cue||(note.id?.startsWith("jack-note-")?"screen-on":"terminal");
- sound.cue(cue);reader.open(note);
+ // Reading and Ada's presence are silent; the physical object supplies its own foley.
+ reader.open(note);
+ if(document.pointerLockElement===canvas)document.exitPointerLock();
 }
 function showThought(note){showNote(note);}
 function rebuild(){renderer.rebuildScene();}
@@ -270,7 +271,7 @@ function endGame(choice){
 function available(target){
  if(progress.ending||performance.now()<shiftingUntil)return false;
  switch(target.type){
-  case "ada":return progress.adaAvailable&&!!progress.adaDialogue;
+  case "ada":return NOTES[0].visible!==false&&!echoPhase&&(progress.adaAvailable||progress.metAda);
   case "thought1":return progress.metAda&&!progress.note1Read;
   case "snake":return progress.note1Read&&!progress.snakeDone;
   case "terminal4":return progress.snakeLineRead&&!progress.terminal4Used;
@@ -282,8 +283,8 @@ function available(target){
   case "chair":return progress.note7Read&&!progress.note8Read;
   case "phone2":return progress.note8Read&&!progress.note9Read;
   case "mug":return progress.adaFebClosed&&!progress.note10Read;
-  case "speaker":return progress.adaDiagnosisClosed&&!progress.terminal2Used;
-  case "serverlog":return progress.terminal2Used&&!progress.note11Read;
+  case "speaker":return false;
+  case "serverlog":return progress.adaDiagnosisClosed&&!progress.note11Read;
   case "crosswalk":return progress.note11Read&&!progress.note12Read;
   case "note14":return progress.optionalNoteRevealed&&!progress.note14Read;
   case "monitor":return progress.noDoorAdaDone&&!progress.note13Read;
@@ -303,11 +304,11 @@ reader.onClose=note=>{
   case "jack-note-1":
    progress.note1Read=true;break;
   case "jack-note-2":
-   progress.note2Read=true;setAdaNearPlayer(notes.snakeAda);break;
+   progress.note2Read=true;hideAda();progress.adaAvailable=false;showNote(notes.snakeAda);break;
   case "ada-snake-dialogue":
    progress.snakeLineRead=true;hideAdaNow();openTerminal4Route();break;
   case "jack-note-3":
-   progress.note3Read=true;unlockTerminal4();break;
+   progress.note3Read=true;break;
   case "jack-note-4":
    progress.vaseRead=true;openMotherOffice();
    setMemoryVisible("mother-chair-b",false);break;
@@ -322,7 +323,7 @@ reader.onClose=note=>{
   case "jack-note-7":
    progress.note7Read=true;openGate("apartmentMemory");break;
   case "jack-note-8":
-   progress.note8Read=true;changeSpace(()=>{});break;
+   progress.note8Read=true;sound.quietFor(60);changeSpace(()=>{});break;
   case "jack-note-9":
    progress.note9Read=true;setAdaNearPlayer(notes.adaFebruary);break;
   case "ada-february-dialogue":
@@ -338,11 +339,11 @@ reader.onClose=note=>{
   case "jack-note-11":
    progress.note11Read=true;openRain();break;
   case "jack-note-12":
-   progress.note12Read=true;setAdaNearPlayer(notes.adaEcho);break;
+   progress.note12Read=true;startCorridorEcho();break;
   case "ada-corridor-echo":
-   progress.echoSeen=true;progress.adaAvailable=false;openDoorless();break;
+   progress.echoSeen=true;echoPhase=0;progress.adaAvailable=false;openDoorless();break;
   case "ada-doorless-dialogue":
-   progress.noDoorAdaDone=true;progress.adaAvailable=false;openHospital();sound.setMood("sad");break;
+   progress.noDoorAdaDone=true;progress.adaAvailable=false;noDoorWait=0;sound.setMood("sad");break;
   case "jack-note-14":
    progress.note14Read=true;break;
   case "jack-note-13":
@@ -363,7 +364,12 @@ function openInteraction(target){
  sound.interact(target.type,target);
  switch(target.type){
   case "ada":
-   if(progress.adaDialogue)showNote(progress.adaDialogue);
+   if(progress.adaAvailable&&progress.adaDialogue)showNote(progress.adaDialogue);
+   else{
+    const variants=notes.repeatAda.map((n,i)=>i).filter(i=>i!==progress.lastRepeatIndex);
+    const i=variants[Math.floor(Math.random()*variants.length)];progress.lastRepeatIndex=i;
+    showNote(notes.repeatAda[i]);
+   }
    break;
   case "thought1":showThought(notes.note1);break;
   case "snake":
@@ -376,7 +382,7 @@ function openInteraction(target){
   case "terminal4":
    arcade.open("terminal",success=>{
     if(success&&!progress.terminal4Used){
-     progress.terminal4Used=true;showThought(notes.note3);
+     progress.terminal4Used=true;setMemoryVisible("jack-storage",false);unlockTerminal4();showThought(notes.note3);
     }
    });
    break;
@@ -395,7 +401,7 @@ function openInteraction(target){
   case "phone2":showThought(notes.note9);break;
   case "mug":showThought(notes.note10);break;
   case "speaker":showNote(notes.terminal2Log);break;
-  case "serverlog":showThought(notes.note11);break;
+  case "serverlog":if(!progress.terminal2Used)showNote(notes.terminal2Log);else showThought(notes.note11);break;
   case "crosswalk":showThought(notes.note12);break;
   case "note14":showThought(notes.note14);break;
   case "monitor":showThought(notes.note13);break;
@@ -409,23 +415,48 @@ function openInteraction(target){
  if(document.pointerLockElement===canvas)document.exitPointerLock();
 }
 
+let echoPhase=0,echoElapsed=0,echoVisibleTime=0;
+function startCorridorEcho(){
+ echoPhase=1;echoElapsed=0;echoVisibleTime=0;
+ const x=player.x<16?27.5:4.8,y=43.4;
+ placeAda(x,y,x-player.x,y-player.y); // Her back is toward Jack.
+ progress.adaAvailable=false;flicker();
+}
+function updateCorridorEcho(dt){
+ if(!echoPhase)return;
+ echoElapsed+=dt;
+ if(echoPhase===1){
+  const ada=NOTES[0],angle=Math.atan2(ada.y-player.y,ada.x-player.x);
+  if(Math.abs(angleDifference(angle,player.angle))<.65&&Math.abs(player.pitch)<.55)echoVisibleTime+=dt;
+  if(echoVisibleTime>.45||echoElapsed>2.5){hideAda();echoPhase=2;echoElapsed=0;flicker();}
+ }else if(echoPhase===2&&echoElapsed>=3){
+  setAdaNearPlayer(notes.adaEcho);echoPhase=3;echoElapsed=0;
+ }else if(echoPhase===3&&progress.adaDialogue===notes.adaEcho&&NOTES[0].visible!==false){
+  echoPhase=4;progress.adaAvailable=false;
+  showNote(notes.adaEcho); // The log explicitly stages this echo without E or a sound cue.
+ }
+}
+
 let noDoorEnteredAt=0,noDoorWait=0,lastNoDoorX=null,lastNoDoorY=null;
 function updateStoryTriggers(dt,now){
  if(reader.isOpen||arcade.isOpen||progress.ending||now<shiftingUntil)return;
  if(pendingAda){const next=pendingAda;pendingAda=null;setAdaNearPlayer(next);}
+ updateCorridorEcho(dt);
+ if(reader.isOpen||now<shiftingUntil)return;
  if(progress.echoSeen&&!progress.noDoorEntered&&player.x>34.2&&player.x<45&&player.y>40&&player.y<50){
   progress.noDoorEntered=true;noDoorEnteredAt=now;noDoorWait=0;
   lastNoDoorX=player.x;lastNoDoorY=player.y;
   setDoor(GATES.rainDoorless,false);
+  setAdaScene(notes.adaDoorless,40.8,45.0,player.x-40.8,player.y-45.0);
  }
- if(progress.noDoorEntered&&!progress.noDoorResolved){
+ if(progress.noDoorEntered&&progress.noDoorAdaDone&&!progress.noDoorResolved){
   const centred=Math.hypot(player.x-39.5,player.y-45.0)<.90;
   const still=lastNoDoorX!==null&&Math.hypot(player.x-lastNoDoorX,player.y-lastNoDoorY)<.012;
   noDoorWait=centred&&still?noDoorWait+dt:0;
   lastNoDoorX=player.x;lastNoDoorY=player.y;
   if(noDoorWait>=5){
    progress.noDoorResolved=true;
-   setAdaNearPlayer(notes.adaDoorless);
+   openHospital();setDoor(GATES.rainDoorless,true);
   }
  }
  if(progress.noDoorEntered&&!progress.optionalNoteRevealed&&now-noDoorEnteredAt>18000&&player.x>34&&player.x<45&&player.y>40&&player.y<50){
@@ -440,7 +471,7 @@ window.addEventListener("resize",()=>renderer.resize());
 window.addEventListener("keydown",event=>{
  if(!progress.ending)sound.startAmbient();
  if(event.repeat&&(event.code==="KeyE"||event.code==="Enter"||event.code==="Space"||event.code==="Escape"))return;
- if(performance.now()<shiftingUntil){event.preventDefault();return;}
+ if(performance.now()<shiftingUntil&&!reader.isOpen&&!arcade.isOpen){event.preventDefault();return;}
  if(arcade.handleKey(event))return;
  if(movementKeys.has(event.code))event.preventDefault();
  if(reader.isOpen){
@@ -487,7 +518,7 @@ function findNearbyTarget(){
   const targetPitch=Math.atan2((target.z??1.25)-EYE_HEIGHT,distance);
   const verticalError=Math.abs(targetPitch-(player.pitch||0));
   if(verticalError>.64||!clearInteractionRay(player,target))continue;
-  const score=distance+horizontalError*2+verticalError;
+  const score=distance+horizontalError*2+verticalError+(target.type==="ada"&&!progress.adaAvailable?3:0);
   if(score<bestScore){best=target;bestScore=score;}
  }
  return best;

@@ -1,4 +1,4 @@
-import { PLAN } from "./layout.js?v=polish5";
+import { PLAN } from "./layout.js?v=polish6";
 export { PLAN };
 // DEAD NODE — authored scene layout. Coordinates are metres.
 export const ROOM_HEIGHT=2.8;
@@ -440,6 +440,10 @@ export const ANCHORS={
  monitor:physical("coma-monitor-cart","-display-screen"),integrity:physical("integrity-trolley","-console"),
  finalphone:physical("final-phone-table","-phone-handset")
 };
+
+// Diegetic labels are on the lintels; their words match the final action hints.
+addBox("life-door-label",50.5,61.68,3.6,.025,2.50,2.78,"label-life");
+addBox("stay-door-label",58.2,61.68,3.6,.025,2.50,2.78,"label-stay");
 
 // Ada is one persistent mesh moved between authored scene marks.
 const ada={id:"ada-echo",visual:"echo",x:6.15,y:4.35,facing:[-1,0],title:"АДА",body:"",visible:true};

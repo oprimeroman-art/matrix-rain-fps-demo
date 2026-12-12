@@ -52,3 +52,11 @@ The apartment now has one telephone and a physically separate, undecorated March
 room. Its passage opens after the Sunday memory; the February memory returns
 to the same telephone. One sentence in Jack's March thought was corrected to
 match the empty wall. Ada's dialogue and the story outcomes are unchanged.
+
+## Staging and natural sound pass
+
+`docs/STAGING.md` records the scene sequencing aligned with Alice's working log.
+Final door names are rendered on the physical lintels and repeated in the E hint.
+The sound mix now uses recorded phone, receiver, keyboard, cup, computer and
+fridge sounds, quiet door/cloth foley and surface footsteps. Reading and Ada
+have no generic UI cue. A short digital glitch is reserved for the arcade.

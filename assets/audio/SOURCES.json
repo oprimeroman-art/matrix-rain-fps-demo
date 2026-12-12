@@ -1,136 +1,10 @@
 [
   {
-    "file": "click_001.mp3",
-    "author": "Kenney",
-    "pack": "interface-sounds",
-    "source": "https://kenney.nl/assets/interface-sounds",
-    "original": "Audio/click_001.ogg",
-    "license": "CC0-1.0",
-    "changes": "Converted to mono MP3, 44.1kHz / 64kbit/s."
-  },
-  {
-    "file": "click_002.mp3",
-    "author": "Kenney",
-    "pack": "interface-sounds",
-    "source": "https://kenney.nl/assets/interface-sounds",
-    "original": "Audio/click_002.ogg",
-    "license": "CC0-1.0",
-    "changes": "Converted to mono MP3, 44.1kHz / 64kbit/s."
-  },
-  {
-    "file": "switch_001.mp3",
-    "author": "Kenney",
-    "pack": "interface-sounds",
-    "source": "https://kenney.nl/assets/interface-sounds",
-    "original": "Audio/switch_001.ogg",
-    "license": "CC0-1.0",
-    "changes": "Converted to mono MP3, 44.1kHz / 64kbit/s."
-  },
-  {
-    "file": "open_001.mp3",
-    "author": "Kenney",
-    "pack": "interface-sounds",
-    "source": "https://kenney.nl/assets/interface-sounds",
-    "original": "Audio/open_001.ogg",
-    "license": "CC0-1.0",
-    "changes": "Converted to mono MP3, 44.1kHz / 64kbit/s."
-  },
-  {
-    "file": "close_001.mp3",
-    "author": "Kenney",
-    "pack": "interface-sounds",
-    "source": "https://kenney.nl/assets/interface-sounds",
-    "original": "Audio/close_001.ogg",
-    "license": "CC0-1.0",
-    "changes": "Converted to mono MP3, 44.1kHz / 64kbit/s."
-  },
-  {
-    "file": "confirmation_001.mp3",
-    "author": "Kenney",
-    "pack": "interface-sounds",
-    "source": "https://kenney.nl/assets/interface-sounds",
-    "original": "Audio/confirmation_001.ogg",
-    "license": "CC0-1.0",
-    "changes": "Converted to mono MP3, 44.1kHz / 64kbit/s."
-  },
-  {
-    "file": "error_003.mp3",
-    "author": "Kenney",
-    "pack": "interface-sounds",
-    "source": "https://kenney.nl/assets/interface-sounds",
-    "original": "Audio/error_003.ogg",
-    "license": "CC0-1.0",
-    "changes": "Converted to mono MP3, 44.1kHz / 64kbit/s."
-  },
-  {
     "file": "glitch_003.mp3",
     "author": "Kenney",
     "pack": "interface-sounds",
     "source": "https://kenney.nl/assets/interface-sounds",
     "original": "Audio/glitch_003.ogg",
-    "license": "CC0-1.0",
-    "changes": "Converted to mono MP3, 44.1kHz / 64kbit/s."
-  },
-  {
-    "file": "glass_001.mp3",
-    "author": "Kenney",
-    "pack": "interface-sounds",
-    "source": "https://kenney.nl/assets/interface-sounds",
-    "original": "Audio/glass_001.ogg",
-    "license": "CC0-1.0",
-    "changes": "Converted to mono MP3, 44.1kHz / 64kbit/s."
-  },
-  {
-    "file": "select_001.mp3",
-    "author": "Kenney",
-    "pack": "interface-sounds",
-    "source": "https://kenney.nl/assets/interface-sounds",
-    "original": "Audio/select_001.ogg",
-    "license": "CC0-1.0",
-    "changes": "Converted to mono MP3, 44.1kHz / 64kbit/s."
-  },
-  {
-    "file": "doorOpen_000.mp3",
-    "author": "Kenney",
-    "pack": "sci-fi-sounds",
-    "source": "https://kenney.nl/assets/sci-fi-sounds",
-    "original": "Audio/doorOpen_000.ogg",
-    "license": "CC0-1.0",
-    "changes": "Converted to mono MP3, 44.1kHz / 64kbit/s."
-  },
-  {
-    "file": "doorClose_000.mp3",
-    "author": "Kenney",
-    "pack": "sci-fi-sounds",
-    "source": "https://kenney.nl/assets/sci-fi-sounds",
-    "original": "Audio/doorClose_000.ogg",
-    "license": "CC0-1.0",
-    "changes": "Converted to mono MP3, 44.1kHz / 64kbit/s."
-  },
-  {
-    "file": "computerNoise_000.mp3",
-    "author": "Kenney",
-    "pack": "sci-fi-sounds",
-    "source": "https://kenney.nl/assets/sci-fi-sounds",
-    "original": "Audio/computerNoise_000.ogg",
-    "license": "CC0-1.0",
-    "changes": "Converted to mono MP3, 44.1kHz / 64kbit/s."
-  },
-  {
-    "file": "spaceEngineLow_000.mp3",
-    "author": "Kenney",
-    "pack": "sci-fi-sounds",
-    "source": "https://kenney.nl/assets/sci-fi-sounds",
-    "original": "Audio/spaceEngineLow_000.ogg",
-    "license": "CC0-1.0",
-    "changes": "Converted to mono MP3, 44.1kHz / 64kbit/s."
-  },
-  {
-    "file": "forceField_000.mp3",
-    "author": "Kenney",
-    "pack": "sci-fi-sounds",
-    "source": "https://kenney.nl/assets/sci-fi-sounds",
-    "original": "Audio/forceField_000.ogg",
     "license": "CC0-1.0",
     "changes": "Converted to mono MP3, 44.1kHz / 64kbit/s."
   },
@@ -225,24 +99,6 @@
     "changes": "Converted to mono MP3, 44.1kHz / 64kbit/s."
   },
   {
-    "file": "impactBell_heavy_000.mp3",
-    "author": "Kenney",
-    "pack": "impact-sounds",
-    "source": "https://kenney.nl/assets/impact-sounds",
-    "original": "Audio/impactBell_heavy_000.ogg",
-    "license": "CC0-1.0",
-    "changes": "Converted to mono MP3, 44.1kHz / 64kbit/s."
-  },
-  {
-    "file": "impactMetal_light_000.mp3",
-    "author": "Kenney",
-    "pack": "impact-sounds",
-    "source": "https://kenney.nl/assets/impact-sounds",
-    "original": "Audio/impactMetal_light_000.ogg",
-    "license": "CC0-1.0",
-    "changes": "Converted to mono MP3, 44.1kHz / 64kbit/s."
-  },
-  {
     "file": "rain-loop.mp3",
     "author": "Ylmir",
     "pack": "Rain (loopable)",
@@ -250,5 +106,80 @@
     "original": "Rain OGG.zip / 1.ogg",
     "license": "CC0-1.0",
     "changes": "First 10 seconds, rotated with a 0.5s crossfade; mono MP3 48kbit/s."
+  },
+  {
+    "file": "natural-phone.mp3",
+    "author": "MPTSound",
+    "source": "https://freesound.org/people/MPTSound/sounds/552484/",
+    "original": "Freesound public HQ MP3 preview",
+    "license": "CC0-1.0",
+    "changes": "Mono MP3, 48 kbit/s; Trimmed where appropriate."
+  },
+  {
+    "file": "natural-computer-hum.mp3",
+    "author": "dav0r",
+    "source": "https://freesound.org/people/dav0r/sounds/381258/",
+    "original": "Freesound public HQ MP3 preview",
+    "license": "CC0-1.0",
+    "changes": "Mono MP3, 48 kbit/s; 12-second excerpt, 0.5-second crossfade loop."
+  },
+  {
+    "file": "natural-fridge.mp3",
+    "author": "Andy_Gardner",
+    "source": "https://freesound.org/people/Andy_Gardner/sounds/132716/",
+    "original": "Freesound public HQ MP3 preview",
+    "license": "CC0-1.0",
+    "changes": "Mono MP3, 48 kbit/s; 12-second excerpt, 0.5-second crossfade loop."
+  },
+  {
+    "file": "natural-cup.mp3",
+    "author": "atlaslives",
+    "source": "https://freesound.org/people/atlaslives/sounds/96185/",
+    "original": "Freesound public HQ MP3 preview",
+    "license": "CC0-1.0",
+    "changes": "Mono MP3, 48 kbit/s; Trimmed where appropriate."
+  },
+  {
+    "file": "natural-typing.mp3",
+    "author": "yottasounds",
+    "source": "https://freesound.org/people/yottasounds/sounds/380141/",
+    "original": "Freesound public HQ MP3 preview",
+    "license": "CC0-1.0",
+    "changes": "Mono MP3, 48 kbit/s; Trimmed where appropriate."
+  },
+  {
+    "file": "natural-receiver.mp3",
+    "author": "DexD73",
+    "source": "https://freesound.org/people/DexD73/sounds/634525/",
+    "original": "Freesound public HQ MP3 preview",
+    "license": "CC0-1.0",
+    "changes": "Mono MP3, 48 kbit/s; Trimmed where appropriate."
+  },
+  {
+    "file": "wood-door-open.mp3",
+    "author": "Kenney",
+    "pack": "RPG Audio",
+    "source": "https://kenney.nl/assets/rpg-audio",
+    "original": "Audio/doorOpen_1.ogg",
+    "license": "CC0-1.0",
+    "changes": "Converted to mono MP3, 48 kbit/s."
+  },
+  {
+    "file": "wood-door-close.mp3",
+    "author": "Kenney",
+    "pack": "RPG Audio",
+    "source": "https://kenney.nl/assets/rpg-audio",
+    "original": "Audio/doorClose_1.ogg",
+    "license": "CC0-1.0",
+    "changes": "Converted to mono MP3, 48 kbit/s."
+  },
+  {
+    "file": "cloth-touch.mp3",
+    "author": "Kenney",
+    "pack": "RPG Audio",
+    "source": "https://kenney.nl/assets/rpg-audio",
+    "original": "Audio/cloth1.ogg",
+    "license": "CC0-1.0",
+    "changes": "Converted to mono MP3, 48 kbit/s."
   }
 ]

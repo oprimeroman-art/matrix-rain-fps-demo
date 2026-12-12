@@ -1,4 +1,4 @@
-import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=polish5";
+import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=polish6";
 import { ECHO_VERTEX_COUNT, ECHO_INDEX_COUNT, ECHO_POSITION_SCALE, ECHO_UV_SCALE, ECHO_MESH_DATA } from "./echo-human.js";
 
 // One metric coordinate system, one perspective projection, real depth testing.
@@ -53,6 +53,7 @@ const VS = [
 const FS = [
 "precision mediump float;",
 "uniform sampler2D uRain;",
+"uniform sampler2D uLabels;",
 "uniform mediump float uTime;",
 "uniform float uEchoActive;",
 "uniform float uEchoProgress;",
@@ -120,6 +121,10 @@ const FS = [
 "   float energy=pulse*edgeGlow;",
 "   gl_FragColor=vec4(0.0,0.76*energy,0.0,1.0);",
 "   return;",
+" }else if(vKind>10.5){",
+"   float slot=vKind>11.5?1.0:0.0;",
+"   float ink=texture2D(uLabels,vec2(vLocal.x,(1.0-vLocal.y)*0.5+slot*0.5)).g;",
+"   gl_FragColor=vec4(0.0,ink,0.0,1.0);return;",
 " }else if(vKind>9.5){",
 "   gl_FragColor=vec4(0.0,line*0.18,0.0,1.0);return;",
 " }else{",
@@ -222,6 +227,9 @@ function boxFaces(out,b){
     face(out,...A,k);face(out,...B,k);return;
   }
   const x=b.minX,X=b.maxX,y=b.minY,Y=b.maxY,z=b.z0,Z=b.z1;
+  if(b.kind==="label-life"||b.kind==="label-stay"){
+    face(out,[X,y,z],[x,y,z],[x,y,Z],[X,y,Z],b.kind==="label-life"?11:12);return;
+  }
   const a=[x,y,z],c=[X,Y,z],bb=[X,y,z],d=[x,Y,z];
   const A=[x,y,Z],B=[X,y,Z],C=[X,Y,Z],D=[x,Y,Z];
   const kind=b.kind==="screen"?3:
@@ -274,6 +282,15 @@ export class MatrixRenderer{
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,this.texture);
     gl.uniform1i(this.uniforms.uRain,0);
+    this.labels=document.createElement("canvas");this.labels.width=1024;this.labels.height=256;
+    const labels=this.labels.getContext("2d");labels.fillStyle="#000";labels.fillRect(0,0,1024,256);
+    labels.font="bold 82px monospace";labels.textAlign="center";labels.textBaseline="middle";labels.fillStyle="#00e84a";
+    labels.fillText("ВЕРНУТЬСЯ К ЖИЗНИ",512,64,960);labels.fillText("ОСТАТЬСЯ С АДОЙ",512,192,960);
+    this.labelTex=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.labelTex);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,this.labels);
+    gl.uniform1i(gl.getUniformLocation(this.p,"uLabels"),1);gl.activeTexture(gl.TEXTURE0);
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(0,0,0,1); this.lastTick=-1;

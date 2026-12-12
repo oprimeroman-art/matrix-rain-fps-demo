@@ -892,7 +892,7 @@
         [
           "door-return",
           "lifePortal",
-          "Вернуться",
+          "Вернуться к жизни",
           50.5,
           61.86,
           "north",
@@ -902,7 +902,7 @@
         [
           "door-stay",
           "stayPortal",
-          "Остаться",
+          "Остаться с Адой",
           58.2,
           61.86,
           "north",
@@ -2338,7 +2338,7 @@
     {
       "id": "door-return",
       "type": "lifePortal",
-      "label": "Вернуться",
+      "label": "Вернуться к жизни",
       "x": 50.5,
       "y": 61.86,
       "facing": "north",
@@ -2353,7 +2353,7 @@
     {
       "id": "door-stay",
       "type": "stayPortal",
-      "label": "Остаться",
+      "label": "Остаться с Адой",
       "x": 58.2,
       "y": 61.86,
       "facing": "north",

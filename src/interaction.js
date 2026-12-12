@@ -18,7 +18,7 @@ export class NoteReader {
   }
 
   setHint(target) {
-    this.hint.textContent = "E — ДЕЙСТВИЕ";
+    this.hint.textContent = target?.type==="endingdoor" ? (target.choice==="life"?"E — ВЕРНУТЬСЯ К ЖИЗНИ":"E — ОСТАТЬСЯ С АДОЙ") : "E — ДЕЙСТВИЕ";
     this.hint.hidden = !target || this.isOpen;
   }
 

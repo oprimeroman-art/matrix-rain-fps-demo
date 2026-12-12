@@ -1,23 +1,31 @@
 # DEAD NODE — sound sources
 
-All 28 distributed sound files are CC0-1.0, free for commercial use and modification.
-Files are served locally. No streaming, attribution-dependent or non-commercial
-assets are used. The existing music/voice configuration in `media.json` is separate.
+The current mix uses 21 locally served CC0-1.0 files. Sources and transformations
+for every shipped file are listed in `assets/audio/SOURCES.json`.
+The author's music and voice recordings in `media.json` are separate.
 
-| Author | Pack / original source | Usage |
+| Author | Source | Usage |
 | --- | --- | --- |
-| Kenney | https://kenney.nl/assets/interface-sounds | Keyboard, controls, screens, errors, arcade effects |
-| Kenney | https://kenney.nl/assets/impact-sounds | Concrete, wood, carpet and grass footsteps; receiver contact; bell |
-| Kenney | https://kenney.nl/assets/sci-fi-sounds | Doors, computer noise, machinery and world transitions |
-| Ylmir | https://opengameart.org/content/rain-loopable | Rain recording, `Rain OGG.zip / 1.ogg` |
+| Kenney | https://kenney.nl/assets/impact-sounds | Surface footsteps |
+| Kenney | https://kenney.nl/assets/rpg-audio | Wooden doors and quiet cloth contact |
+| Kenney | https://kenney.nl/assets/interface-sounds | One short arcade glitch |
+| Ylmir | https://opengameart.org/content/rain-loopable | Rain recording |
+| MPTSound | https://freesound.org/people/MPTSound/sounds/552484/ | Recorded vintage telephone ringing |
+| dav0r | https://freesound.org/people/dav0r/sounds/381258/ | Recorded computer fans / disk activity |
+| Andy_Gardner | https://freesound.org/people/Andy_Gardner/sounds/132716/ | Recorded refrigerator |
+| atlaslives | https://freesound.org/people/atlaslives/sounds/96185/ | Cup placed on a table |
+| yottasounds | https://freesound.org/people/yottasounds/sounds/380141/ | Single keyboard key |
+| DexD73 | https://freesound.org/people/DexD73/sounds/634525/ | Telephone receiver handling |
 
-Kenney explicitly permits commercial projects: https://kenney.nl/support
-CC0: https://creativecommons.org/publicdomain/zero/1.0/
+The Freesound authors declare CC0 on their source pages. Public HQ MP3 previews
+were downloaded and converted to compact mono MP3; no download login was used.
+The ambient recordings were shortened and crossfaded for a smooth loop. The
+telephone recording plays at its original speed, without a synthetic bell pattern.
 
-Original Kenney licence files are included in `assets/audio/*-LICENSE.txt`.
-The rain source page declares CC0; its author/source notice is included there too.
-`assets/audio/SOURCES.json` lists the original filename and modifications for each
-shipped file. Audio was converted to compact mono MP3. The rain was shortened and
-crossfaded for looping. In-game volume, spatial attenuation and playback rates
-are adjusted to the scene. The telephone ring is an edited pattern of Kenney's
-bell recording; it is not represented as a separate field recording.
+Kenney's original licence notices and the recording source notices are included
+in `assets/audio/*LICENSE*.txt`. CC0 permits commercial use and modification:
+https://creativecommons.org/publicdomain/zero/1.0/
+https://kenney.nl/support
+
+There are no generic beeps on thoughts, dialogue, Ada's appearances or text-screen
+transitions. Computer/fridge sources are positioned at their actual objects.

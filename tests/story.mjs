@@ -16,10 +16,10 @@ globalThis.window={innerWidth:1280,innerHeight:720,devicePixelRatio:1,addEventLi
 globalThis.requestAnimationFrame=fn=>(frames.push(fn),frames.length);
 globalThis.cancelAnimationFrame=noop;
 globalThis.fetch=async()=>({ok:true,json:async()=>({}),arrayBuffer:async()=>new ArrayBuffer(16)});
-const game=await import('../src/main.js?v=polish5');
-const world=await import('../src/world.js?v=polish5');
-const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=polish5');
-const {updatePlayer}=await import('../src/player.js?v=polish5');
+const game=await import('../src/main.js?v=polish6');
+const world=await import('../src/world.js?v=polish6');
+const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=polish6');
+const {updatePlayer}=await import('../src/player.js?v=polish6');
 const {player,progress,reader,arcade,available,openInteraction,updateStoryTriggers}=game;
 let traversed=0;const visited=new Set();
 function key(code){events.keydown({code,key:code==='Digit4'?'4':'',preventDefault:noop,repeat:false});events.keyup({code});}
@@ -65,18 +65,22 @@ function interact(type){
 }
 assert(!available(world.INTERACTABLES.find(t=>t.type==='endingdoor')),'Final is locked at the start');
 assert(!clearInteractionRay({x:8.5,y:4.5,z:1.68},{x:11.5,y:4.5,z:1.2}),'Closed passage blocks interaction');
-interact('ada');close();interact('thought1');close();interact('snake');
+interact('ada');close();interact('ada');assert(reader.activeNote.id.startsWith('ada-repeat-'));close();interact('thought1');close();interact('snake');
 key('Escape');assert(!progress.snakeDone,'Cancelling snake must not advance story');interact('snake');
 key('ArrowRight');advance(13000);key('Enter');close();
-interact('ada');close();interact('terminal4');key('Digit4');advance(4000);close();
+assert.equal(reader.activeNote?.id,'ada-snake-dialogue','Snake reply comes from offscreen');close();interact('terminal4');key('Digit4');advance(4000);close();
 interact('vase');close();interact('backup');close();interact('tetris');
 key('Space');key('ArrowUp');key('KeyG');advance(700);key('Enter');advance(600);
 interact('ada');close();interact('ada');close();
 interact('yard');close();interact('phone1');close();interact('chair');close();interact('phone2');close();
 interact('ada');close();interact('mug');close();interact('ada');close();
-interact('speaker');close();close();interact('serverlog');close();
-interact('crosswalk');close();interact('ada');close();
-// The only contemplative puzzle: walk to the distinct centre inlay and wait.
+interact('serverlog');assert.equal(reader.activeNote.id,'terminal-ada-03-log');close();assert.equal(reader.activeNote.id,'ada-terminal-dialogue');close();interact('serverlog');close();
+interact('crosswalk');close();
+for(let i=0;i<180&&!reader.isOpen;i++){advance(50);updateStoryTriggers(.05,clock);}
+assert.equal(reader.activeNote?.id,'ada-corridor-echo','Echo speaks automatically after reappearing');close();
+// Ada appears on entry, before the quiet centre puzzle.
+walkTo({id:'doorless-entry',x:39.5,y:45,z:.025});
+interact('ada');close();assert(!progress.noDoorResolved,'Speaking to Ada does not open the exit');
 walkTo({id:'centre',x:39.5,y:45,z:.025});
 // walkTo stops at interaction distance: finish moving into the centre itself.
 for(let i=0;i<200&&Math.hypot(player.x-39.5,player.y-45)>.3;i++){
@@ -84,19 +88,19 @@ for(let i=0;i<200&&Math.hypot(player.x-39.5,player.y-45)>.3;i++){
  updatePlayer(player,{forward:1,strafe:0,turn:0,mouseDelta:0,mouseDeltaY:0},.025,world.isSolid);clock+=25;updateStoryTriggers(.025,clock);advance(0);
 }
 for(let i=0;i<230;i++){clock+=25;updateStoryTriggers(.025,clock);advance(0);}advance(600);
-assert(progress.noDoorResolved,'Doorless puzzle');interact('ada');close();
+assert(progress.noDoorResolved,'Doorless exit opens after five still seconds, without E');
 advance(19000);updateStoryTriggers(.025,clock);interact('note14');close();
 interact('monitor');close();interact('integrity');close();interact('finalphone');close();
 const finalDoor=world.INTERACTABLES.find(t=>t.choice==='life');
 walkTo(finalDoor);openInteraction(finalDoor);assert.equal(progress.ending,null);close();
 interact('ada');close();interact('ada');close();
 for(const choice of ['life','stay']){
- const t=world.INTERACTABLES.find(t=>t.choice===choice);walkTo(t);openInteraction(t);
+ const t=world.INTERACTABLES.find(t=>t.choice===choice);reader.setHint(t);assert(node('noteHint').textContent.includes(choice==='life'?'К ЖИЗНИ':'С АДОЙ'));walkTo(t);openInteraction(t);
  assert.equal(progress.ending,choice);assert(node('endingOverlay').hidden===false);assert(node('endingText').textContent.length>300);
  progress.ending=null;
 }
 assert.equal(visited.size,14); // 13 rooms and connecting passages
-// Approved dialogue and mesh must remain byte-identical to STORY 6.
+// STORY 6 dialogue fixture includes the previously requested empty-wall correction.
 const original=readFileSync('tests/story6-text.json','utf8');
 assert.equal(JSON.stringify(game.notes),original.trim());
 console.log(JSON.stringify({result:'PASS',endings:2,locations:[...visited],walkedMetres:Math.round(traversed),props:world.FURNITURE.length,dialogueFixtureMatches:true}));

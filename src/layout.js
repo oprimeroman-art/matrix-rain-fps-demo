@@ -106,7 +106,7 @@ export const PLAN=[
  ['final-phone-table','phoneTable','Телефон',47.5,55.2,'east',.95,.65],
  ['final-chair','chair','Стул',48.6,55.2,'west',.65,.65],
  ['final-clock','wallClock','Часы',58.7,52.08,'south',.46,.06],
- ['door-return','lifePortal','Вернуться',50.5,61.86,'north',1.25,.16],
- ['door-stay','stayPortal','Остаться',58.2,61.86,'north',1.25,.16]
+ ['door-return','lifePortal','Вернуться к жизни',50.5,61.86,'north',1.25,.16],
+ ['door-stay','stayPortal','Остаться с Адой',58.2,61.86,'north',1.25,.16]
  ]}
 ];

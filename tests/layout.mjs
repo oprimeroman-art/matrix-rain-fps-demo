@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {PLAN,MAP,GATES,PLACEMENTS,PLAYER_COLLISIONS,INTERACTABLES} from '../src/world.js?v=polish5';
+import {PLAN,MAP,GATES,PLACEMENTS,PLAYER_COLLISIONS,INTERACTABLES} from '../src/world.js?v=polish6';
 const nonSolid=new Set(['frame','wallClock','arcadeWall','emptyWall','speaker','lifePortal','stayPortal','inlay','crosswalk']);
 const gated=new Set(Object.values(GATES).flat().map(([x,y])=>x+','+y));
 for(const p of PLACEMENTS){
