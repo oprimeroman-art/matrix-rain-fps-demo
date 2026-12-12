@@ -18,10 +18,10 @@ globalThis.Audio=class{constructor(src){this.src=src;this.volume=1;this.loop=fal
 globalThis.requestAnimationFrame=fn=>(frames.push(fn),frames.length);
 globalThis.cancelAnimationFrame=noop;
 globalThis.fetch=async()=>({ok:true,json:async()=>({}),arrayBuffer:async()=>new ArrayBuffer(16)});
-const game=await import('../src/main.js?v=oldweb2');
-const world=await import('../src/world.js?v=oldweb2');
-const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=oldweb2');
-const {updatePlayer,MOVE_SPEED}=await import('../src/player.js?v=oldweb2');
+const game=await import('../src/main.js?v=oldweb3');
+const world=await import('../src/world.js?v=oldweb3');
+const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=oldweb3');
+const {updatePlayer,MOVE_SPEED}=await import('../src/player.js?v=oldweb3');
 const {player,progress,reader,arcade,available,openInteraction,updateStoryTriggers}=game;
 assert.equal(MOVE_SPEED,2.16,'Walking speed is increased by 20%');
 const speedProbe={x:0,y:0,angle:0,pitch:0};updatePlayer(speedProbe,{forward:1,strafe:0,turn:0,mouseDelta:0,mouseDeltaY:0},.04,()=>false);assert(Math.abs(speedProbe.x-.0864)<1e-10,'Forward speed uses the 2.16 units/s constant');
@@ -82,7 +82,7 @@ function interact(type){
  const t=world.INTERACTABLES.find(t=>t.type===type);assert(t&&available(t),'Unavailable '+type);
  walkTo(t);assert(clearInteractionRay(player,t),'Occluded '+type);
  assert.equal(game.findNearbyTarget()?.id,t.id,'Reticle target '+type);
- openInteraction(t);
+ key("KeyE");
 }
 assert(!available(world.INTERACTABLES.find(t=>t.type==='endingdoor')),'Final is locked at the start');
 assert(!clearInteractionRay({x:8.5,y:4.5,z:1.68},{x:11.5,y:4.5,z:1.2}),'Closed passage blocks interaction');
@@ -109,6 +109,22 @@ const yardTarget=world.INTERACTABLES.find(t=>t.type==='yard');walkTo(yardTarget)
 assert(game.available(yardTarget),'Original yard memory remains available beside the optional branch');
 assert(world.FURNITURE.find(x=>x.id.startsWith('internet-portal')).visible,'Portal appears with the yard');
 assert(world.FURNITURE.find(x=>x.id.startsWith('internet-sign')).visible,'Construction sign appears with the yard');
+// Real E presses, including the reproduced close-up / upward-looking failure.
+// This must work without the navigator auto-aiming at one exact screen pixel.
+for(const pose of [
+ {x:44.3,y:19.1,angle:0,pitch:0},
+ {x:45.75,y:19.1,angle:0,pitch:.25},
+ {x:45.75,y:19.1,angle:0,pitch:.5},
+ {x:45.5,y:19.1,angle:0,pitch:-.6}
+]){
+ Object.assign(player,pose);
+ const hit=game.findNearbyTarget();
+ assert.equal(hit?.type,'internetEntry','Gateway must respond to its screen, header and keyboard: '+JSON.stringify(pose));
+ key('KeyE');advance(600);
+ assert.equal(world.locationAt(player.x,player.y),'dialup','Real E enters the chapter');
+ interact('internetReturn');advance(600);
+ assert.equal(world.locationAt(player.x,player.y),'yard','Real E returns to the main route');
+}
 // The visible archive console is a genuine entrance, not a locked decoration.
 interact('internetEntry');advance(600);
 assert.equal(world.locationAt(player.x,player.y),'dialup','Archive console enters the first room');

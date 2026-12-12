@@ -1,11 +1,11 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=oldweb2";
-import { createPlayer, updatePlayer } from "./player.js?v=oldweb2";
-import { MatrixRenderer } from "./renderer.js?v=oldweb2";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=oldweb3";
+import { createPlayer, updatePlayer } from "./player.js?v=oldweb3";
+import { MatrixRenderer } from "./renderer.js?v=oldweb3";
 import { NoteReader } from "./interaction.js?v=menu1";
-import { ArcadePanel } from "./arcade.js?v=oldweb2";
-import { Soundscape } from "./audio.js?v=oldweb2";
+import { ArcadePanel } from "./arcade.js?v=oldweb3";
+import { Soundscape } from "./audio.js?v=oldweb3";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=oldweb2";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=oldweb3";
 import { STORY_TEXT } from "./story-text.js?v=menu1";
 
 const canvas=document.getElementById("world");

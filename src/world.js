@@ -1,4 +1,4 @@
-import { PLAN } from "./layout.js?v=oldweb2";
+import { PLAN } from "./layout.js?v=oldweb3";
 export { PLAN };
 // DEAD NODE — authored scene layout. Coordinates are metres.
 export const ROOM_HEIGHT=2.8;
@@ -585,6 +585,8 @@ export const ANCHORS={
  monitor:physical("coma-monitor-cart","-display-screen"),integrity:physical("integrity-trolley","-console"),
  finalphone:physical("final-phone-table","-phone-handset"),
  internetEntry:physical("tetris-station","-display-0-screen"),
+ internetEntryHeader:physical("internet-entry-header","-face"),
+ internetEntryKeys:physical("tetris-station-keyboard","-tray"),
  internetReturn:physical("internet-return","-face"),
  dialup:physical("dialup-station","-display-0-screen"),
  modemCard:physical("dialup-station","-quickstart-card"),
@@ -629,6 +631,8 @@ export const INTERACTABLES=[
  {...interaction("door-return","endingdoor",{x:50.5,y:61.78,z:1.35}),choice:"life"},
  {...interaction("door-stay","endingdoor",{x:58.2,y:61.78,z:1.35}),choice:"stay"},
  interaction("internet-entry-console","internetEntry",ANCHORS.internetEntry),
+ interaction("internet-entry-sign","internetEntry",ANCHORS.internetEntryHeader),
+ interaction("internet-entry-keys","internetEntry",ANCHORS.internetEntryKeys),
  interaction("internet-return-console","internetReturn",ANCHORS.internetReturn),
  interaction("modem-terminal","dialup",ANCHORS.dialup),
  interaction("modem-quickstart","modemManual",ANCHORS.modemCard),
