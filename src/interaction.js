@@ -18,7 +18,7 @@ export class NoteReader {
   }
 
   setHint(target) {
-    this.hint.textContent = target?.prompt || "E — ВЗАИМОДЕЙСТВОВАТЬ";
+    this.hint.textContent = "E — ДЕЙСТВИЕ";
     this.hint.hidden = !target || this.isOpen;
   }
 
@@ -32,6 +32,7 @@ export class NoteReader {
     this.text.textContent = "";
     this.hint.hidden = true;
     this.overlay.hidden = false;
+    this.text.parentElement.scrollTop=0;
     this.resizeRain();
     this.resetColumns();
     cancelAnimationFrame(this.raf);

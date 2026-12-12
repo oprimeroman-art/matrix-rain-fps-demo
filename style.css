@@ -148,3 +148,12 @@ body { cursor: crosshair; }
 .system-flicker #world{animation:system-dim .32s ease-out}
 @keyframes system-dim{0%{filter:brightness(.65)}45%{filter:brightness(.88)}100%{filter:none}}
 @media(prefers-reduced-motion:reduce){.system-flicker #world{animation:none}}
+/* World mutations happen under a short, completely opaque blink. */
+body::after{content:"";position:fixed;inset:0;background:#000;z-index:8;pointer-events:none;opacity:0;transition:opacity .20s ease-out}
+body.space-change::after{opacity:1;transition:none}
+.noteContent{max-height:88vh;overflow-y:auto;pointer-events:auto;scrollbar-width:thin;scrollbar-color:#087a2b #000;padding-right:12px}
+#noteOverlay .noteContent{top:6vh;transform:none;padding-top:max(0px,calc((88vh - 540px)/2))}
+#endingOverlay{overflow-y:auto}
+.endingFrame{margin:24px auto}
+@media(max-height:560px){.noteText{font-size:13px;line-height:1.55}.noteTitle{margin-bottom:14px}.noteFooter{margin-top:20px}}
+@media(prefers-reduced-motion:reduce){.noteText,#noteHint,.noteText::after{animation:none!important}body::after{transition:none}}

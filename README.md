@@ -1,37 +1,38 @@
 # DEAD NODE — Джек и Ада
 
-Короткое first-person приключение в матричном мире.
+STORY 6 / polish 1. First-person adventure in a black-and-green world.
 
-## Управление
+Play: https://oprimeroman-art.github.io/matrix-rain-fps-demo/
 
-- WASD — ходьба
-- Мышь — осмотр
-- E — взаимодействие
-- Стрелки — управление «Змейкой»
-- 4 — ответ терминалу
-- Enter — дочитать записку / продолжить после сбоя
-- Esc — закрыть записку
+Starts directly in the world. Click the world to capture the mouse.
+WASD moves; mouse looks; arrows move/turn without mouse capture.
+E interacts. Enter reveals/closes text; Esc closes it. Snake uses arrows;
+Tetris uses arrows, Space and G. The terminal accepts 4.
 
-Игра начинается сразу в первой комнате. Стартового меню нет.
+## Implementation
 
-## Последовательность
+Native WebGL and Web Audio. No runtime dependencies or build step. Serve the
+repository as static files; keep relative paths. `package.json` is only for the
+offline test runner (`npm test`, Node 18+); it is not required for the game.
 
-1. Первая встреча с Адой.
-2. Записка Джека.
-3. «Змейка» нарушает собственные границы; Ада отвечает из ниоткуда.
-4. Терминал просит нажать 4. Мир меняется с задержкой, без подтверждения.
-5. Жилая зона и красная ваза с запиской о матери.
-6. Квартира из памяти и запись о смерти Ады.
-7. Ада появляется в пустом коридоре и говорит о марте.
-8. Последняя записка раскрывает лимб и состояние Джека.
-9. Две двери: вернуться к жизни или остаться с Адой.
+13 authored locations, 12 changing passages. A single metric coordinate system:
+1 unit = 1 metre, eye height 1.68m. Interaction rays check walls and the actual
+height of furniture. Ada's approved mesh is unchanged; breathing and restrained
+head tracking happen in the vertex shader. Her placement checks body clearance.
+World changes are masked by a brief blackout; narrative overlays pause movement.
 
-## Технически
+## Authored music and voice
 
-- WebGL без стороннего runtime.
-- Ада использует связную стоящую модель с опущенными вдоль тела руками (src/echo-human.js).
-- Character Lab загружает ту же модель, что и игровая сцена.
-- Двери и проходы меняются в реальной геометрии уровня.
-- Snake остаётся короткой игрой; системный сбой завершает её примерно через 12 секунд.
-- Звуковые маркеры и тихий фоновый гул синтезируются Web Audio API.
-- Записанные реплики Ады пока не подключены: диалоги отображаются текстом.
+`media.json` accepts `music` (relative file URL, looped), `musicVolume` (0..1),
+and `voices` (dialogue ID → relative recording URL). Null/empty values are valid:
+no placeholder song or synthetic voices are used. Existing technical ambience
+is synthesised locally. For example, an `ada-first-dialogue` recording plays
+with the first Ada text, and stops when the text closes. Audio begins after
+user input, ducks room ambience during reading, and suspends in a hidden tab.
+
+## Regression
+
+`npm test` walks the real collision geometry through all 13 rooms, opens story
+interactions in sequence, operates the minigames and checks both final doors.
+It also compares all dialogue data with the STORY 6 fixture. DOM/WebGL stand-ins
+make that test portable; real rendering/audio still require a browser check.

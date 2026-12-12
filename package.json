@@ -1,0 +1,1 @@
+{"name":"dead-node","private":true,"type":"module","scripts":{"test":"node tests/story.mjs && node tests/audio.mjs"}}

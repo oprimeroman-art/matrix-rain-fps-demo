@@ -1,4 +1,4 @@
-import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=story6";
+import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=polish1";
 import { ECHO_VERTEX_COUNT, ECHO_INDEX_COUNT, ECHO_POSITION_SCALE, ECHO_UV_SCALE, ECHO_MESH_DATA } from "./echo-human.js";
 
 // One metric coordinate system, one perspective projection, real depth testing.
@@ -17,6 +17,8 @@ const VS = [
 "uniform float uPitch;",
 "uniform vec2 uProjection;",
 "uniform mediump float uTime;",
+"uniform vec3 uEchoOrigin;",
+"uniform float uHeadTurn;",
 "varying mediump vec2 vUV;",
 "varying mediump vec2 vLocal;",
 "varying mediump vec2 vSize;",
@@ -27,9 +29,15 @@ const VS = [
 "void main(){",
 " vec3 worldPos=aPos;",
 " if(aKind>=4.5 && aKind<5.5){",
-"   worldPos.z+=sin(uTime*1.15)*0.016;",
-"   worldPos.x+=sin(uTime*0.73)*0.005;",
+"   float upper=smoothstep(0.9,1.65,aPos.z);",
+"   float turn=uHeadTurn*smoothstep(1.38,1.65,aPos.z);",
+"   vec2 local=worldPos.xy-uEchoOrigin.xy;",
+"   worldPos.xy=uEchoOrigin.xy+vec2(local.x*cos(turn)-local.y*sin(turn),local.x*sin(turn)+local.y*cos(turn));",
+"   worldPos.z+=sin(uTime*1.15)*0.006*smoothstep(0.1,1.2,aPos.z);",
+"   worldPos.x+=sin(uTime*0.73)*0.008*upper;",
+
 " }",
+" if(aKind>8.5){worldPos.z=mod(worldPos.z-uTime*2.7+1000.0,2.8);}",
 " vec3 p=worldPos-uEye;",
 " float horizontal=dot(p.xy,uDir);",
 " float cp=cos(uPitch);",
@@ -62,11 +70,11 @@ const FS = [
 " float light=1.0/(1.0+max(vDepth,0.0)*0.065);",
 " float brightness=0.0;",
 " if(vKind<0.5){",
-"   brightness=max(code*0.68,line*0.25);",
+"   brightness=max(code*0.18,line*0.17);",
 " }else if(vKind<1.5){",
-"   brightness=max(code*0.93,line*0.67);",
+"   brightness=max(code*0.48,line*0.50);",
 " }else if(vKind<2.5){",
-"   brightness=max(code*0.86,line*0.92);",
+"   brightness=max(code*0.16,line*0.86);",
 " }else if(vKind<3.5){",
 "   float rows=step(0.83,fract(vLocal.y*7.0))*step(0.08,vLocal.x)*step(vLocal.x,0.92);",
 "   brightness=max(max(code*0.86,line*0.96),rows*0.55);",
@@ -92,9 +100,9 @@ const FS = [
 "   float pulse=0.90+0.10*sin(uTime*2.2+vUV.y*8.0);",
 "   float active=0.86+uEchoActive*0.24;",
 "   float restored=0.58+uEchoProgress*0.22;",
-"   vec3 body=vec3(0.0,0.006,0.001);",
-"   vec3 data=vec3(0.0,0.39,0.022)*(glyph*0.94+glyphFine*0.32+scan*0.16+faceCode*0.22+spineCode*0.25)*restored;",
-"   vec3 edge=vec3(0.0,0.38,0.018)*rim*(0.78+uEchoProgress*0.22);",
+"   vec3 body=vec3(0.0,0.035,0.0);",
+"   vec3 data=vec3(0.0,0.64,0.0)*(glyph*0.94+glyphFine*0.32+scan*0.16+faceCode*0.22+spineCode*0.25)*restored;",
+"   vec3 edge=vec3(0.0,0.60,0.0)*rim*(0.78+uEchoProgress*0.22);",
 "   vec3 color=(body+data+edge)*pulse*active*light;",
 "   float alpha=clamp(0.88+rim*0.08+glyph*0.03,0.88,0.98);",
 "   gl_FragColor=vec4(0.0,color.g,0.0,alpha);",
@@ -191,12 +199,33 @@ function buildEchoMesh(note,player){
   return {vertices:out,indices:source.indices};
 }
 function boxFaces(out,b){
+  if(b.visible===false)return;
+  const k=b.kind==="screen"?3:2;
+  if(b.shape==="cylinder"){
+    const n=b.sides||12,r=b.width/2;
+    for(let i=0;i<n;i++){
+      const a=i/n*Math.PI*2,c=(i+1)/n*Math.PI*2;
+      const p=[b.x+Math.cos(a)*r,b.y+Math.sin(a)*r,b.z0],q=[b.x+Math.cos(c)*r,b.y+Math.sin(c)*r,b.z0];
+      face(out,p,q,[q[0],q[1],b.z1],[p[0],p[1],b.z1],k);
+      face(out,[b.x,b.y,b.z1],[p[0],p[1],b.z1],[q[0],q[1],b.z1],[b.x,b.y,b.z1],k);
+    }return;
+  }
+  if(b.shape==="beam"){
+    const [a,c]=b.ends,d=normalize3(sub3(c,a));
+    const u=normalize3(cross3(d,Math.abs(d[2])>.9?[1,0,0]:[0,0,1]));
+    const v=cross3(d,u),r=b.radius;
+    const ring=p=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>p.map((t,i)=>t+(u[i]*x+v[i]*y)*r));
+    const A=ring(a),B=ring(c);
+    for(let i=0;i<4;i++){const j=(i+1)%4;face(out,A[i],A[j],B[j],B[i],k);}
+    face(out,...A,k);face(out,...B,k);return;
+  }
   const x=b.minX,X=b.maxX,y=b.minY,Y=b.maxY,z=b.z0,Z=b.z1;
   const a=[x,y,z],c=[X,Y,z],bb=[X,y,z],d=[x,Y,z];
   const A=[x,y,Z],B=[X,y,Z],C=[X,Y,Z],D=[x,Y,Z];
   const kind=b.kind==="screen"?3:
     b.kind==="portal-green"?6:
     b.kind==="portal-white"?7:
+    b.kind==="weather"?9:
     2;
   face(out,a,bb,B,A,kind); face(out,bb,c,C,B,kind);
   face(out,c,d,D,C,kind); face(out,d,a,A,D,kind);
@@ -231,7 +260,7 @@ export class MatrixRenderer{
     if(!gl)throw Error("Для игры требуется WebGL.");
     this.gl=gl; this.p=program(gl); gl.useProgram(this.p);
     this.attributes=["aPos","aUV","aLocal","aSize","aKind","aNormal"].map(n=>gl.getAttribLocation(this.p,n));
-    this.uniforms=Object.fromEntries(["uEye","uDir","uPitch","uProjection","uRain","uTime","uEchoActive","uEchoProgress"].map(n=>[n,gl.getUniformLocation(this.p,n)]));
+    this.uniforms=Object.fromEntries(["uEye","uDir","uPitch","uProjection","uRain","uTime","uEchoActive","uEchoProgress","uEchoOrigin","uHeadTurn"].map(n=>[n,gl.getUniformLocation(this.p,n)]));
     this.sceneBuffer=gl.createBuffer(); this.noteBuffer=gl.createBuffer(); this.echoBuffer=gl.createBuffer(); this.echoIndexBuffer=gl.createBuffer(); this.sceneCount=0; this.echoCount=0; this.echoIndexCount=0; this.echoId=null; this.echoPoseKey=null;
     this.texture=document.createElement("canvas"); this.texture.width=T; this.texture.height=T;
     this.texCtx=this.texture.getContext("2d"); this.tex=gl.createTexture();
@@ -245,6 +274,8 @@ export class MatrixRenderer{
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(0,0,0,1); this.lastTick=-1;
+    canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();this.lost=true;});
+    canvas.addEventListener("webglcontextrestored",()=>window.location.reload());
     this.resize();
   }
   rebuildScene(){
@@ -290,6 +321,7 @@ export class MatrixRenderer{
     });
   }
   render(player,notes,furniture,time,nearbyNote,echoProgress=0){
+    if(this.lost)return;
     const gl=this.gl;
     this.rain(time);
     if(!this.sceneCount){
@@ -312,6 +344,12 @@ export class MatrixRenderer{
         this.echoIndexCount=model.indices.length;
         this.echoId=echo.id;
       }
+    }
+    if(echo){
+      const desired=Math.atan2(player.y-echo.y,player.x-echo.x),f=echo.facing||[1,0];
+      const delta=Math.atan2(Math.sin(desired-Math.atan2(f[1],f[0])),Math.cos(desired-Math.atan2(f[1],f[0])));
+      gl.uniform3f(this.uniforms.uEchoOrigin,echo.x,echo.y,0);
+      gl.uniform1f(this.uniforms.uHeadTurn,Math.max(-.32,Math.min(.32,delta)));
     }
     const dx=Math.cos(player.angle),dy=Math.sin(player.angle);
     const aspect=this.canvas.width/this.canvas.height;
@@ -345,3 +383,5 @@ export class MatrixRenderer{
       gl.drawElements(gl.TRIANGLES,this.echoIndexCount,gl.UNSIGNED_SHORT,0);
     }
   }}
+
+export { VS, FS, buildEchoMesh };

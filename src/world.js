@@ -27,6 +27,22 @@ room(34,40,11,10);
 room(47,40,9,10);
 room(47,52,15,10);
 
+// Small recesses and clipped corners break the repeated box silhouette without
+// changing any story boundary or the positions of connecting passages.
+for(const [x,y] of [[1,1],[8,1],[11,1],[19,8],[22,9],[31,1],[34,1],
+ [44,9],[34,21],[46,12],[48,28],[60,37],[34,28],[45,36],
+ [20,28],[30,36],[34,40],[44,49],[47,40],[55,49],[47,61],[61,52]])grid[y][x]="#";
+export const LOCATIONS=[
+ {id:"wake",bounds:[1,1,9,8]}, {id:"terminal",bounds:[11,1,20,9]},
+ {id:"mother",bounds:[22,1,32,10]}, {id:"office",bounds:[34,1,45,10]},
+ {id:"archive",bounds:[34,12,47,22]}, {id:"yard",bounds:[48,12,64,26]},
+ {id:"apartment",bounds:[48,28,61,38]}, {id:"kitchen",bounds:[34,28,46,37]},
+ {id:"server",bounds:[20,28,31,37]}, {id:"rain",bounds:[1,41,31,46]},
+ {id:"doorless",bounds:[34,40,45,50]}, {id:"hospital",bounds:[47,40,56,50]},
+ {id:"final",bounds:[47,52,62,62]}
+];
+export function locationAt(x,y){return LOCATIONS.find(r=>x>=r.bounds[0]&&y>=r.bounds[1]&&x<r.bounds[2]&&y<r.bounds[3])?.id||"passage";}
+
 // Every connection is initially closed. The story opens these passages.
 export const GATES={
   startTerminal:[[9,4],[10,4]],
@@ -57,7 +73,7 @@ function addBox(id,x,y,width,depth,z0,z1,kind="surface"){
   furniture.push(b);return b;
 }
 function addCollision(x,y,width,depth){
-  collisionAreas.push({minX:x-width/2,maxX:x+width/2,minY:y-depth/2,maxY:y+depth/2});
+  collisionAreas.push({visible:true,minX:x-width/2,maxX:x+width/2,minY:y-depth/2,maxY:y+depth/2});
 }
 function addChair(id,x,y,s=1){
   const w=.68*s,d=.66*s;
@@ -82,7 +98,7 @@ function addShelf(id,x,y,w=1.1,d=.32,h=1.8){
   addBox(id+"-back",x,y,w,.07,0,h);
   for(const z of [.32,.78,1.24,1.7])addBox(id+"-shelf-"+z,x,y,w,d,.08+z,.14+z);
   for(const dx of [-w/2+.06,w/2-.06])addBox(id+"-side-"+dx,x+dx,y,.08,d,h*.0,h);
-  for(let i=0;i<4;i++)addBox(id+"-book-"+i,x-w*.32+i*w*.2,y-.04,.11,.16,.18,.52+(i%2)*.08,"screen");
+  for(let i=0;i<4;i++)addBox(id+"-book-"+i,x-w*.32+i*w*.2,y-.04,.11,.16,.46,.80+(i%2)*.08,"screen");
   addCollision(x,y,w+.06,d+.08);
 }
 function addTable(id,x,y,w=1.35,d=.75){
@@ -98,21 +114,22 @@ function addSofa(id,x,y,w=1.75){
   addCollision(x,y,w,.76);
 }
 function addVase(id,x,y){
-  addBox(id+"-foot",x,y,.25,.25,.77,.84);
-  addBox(id+"-body",x,y,.34,.34,.84,1.13);
-  addBox(id+"-shoulder",x,y,.27,.27,1.13,1.23);
-  addBox(id+"-neck",x,y,.14,.14,1.23,1.37);
-  addBox(id+"-rim",x,y,.20,.20,1.35,1.40);
+  cylinder(id+"-foot",x,y,.125,.77,.84);
+  cylinder(id+"-body",x,y,.17,.84,1.13);
+  cylinder(id+"-shoulder",x,y,.135,1.13,1.23);
+  cylinder(id+"-neck",x,y,.07,1.23,1.37);
+  cylinder(id+"-rim",x,y,.10,1.35,1.40);
   for(const dx of [-.09,0,.09])addBox(id+"-stem-"+dx,x+dx,y,.025,.025,1.38,1.72,"screen");
 }
 function addCup(id,x,y){
-  addBox(id+"-base",x,y,.18,.18,.78,.82);
-  addBox(id+"-body",x,y,.20,.20,.82,1.02);
+  cylinder(id+"-base",x,y,.09,.78,.82);
+  cylinder(id+"-body",x,y,.10,.82,1.02);
   addBox(id+"-handle",x+.13,y,.09,.12,.86,.97);
 }
 function addPhone(id,x,y){
   addBox(id+"-base",x,y,.31,.24,.77,.91);
-  addBox(id+"-dial",x,y,.14,.13,.91,.94,"screen");
+  cylinder(id+"-dial",x,y,.075,.91,.94,"screen");
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;cylinder(id+"-dial-hole-"+i,x+Math.cos(a)*.05,y+Math.sin(a)*.05,.012,.94,.948);}
   addBox(id+"-handset",x,y-.015,.36,.075,.94,1.02);
   addBox(id+"-cord",x+.19,y+.08,.035,.20,.79,.83);
 }
@@ -187,8 +204,8 @@ function addSlide(id,x,y){
 }
 function addClimber(id,x,y){
   for(const dx of [-.85,.85])addBox(id+"-upright-"+dx,x+dx,y,.08,.08,0,2.05);
-  for(const z of [.55,1.0,1.45,1.9])addBox(id+"-rung-"+z,x,y,.08,1.78,z,z+.07);
-  for(let i=0;i<4;i++)addBox(id+"-ladder-"+i,x+1.25,y-.65+i*.42,.07,.07,.25+i*.32,.34+i*.32);
+  for(const z of [.55,1.0,1.45,1.9])addBox(id+"-rung-"+z,x,y,1.78,.08,z,z+.07);
+  for(const dx of [-.85,.85])addBox(id+"-foot-"+dx,x+dx,y,.24,.34,0,.08);
   addCollision(x,y,1.9,.22);
 }
 function addBench(id,x,y,w=1.35){
@@ -198,17 +215,43 @@ function addBench(id,x,y,w=1.35){
   addCollision(x,y,w,.52);
 }
 
+function cylinder(id,x,y,r,z0,z1,kind="surface",sides=12){
+ const b=addBox(id,x,y,r*2,r*2,z0,z1,kind);b.shape="cylinder";b.sides=sides;return b;
+}
+function beam(id,a,b,r=.025,kind="surface"){
+ const o=addBox(id,(a[0]+b[0])/2,(a[1]+b[1])/2,Math.abs(a[0]-b[0])+r*2,Math.abs(a[1]-b[1])+r*2,Math.min(a[2],b[2]),Math.max(a[2],b[2]),kind);
+ o.shape="beam";o.ends=[a,b];o.radius=r;return o;
+}
+function keyboard(id,x,y,z=.78){
+ addBox(id+"-tray",x,y,.55,.18,z,z+.025);
+ for(let row=0;row<3;row++)for(let col=0;col<10;col++)addBox(id+"-key-"+row+"-"+col,x-.24+col*.052,y-.057+row*.052,.035,.034,z+.025,z+.04,"screen");
+}
+function picture(id,x,y,z=1.5){
+ addBox(id+"-border",x,y,.32,.045,z,z+.26);
+ addBox(id+"-face",x,y+.026,.26,.012,z+.03,z+.23,"screen");
+}
+function cable(id,points){for(let i=1;i<points.length;i++)beam(id+"-"+i,points[i-1],points[i],.012);}
+function radiator(id,x,y){
+ for(let i=0;i<9;i++)addBox(id+"-fin-"+i,x+i*.10,y,.055,.18,.25,.78);
+ beam(id+"-pipe",[x-.13,y,.3],[x+.95,y,.3],.025);
+}
+function clock(id,x,y,z=1.65){
+ cylinder(id,x,y,.20,z,z+.04); // Face mounted horizontally on a small side table.
+ beam(id+"-minute",[x,y,z+.045],[x,y+.14,z+.045],.009,"screen");
+ beam(id+"-hour",[x,y,z+.045],[x-.10,y,z+.045],.012,"screen");
+}
+
 // 01 — wake-up room: desk, CRT, keyboard, PC tower, chair, shelves and clock.
 addDesk("jack-desk",3.35,2.55,2.35,.95);
 addBox("jack-keyboard",3.10,3.02,.62,.18,.78,.82,"screen");
 addBox("jack-mouse",4.02,3.0,.16,.18,.78,.83);
 addCabinet("jack-pc-tower",4.62,2.45,.36,.52,.62);
-addChair("jack-chair",3.35,4.05,.90);
+addChair("jack-chair",3.35,3.75,.90);
 addShelf("jack-bookshelf",1.65,5.55,1.05,.35,1.8);
 addCabinet("jack-storage",7.25,5.55,.58,.52,1.65);
 addWallFrame("jack-wall-clock",2.1,1.12,.46,.46);
-addBox("snake-wall-screen",7.05,1.12,1.65,.08,1.05,2.02,"screen");
 addBox("snake-screen-frame",7.05,1.16,1.82,.10,1.00,2.08);
+addBox("snake-wall-screen",7.05,1.23,1.65,.025,1.05,2.02,"screen");
 addBox("jack-cable-run",4.75,3.10,1.25,.045,.025,.07,"screen");
 
 // 02 — terminal room: console, keypad, service cabinets and cable trunking.
@@ -281,7 +324,7 @@ addBox("chalk-board-frame",55.0,13.4,2.1,.08,1.0,2.0);
 addBox("chalk-board-face",55.0,13.34,1.9,.025,1.12,1.86,"screen");
 for(const x of [54.55,55.45])addBox("chalk-grid-v-"+x,x,13.30,.035,.035,1.18,1.80);
 for(const z of [1.39,1.62])addBox("chalk-grid-h-"+z,55.0,13.30,1.65,.035,z,z+.035);
-addBox("yard-ball",52.9,23.1,.30,.30,.05,.35,"screen");
+
 addBox("yard-hopscotch-a",57.0,24.0,.75,.62,.02,.04,"screen");
 addBox("yard-hopscotch-b",57.0,23.25,.75,.62,.02,.04,"screen");
 
@@ -323,7 +366,7 @@ addServerRack("server-rack-a",22.0,30.8,2.2);
 addServerRack("server-rack-b",24.0,30.8,2.2);
 addServerRack("server-rack-c",26.0,30.8,2.2);
 addDesk("server-console",28.3,34.2,1.8,.82);
-addMonitor("server-diagnostic-screen",28.3,32.95,.82,.55);
+addMonitor("server-diagnostic-screen",28.3,34.02,.82,.55);
 addBox("ada-speaker",21.6,28.55,.42,.12,1.72,2.12,"screen");
 addBox("server-cable-tray",25.0,29.1,5.8,.12,2.35,2.48);
 addCabinet("server-spares",29.0,29.3,.58,.58,1.8);
@@ -341,6 +384,12 @@ addBox("road-drain",20.0,43.2,1.8,.18,.02,.055,"screen");
 addBox("road-sign-post",25.5,42.2,.07,.07,0,1.85);
 addBox("road-sign",25.5,42.2,.68,.08,1.55,2.05,"screen");
 
+// Rain hangs in the corridor's depth; its short strokes move only in the shader.
+for(let i=0;i<88;i++){
+ const x=2+(i*7.31)%28,y=41.4+(i*1.73)%4.1,z=(i*.417)%2.6;
+ addBox("road-rain-"+i,x,y,.007,.007,z,z+.13,"weather");
+}
+
 // 11 — doorless chamber: intentionally sparse; one bench carries the optional memory.
 addBench("doorless-bench",36.8,47.0,1.55);
 addBox("doorless-memory-token",36.8,47.0,.22,.14,.53,.58,"screen");
@@ -350,14 +399,16 @@ addBox("doorless-wall-fragment",35.2,41.0,.9,.08,.0,1.1);
 
 // 12 — realisation room: hospital bed, monitor, IV stand, oxygen and diagnostic console.
 addBed("coma-bed",50.7,44.6,2.25,1.15);
+addTable("coma-monitor-cart",53.0,43.35,.86,.62);
 addMonitor("coma-monitor",53.0,43.35,.68,.52);
-addBox("coma-monitor-arm",52.4,43.35,.08,.08,.72,1.58);
+
 addBox("iv-stand-base",48.2,43.2,.35,.35,.03,.10);
 addBox("iv-stand-pole",48.2,43.2,.055,.055,.10,2.15);
 addBox("iv-fluid-bag",48.2,43.2,.24,.16,1.72,2.05,"screen");
 addBox("oxygen-cylinder",54.2,47.4,.32,.32,.0,1.2);
 addTable("coma-bedside-table",53.7,46.4,.72,.58);
-addBox("integrity-console",53.6,48.0,.72,.28,.75,1.12,"screen");
+addTable("integrity-trolley",53.6,48.0,.86,.48);
+addBox("integrity-console",53.6,48.0,.72,.28,.77,1.12,"screen");
 addWallFrame("coma-room-clock",48.6,41.1,.48,.48);
 addBox("coma-curtain-rail",51.0,41.0,3.2,.06,2.35,2.42);
 addBox("coma-curtain",51.0,41.1,2.4,.035,.0,2.3,"screen");
@@ -371,6 +422,102 @@ addPortal("door-return",50.5,61.72,"portal-white");
 addPortal("door-stay",58.2,61.72,"portal-green");
 addBox("final-floor-inlay",54.4,57.8,4.8,3.2,.012,.022,"screen");
 
+// Finishing passes: the object itself, its supports, and the space around it.
+keyboard("wake-keys",3.10,2.83);
+keyboard("terminal-keys",15.0,4.40);
+keyboard("office-keys",38.7,4.62);
+keyboard("archive-keys",44.2,17.35);
+keyboard("server-keys",28.3,34.45);
+for(const [id,x,y] of [["wake",4.1,2.55],["office",40.0,4.25],["archive",43.6,17.0]]){
+ addBox(id+"-mouse-mat",x,y,.30,.24,.773,.78);
+ cylinder(id+"-mouse",x,y,.065,.78,.82);
+}
+cable("wake-power",[[4.62,2.5,.1],[4.62,1.45,.1],[3.8,1.45,.1],[3.8,2.55,.78]]);
+cable("office-network",[[41.25,4.35,.13],[42.1,4.35,.06],[42.1,6,.06]]);
+addTable("printer-stand",35.6,7.1,.86,.65);
+for(const b of furniture.filter(b=>b.id==="office-printer")){b.z0=.77;b.z1=1.11;}
+addBox("printer-paper-slot",35.6,7.38,.48,.025,.97,1.01,"screen");
+for(let i=0;i<4;i++)addBox("printer-pages-"+i,35.6,7.45,.38,.20,1.01+i*.012,1.017+i*.012);
+for(let i=0;i<3;i++)addBox("backup-port-"+i,36.32+i*.12,4.39,.06,.025,.85,.89,"screen");
+for(let i=0;i<7;i++)addBox("office-drive-case-"+i,42.66+i*.10,2.18,.065,.20,.46,.70+(i%3)*.035);
+for(const [id,x,y] of [["mother",24,2.25],["adult",59.4,33]]){
+ picture(id+"-small-photo",x,y,id==="mother"?1.80:.63); // Buffet photo has its own raised plinth below.
+}
+addTable("mother-photo-plinth",25,7.6,.6,.4);
+picture("mother-table-photo",25,7.6,.78);
+radiator("mother-radiator",25.1,1.22);
+radiator("adult-radiator",52.0,28.22);
+for(let i=0;i<5;i++)addBox("mother-window-mullion-"+i,23.1+i*.36,1.15,.035,.08,1.15,2.35);
+addBox("mother-window-sill",23.8,1.3,1.65,.35,1.05,1.12);
+addBox("adult-cushion",51.9,31.25,.45,.48,.57,.70);
+addBox("adult-open-book-a",54.0,32.8,.22,.30,.78,.80);
+addBox("adult-open-book-b",54.23,32.8,.22,.30,.78,.82);
+// Broken mug handle: two stubs, rather than a complete loop.
+for(const b of furniture.filter(b=>b.id==="chipped-mug-handle")){b.width=.035;b.minX=b.x-.0175;b.maxX=b.x+.0175;b.z1=.89;}
+for(const [id,x,y] of [["plate-a",39.2,29.4],["plate-b",39.2,29.4],["plate-c",39.2,29.4]])
+ cylinder(id,x,y,.19,.92+(id.charCodeAt(id.length-1)-97)*.025,.94+(id.charCodeAt(id.length-1)-97)*.025);
+cylinder("kitchen-pot",41.1,29.35,.18,1.04,1.29);
+cylinder("kitchen-pot-lid",41.1,29.35,.20,1.29,1.32);
+beam("kitchen-pot-handle",[40.9,29.35,1.22],[40.73,29.35,1.22],.025);
+beam("kettle-spout",[43.12,29.35,1.12],[43.30,29.35,1.25],.045);
+beam("kettle-handle",[42.85,29.35,1.06],[42.85,29.35,1.35],.028);
+for(let i=0;i<4;i++){
+ beam("kitchen-hook-"+i,[38.5+i*.25,29.0,1.42],[38.5+i*.25,29.0,1.25],.015);
+ cylinder("kitchen-utensil-"+i,38.5+i*.25,29.0,.045,1.20,1.26);
+}
+addCollision(39.4,29.4,6.2,.72);
+// Cabinet handles separate the long counter into fitted units.
+for(let x=36.5;x<=42.5;x++)addBox("kitchen-handle-"+x,x,29.93,.26,.04,.62,.65,"screen");
+for(const [id,x,y] of [["archive",36,14.3],["serverA",22,30.8],["serverB",24,30.8],["serverC",26,30.8]]){
+ for(let i=0;i<5;i++){
+  cable(id+"-patch-"+i,[[x-.20,y-.40,.35+i*.30],[x-.23,y-.48,.26+i*.30],[x+.20,y-.48,.26+i*.30],[x+.20,y-.40,.35+i*.30]]);
+ }
+ for(let i=0;i<6;i++)addBox(id+"-vent-"+i,x-.23+i*.09,y-.395,.035,.015,1.98,2.04);
+}
+cable("server-overhead",[[22,30.8,2.2],[22,29.1,2.4],[28.3,29.1,2.4],[28.3,34.2,.78]]);
+// Recognisable playground silhouettes: pitched frames, slide supports, chalk feet.
+for(const x of [50.15,52.85]){
+ beam("swing-a-"+x,[x,15.65,0],[x,16.3,2.22],.045);
+ beam("swing-b-"+x,[x,16.95,0],[x,16.3,2.22],.045);
+}
+for(const x of [58.75,59.65]){
+ beam("slide-post-"+x,[x,15.1,0],[x,15.1,1.8],.04);
+ beam("slide-rail-"+x,[x,15.6,1.65],[x,17.45,.48],.035);
+}
+for(const x of [54.1,55.9])beam("chalk-board-leg-"+x,[x,13.4,0],[x,13.4,1.3],.035);
+cylinder("yard-ball",52.9,23.1,.16,.02,.30,"screen");
+cylinder("sandbox-bucket",59.5,22.7,.12,.15,.40);
+beam("sandbox-spade",[60.4,22.5,.17],[60.7,22.6,.21],.025);
+// Street is long and bare; overhead conduits lead toward the break in the wall.
+for(let i=0;i<6;i++){
+ const x=3+i*5;
+ addBox("road-overhead-"+i,x,43.5,.08,4.6,2.57,2.65);
+ addBox("road-grille-"+i,20+i*.20,43.2,.03,.20,.055,.065);
+}
+beam("iv-hook",[48.2,43.2,2.13],[48.46,43.2,2.13],.023);
+cable("iv-line",[[48.2,43.2,1.74],[48.35,43.55,1.10],[49.9,44.3,.74]]);
+for(const y of [44.09,45.11]){
+ beam("bed-rail-"+y,[50.15,y,.85],[51.4,y,.85],.025);
+ for(const x of [50.15,51.4])beam("bed-rail-post-"+x+"-"+y,[x,y,.55],[x,y,.85],.022);
+}
+cable("monitor-lead",[[53,43.35,.8],[52.6,43.7,.1],[51,44.1,.65]]);
+cylinder("oxygen-valve",54.2,47.4,.065,1.2,1.36);
+beam("oxygen-handle",[54.05,47.4,1.3],[54.35,47.4,1.3],.02);
+addBox("final-return-threshold",50.5,61.25,1.15,.40,.01,.025,"screen");
+addBox("final-stay-threshold",58.2,61.25,1.15,.40,.01,.025);
+
+// Structures and low furniture are solid wherever their visible geometry is.
+// Fine wires, rails and tabletop props do not enlarge invisible collision boxes.
+for(const b of furniture){
+ if(!b.shape&&b.z0<.72&&b.z1>.18&&b.width>.13&&b.depth>.13)
+  addCollision(b.x,b.y,b.width,b.depth);
+}
+export function setMemoryVisible(prefix,visible){
+ const matches=furniture.filter(b=>b.id.startsWith(prefix));
+ for(const b of matches)b.visible=visible;
+ for(const c of collisionAreas)if(matches.some(b=>Math.abs((c.minX+c.maxX)/2-b.x)<.01&&Math.abs((c.minY+c.maxY)/2-b.y)<.01))c.visible=visible;
+}
+
 // Ada is one persistent mesh moved between authored scene marks.
 const ada={id:"ada-echo",visual:"echo",x:6.15,y:4.35,facing:[-1,0],title:"АДА",body:"",visible:true};
 let adaCollision={x:ada.x,y:ada.y};
@@ -383,26 +530,26 @@ export const NOTES=[ada];
 // All story memories are triggered by physical scene objects, never by wall cards.
 export const INTERACTABLES=[
   {id:"ada-presence",type:"ada",x:ada.x,y:ada.y,z:1.30,prompt:"E — ПОГОВОРИТЬ"},
-  {id:"jack-computer",type:"thought1",x:3.35,y:3.55,z:1.05,prompt:"E — ВКЛЮЧИТЬ КОМПЬЮТЕР"},
-  {id:"snake-screen",type:"snake",x:7.05,y:2.05,z:1.50,prompt:"E — ИГРАТЬ"},
-  {id:"node04-terminal",type:"terminal4",x:15.3,y:3.20,z:1.35,prompt:"E — ПРОВЕРИТЬ ТЕРМИНАЛ"},
-  {id:"mother-vase",type:"vase",x:27.0,y:5.85,z:1.25,prompt:"E — ОСМОТРЕТЬ ВАЗУ"},
-  {id:"backup-drive",type:"backup",x:36.45,y:5.40,z:1.05,prompt:"E — ОСМОТРЕТЬ НАКОПИТЕЛЬ"},
-  {id:"tetris-screen",type:"tetris",x:44.2,y:16.25,z:1.45,prompt:"E — ИГРАТЬ"},
-  {id:"yard-chalk-game",type:"yard",x:55.0,y:14.35,z:1.45,prompt:"E — ОСМОТРЕТЬ ИГРОВОЕ ПОЛЕ"},
-  {id:"adult-sunday-phone",type:"phone1",x:51.0,y:35.85,z:1.05,prompt:"E — ПРОВЕРИТЬ ТЕЛЕФОН"},
-  {id:"adult-empty-chair",type:"chair",x:57.9,y:33.85,z:1.0,prompt:"E — ОСМОТРЕТЬ КРЕСЛО"},
-  {id:"adult-last-phone",type:"phone2",x:57.0,y:35.85,z:1.05,prompt:"E — ПРОВЕРИТЬ ТЕЛЕФОН"},
-  {id:"ada-kitchen-mug",type:"mug",x:40.1,y:34.45,z:1.05,prompt:"E — ОСМОТРЕТЬ КРУЖКУ"},
-  {id:"server-speaker",type:"speaker",x:21.6,y:29.2,z:1.9,prompt:"E — ПРОСЛУШАТЬ СООБЩЕНИЕ"},
-  {id:"server-journal",type:"serverlog",x:28.3,y:35.1,z:1.3,prompt:"E — ПРОВЕРИТЬ ЖУРНАЛ"},
-  {id:"rain-crosswalk",type:"crosswalk",x:14.4,y:44.45,z:1.0,prompt:"E — ОСМОТРЕТЬ ПЕРЕХОД"},
-  {id:"doorless-memory",type:"note14",x:36.8,y:47.9,z:1.0,prompt:"E — ОСМОТРЕТЬ ПРЕДМЕТ"},
-  {id:"coma-monitor",type:"monitor",x:53.0,y:44.2,z:1.25,prompt:"E — ПРОВЕРИТЬ МОНИТОР"},
-  {id:"integrity-console",type:"integrity",x:53.6,y:47.25,z:1.1,prompt:"E — ПРОВЕРИТЬ СИСТЕМУ"},
-  {id:"final-phone",type:"finalphone",x:51.3,y:56.0,z:1.05,prompt:"E — ВЗЯТЬ ТРУБКУ"},
-  {id:"door-return",type:"endingdoor",choice:"life",x:50.5,y:60.3,z:1.35,prompt:"E — ВЕРНУТЬСЯ"},
-  {id:"door-stay",type:"endingdoor",choice:"stay",x:58.2,y:60.3,z:1.35,prompt:"E — ОСТАТЬСЯ"}
+  {id:"jack-computer",type:"thought1",x:3.87,y:2.38,z:1.10,prompt:"E — ВКЛЮЧИТЬ КОМПЬЮТЕР"},
+  {id:"snake-screen",type:"snake",x:7.05,y:1.25,z:1.50,prompt:"E — ИГРАТЬ"},
+  {id:"node04-terminal",type:"terminal4",x:15.77,y:3.98,z:1.08,prompt:"E — ПРОВЕРИТЬ ТЕРМИНАЛ"},
+  {id:"mother-vase",type:"vase",x:27.0,y:4.85,z:1.25,prompt:"E — ОСМОТРЕТЬ ВАЗУ"},
+  {id:"backup-drive",type:"backup",x:36.45,y:4.55,z:.92,prompt:"E — ОСМОТРЕТЬ НАКОПИТЕЛЬ"},
+  {id:"tetris-screen",type:"tetris",x:45.77,y:16.0,z:1.45,prompt:"E — ИГРАТЬ"},
+  {id:"yard-chalk-game",type:"yard",x:55.0,y:13.30,z:1.45,prompt:"E — ОСМОТРЕТЬ ИГРОВОЕ ПОЛЕ"},
+  {id:"adult-sunday-phone",type:"phone1",x:51.0,y:35.0,z:.98,prompt:"E — ПРОВЕРИТЬ ТЕЛЕФОН"},
+  {id:"adult-empty-chair",type:"chair",x:57.9,y:32.0,z:.86,prompt:"E — ОСМОТРЕТЬ КРЕСЛО"},
+  {id:"adult-last-phone",type:"phone2",x:57.0,y:35.0,z:.98,prompt:"E — ПРОВЕРИТЬ ТЕЛЕФОН"},
+  {id:"ada-kitchen-mug",type:"mug",x:40.1,y:33.5,z:.95,prompt:"E — ОСМОТРЕТЬ КРУЖКУ"},
+  {id:"server-speaker",type:"speaker",x:21.6,y:28.55,z:1.9,prompt:"E — ПРОСЛУШАТЬ СООБЩЕНИЕ"},
+  {id:"server-journal",type:"serverlog",x:28.3,y:34.02,z:1.20,prompt:"E — ПРОВЕРИТЬ ЖУРНАЛ"},
+  {id:"rain-crosswalk",type:"crosswalk",x:14.4,y:43.2,z:.04,prompt:"E — ОСМОТРЕТЬ ПЕРЕХОД"},
+  {id:"doorless-memory",type:"note14",x:36.8,y:47.0,z:.58,prompt:"E — ОСМОТРЕТЬ ПРЕДМЕТ"},
+  {id:"coma-monitor",type:"monitor",x:53.0,y:43.35,z:1.25,prompt:"E — ПРОВЕРИТЬ МОНИТОР"},
+  {id:"integrity-console",type:"integrity",x:53.6,y:48.0,z:1.1,prompt:"E — ПРОВЕРИТЬ СИСТЕМУ"},
+  {id:"final-phone",type:"finalphone",x:51.3,y:55.2,z:.98,prompt:"E — ВЗЯТЬ ТРУБКУ"},
+  {id:"door-return",type:"endingdoor",choice:"life",x:50.5,y:61.67,z:1.35,prompt:"E — ВЕРНУТЬСЯ"},
+  {id:"door-stay",type:"endingdoor",choice:"stay",x:58.2,y:61.67,z:1.35,prompt:"E — ОСТАТЬСЯ"}
 ];
 export const FURNITURE=furniture;
 export const PLAYER_COLLISIONS=collisionAreas;
@@ -412,5 +559,5 @@ export function isSolid(x,y){
   const cell=MAP[cy][cx];
   if(cell!=="."&&cell!=="o")return true;
   if(adaCollision&&Math.abs(x-adaCollision.x)<.31&&Math.abs(y-adaCollision.y)<.31)return true;
-  return PLAYER_COLLISIONS.some(a=>x>=a.minX&&x<=a.maxX&&y>=a.minY&&y<=a.maxY);
+  return PLAYER_COLLISIONS.some(a=>a.visible!==false&&x>=a.minX&&x<=a.maxX&&y>=a.minY&&y<=a.maxY);
 }

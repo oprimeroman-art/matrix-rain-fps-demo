@@ -76,6 +76,7 @@ export class ArcadePanel{
     if(this.mode==="tetris"){
       if(e.code==="KeyG"){this.glitchTetris();return true;}
       const p=this.state.piece;
+      if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.code))this.onCue?.("arcade-move");
       if(e.code==="ArrowLeft"&&!this.collides(p.matrix,p.x-1,p.y))p.x--;
       if(e.code==="ArrowRight"&&!this.collides(p.matrix,p.x+1,p.y))p.x++;
       if(e.code==="ArrowDown"){if(!this.collides(p.matrix,p.x,p.y+1))p.y++;else this.lockPiece();}
@@ -182,8 +183,10 @@ export class ArcadePanel{
     p.matrix.forEach((row,y)=>row.forEach((v,x)=>{if(v&&p.y+y>=0)s.board[p.y+y][p.x+x]=1;}));
     const before=s.board.length;
     s.board=s.board.filter(row=>row.some(v=>!v));
-    s.lines+=before-s.board.length;
+    const cleared=before-s.board.length;
+    s.lines+=cleared;
     while(s.board.length<16)s.board.unshift(Array(10).fill(0));
+    this.onCue?.(cleared?"arcade-line":"arcade-lock");
     this.spawnPiece();
   }
   tickTetris(){
@@ -198,7 +201,7 @@ export class ArcadePanel{
   }
   glitchTetris(){
     const s=this.state;if(!s||s.glitched)return;
-    s.glitched=true;s.over=true;s.completed=true;
+    s.glitched=true;s.over=true;s.completed=true;this.onCue?.("glitch");
     clearInterval(this.timer);this.timer=0;
     s.piece.x=-1;
     this.status.textContent="ГРАНИЦЫ ПОЛЯ БОЛЬШЕ НЕ СУЩЕСТВУЮТ";

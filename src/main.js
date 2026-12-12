@@ -1,9 +1,11 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, isSolid, setTile, moveAda, hideAda } from "./world.js?v=story6";
-import { createPlayer, updatePlayer } from "./player.js";
-import { MatrixRenderer } from "./renderer.js?v=story6";
-import { NoteReader } from "./interaction.js?v=story6";
-import { ArcadePanel } from "./arcade.js?v=story6";
-import { Soundscape } from "./audio.js?v=story6";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=polish1";
+import { createPlayer, updatePlayer } from "./player.js?v=polish1";
+import { MatrixRenderer } from "./renderer.js?v=polish1";
+import { NoteReader } from "./interaction.js?v=polish1";
+import { ArcadePanel } from "./arcade.js?v=polish1";
+import { Soundscape } from "./audio.js?v=polish1";
+
+import { clearInteractionRay, adaMark } from "./spatial.js?v=polish1";
 
 const canvas=document.getElementById("world");
 const player=createPlayer();
@@ -14,6 +16,7 @@ catch(error){document.body.textContent="Не удалось запустить 3
 const reader=new NoteReader();
 const arcade=new ArcadePanel();
 const sound=new Soundscape();
+sound.loadMedia("./media.json");
 arcade.onTerminalPress=()=>sound.cue("terminal");
 arcade.onCue=name=>sound.cue(name);
 const txt=(...lines)=>lines.join("\n");
@@ -184,16 +187,28 @@ const endingWords={
   "Здесь тихо. Но впервые за тридцать лет мне есть кого позвать, и я зову.")
 };
 
+let shiftingUntil=0;
 function showNote(note){
+ pressed.clear();mouseDelta=0;mouseDeltaY=0;
+ sound.playVoice(note.id);
  const cue=note.cue||(note.id?.startsWith("jack-note-")?"screen-on":"terminal");
  sound.cue(cue);reader.open(note);
 }
 function showThought(note){showNote(note);}
 function rebuild(){renderer.rebuildScene();}
-function worldShift(cue="shift"){sound.cue(cue);flicker();rebuild();}
+function worldShift(cue="shift"){
+ sound.cue(cue);flicker();rebuild();
+}
+function changeSpace(action,cue="shift"){
+ // A black frame masks the actual mutation; no object pops in front of the eye.
+ shiftingUntil=performance.now()+480;
+ document.body.classList.add("space-change");
+ setTimeout(()=>{action();worldShift(cue);},120);
+ clearTimeout(changeSpace.timer);
+ changeSpace.timer=setTimeout(()=>document.body.classList.remove("space-change"),260);
+}
 function setDoor(cells,open){
- for(const [x,y] of cells)setTile(x,y,open);
- worldShift(open?"door-open":"door-close");
+ changeSpace(()=>{for(const [x,y] of cells)setTile(x,y,open);},open?"door-open":"door-close");
 }
 function openGate(name){setDoor(GATES[name],true);}
 function placeAda(x,y,fx,fy){
@@ -204,29 +219,21 @@ function placeAda(x,y,fx,fy){
  if(target){target.x=x;target.y=y;}
 }
 function setAdaScene(dialogue,x,y,fx,fy){
- placeAda(x,y,fx,fy);
- progress.adaDialogue=dialogue;
- progress.adaAvailable=true;
- sound.cue("ada-appear");
+ changeSpace(()=>{
+  placeAda(x,y,fx,fy);
+  progress.adaDialogue=dialogue;
+  progress.adaAvailable=true;
+ },"ada-appear");
 }
 function setAdaNearPlayer(dialogue,distance=1.85){
- const offsets=[0,Math.PI/6,-Math.PI/6,Math.PI/3,-Math.PI/3,Math.PI/2,-Math.PI/2,Math.PI];
- for(const d of [distance,distance-.35,distance+.35,1.25]){
-  for(const offset of offsets){
-   const angle=player.angle+offset;
-   const x=player.x+Math.cos(angle)*d,y=player.y+Math.sin(angle)*d;
-   if(!isSolid(x,y)){
-    setAdaScene(dialogue,x,y,player.x-x,player.y-y);
-    return;
-   }
-  }
- }
- setAdaScene(dialogue,player.x-Math.cos(player.angle)*1.2,player.y-Math.sin(player.angle)*1.2,-Math.cos(player.angle),-Math.sin(player.angle));
+ const mark=adaMark(player,distance);
+ if(mark)setAdaScene(dialogue,mark.x,mark.y,player.x-mark.x,player.y-mark.y);
+ else pendingAda=dialogue;
 }
+let pendingAda=null;
 function hideAdaNow(){
  progress.adaAvailable=false;
- hideAda();
- sound.cue("ada-disappear");
+ changeSpace(()=>hideAda(),"ada-disappear");
 }
 function flicker(){
  document.body.classList.remove("system-flicker");
@@ -261,7 +268,7 @@ function endGame(choice){
 }
 
 function available(target){
- if(progress.ending)return false;
+ if(progress.ending||performance.now()<shiftingUntil)return false;
  switch(target.type){
   case "ada":return progress.adaAvailable&&!!progress.adaDialogue;
   case "thought1":return progress.metAda&&!progress.note1Read;
@@ -288,6 +295,8 @@ function available(target){
 }
 
 reader.onClose=note=>{
+ sound.stopVoice();
+ pressed.clear();mouseDelta=0;mouseDeltaY=0;
  switch(note.id){
   case "ada-first-dialogue":
    progress.metAda=true;progress.adaAvailable=false;sound.startAmbient();break;
@@ -300,7 +309,8 @@ reader.onClose=note=>{
   case "jack-note-3":
    progress.note3Read=true;unlockTerminal4();break;
   case "jack-note-4":
-   progress.vaseRead=true;openMotherOffice();break;
+   progress.vaseRead=true;openMotherOffice();
+   setMemoryVisible("mother-chair-b",false);break;
   case "jack-note-5":
    progress.note5Read=true;openArchive();break;
   case "ada-cheat-dialogue":
@@ -312,7 +322,7 @@ reader.onClose=note=>{
   case "jack-note-7":
    progress.note7Read=true;break;
   case "jack-note-8":
-   progress.note8Read=true;break;
+   progress.note8Read=true;changeSpace(()=>setMemoryVisible("adult-empty-chair",false));break;
   case "jack-note-9":
    progress.note9Read=true;setAdaNearPlayer(notes.adaFebruary);break;
   case "ada-february-dialogue":
@@ -349,6 +359,8 @@ reader.onClose=note=>{
 };
 
 function openInteraction(target){
+ if(!available(target))return;
+ sound.interact(target.type,target);
  switch(target.type){
   case "ada":
    if(progress.adaDialogue)showNote(progress.adaDialogue);
@@ -399,7 +411,9 @@ function openInteraction(target){
 
 let noDoorEnteredAt=0,noDoorWait=0,lastNoDoorX=null,lastNoDoorY=null;
 function updateStoryTriggers(dt,now){
- if(progress.note12Read&&!progress.noDoorEntered&&player.x>34.2&&player.x<45&&player.y>40&&player.y<50){
+ if(reader.isOpen||arcade.isOpen||progress.ending||now<shiftingUntil)return;
+ if(pendingAda){const next=pendingAda;pendingAda=null;setAdaNearPlayer(next);}
+ if(progress.echoSeen&&!progress.noDoorEntered&&player.x>34.2&&player.x<45&&player.y>40&&player.y<50){
   progress.noDoorEntered=true;noDoorEnteredAt=now;noDoorWait=0;
   lastNoDoorX=player.x;lastNoDoorY=player.y;
   setDoor(GATES.rainDoorless,false);
@@ -425,6 +439,8 @@ const movementKeys=new Set(["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","A
 window.addEventListener("resize",()=>renderer.resize());
 window.addEventListener("keydown",event=>{
  if(!progress.ending)sound.startAmbient();
+ if(event.repeat&&(event.code==="KeyE"||event.code==="Enter"||event.code==="Space"||event.code==="Escape"))return;
+ if(performance.now()<shiftingUntil){event.preventDefault();return;}
  if(arcade.handleKey(event))return;
  if(movementKeys.has(event.code))event.preventDefault();
  if(reader.isOpen){
@@ -435,11 +451,17 @@ window.addEventListener("keydown",event=>{
   }
   return;
  }
- if(event.code==="KeyE"&&nearbyTarget){pressed.clear();openInteraction(nearbyTarget);return;}
+ if(event.code==="KeyE"){
+  const target=findNearbyTarget();
+  if(target){pressed.clear();openInteraction(target);}
+  return;
+ }
  pressed.add(event.code);
 });
 window.addEventListener("keyup",event=>pressed.delete(event.code));
-window.addEventListener("blur",()=>pressed.clear());
+window.addEventListener("blur",()=>{pressed.clear();mouseDelta=0;mouseDeltaY=0;});
+document.addEventListener("visibilitychange",()=>{pressed.clear();mouseDelta=0;mouseDeltaY=0;sound.focus(!document.hidden);});
+document.addEventListener("pointerlockchange",()=>{pressed.clear();mouseDelta=0;mouseDeltaY=0;});
 canvas.addEventListener("click",()=>{
  if(!progress.ending)sound.startAmbient();
  if(!reader.isOpen&&!arcade.isOpen&&!progress.ending&&document.pointerLockElement!==canvas)canvas.requestPointerLock?.();
@@ -454,15 +476,6 @@ function getInput(){
  return {forward,strafe,turn,mouseDelta,mouseDeltaY};
 }
 function angleDifference(a,b){return Math.atan2(Math.sin(a-b),Math.cos(a-b));}
-function hasWallLineOfSight(target){
- const dx=target.x-player.x,dy=target.y-player.y,distance=Math.hypot(dx,dy),steps=Math.ceil(distance/.12);
- for(let i=1;i<steps;i++){
-  const x=player.x+dx*i/steps,y=player.y+dy*i/steps;
-  const cell=MAP[Math.floor(y)]?.[Math.floor(x)];
-   if(cell!=="."&&cell!=="o")return false;
- }
- return true;
-}
 function findNearbyTarget(){
  let best=null,bestScore=Infinity;
  for(const target of INTERACTABLES){
@@ -473,7 +486,7 @@ function findNearbyTarget(){
   if(horizontalError>.52)continue;
   const targetPitch=Math.atan2((target.z??1.25)-EYE_HEIGHT,distance);
   const verticalError=Math.abs(targetPitch-(player.pitch||0));
-  if(verticalError>.58||!hasWallLineOfSight(target))continue;
+  if(verticalError>.64||!clearInteractionRay(player,target))continue;
   const score=distance+horizontalError*2+verticalError;
   if(score<bestScore){best=target;bestScore=score;}
  }
@@ -481,7 +494,10 @@ function findNearbyTarget(){
 }
 function frame(now){
  const deltaTime=Math.min((now-previousTime)/1000,.05);previousTime=now;
- if(!reader.isOpen&&!arcade.isOpen&&!progress.ending)updatePlayer(player,getInput(),deltaTime,isSolid);
+ const before={x:player.x,y:player.y};
+ const inWorld=!reader.isOpen&&!arcade.isOpen&&!progress.ending&&now>=shiftingUntil;
+ if(inWorld)updatePlayer(player,getInput(),deltaTime,isSolid);
+ sound.update(player,Math.hypot(player.x-before.x,player.y-before.y),deltaTime,inWorld,progress,locationAt(player.x,player.y));
  updateStoryTriggers(deltaTime,now);
  if(!reader.isOpen&&!arcade.isOpen&&!progress.ending){
   nearbyTarget=findNearbyTarget();reader.setHint(nearbyTarget);
@@ -492,3 +508,6 @@ function frame(now){
  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+// Module exports for the offline traversal regression; no browser debug globals.
+export { player, progress, notes, reader, arcade, available, openInteraction, updateStoryTriggers, findNearbyTarget };
