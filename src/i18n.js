@@ -1,5 +1,5 @@
-import {STORY_TEXT} from './story-text.js?v=tetrisscene1';
-import {EN} from './story-en.js?v=tetrisscene1';
+import {STORY_TEXT} from './story-text.js?v=repeatcleanup1';
+import {EN} from './story-en.js?v=repeatcleanup1';
 let language='en';try{if(localStorage.getItem('dead-node-language')==='ru')language='ru';}catch{}
 const source=new Map(STORY_TEXT.map(x=>[x.id,x]));
 const listeners=new Set();

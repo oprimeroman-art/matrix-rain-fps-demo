@@ -1,4 +1,4 @@
-import {MatrixRenderer} from './renderer.js?v=tetrisscene1';
+import {MatrixRenderer} from './renderer.js?v=repeatcleanup1';
 
 // A separate portrait stage: the real approved Ada mesh, never a story actor.
 // Opening the menu cannot move Ada, open gates, or change a saved game.

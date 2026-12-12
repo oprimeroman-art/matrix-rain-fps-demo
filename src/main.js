@@ -1,16 +1,16 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=tetrisscene1";
-import { createPlayer, updatePlayer, hasClearedGate } from "./player.js?v=tetrisscene1";
-import { MenuBackdrop } from "./menu-backdrop.js?v=tetrisscene1";
-import { MatrixRenderer } from "./renderer.js?v=tetrisscene1";
-import { NoteReader } from "./interaction.js?v=tetrisscene1";
-import { ArcadePanel } from "./arcade.js?v=tetrisscene1";
-import { Soundscape } from "./audio.js?v=tetrisscene1";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=repeatcleanup1";
+import { createPlayer, updatePlayer, hasClearedGate } from "./player.js?v=repeatcleanup1";
+import { MenuBackdrop } from "./menu-backdrop.js?v=repeatcleanup1";
+import { MatrixRenderer } from "./renderer.js?v=repeatcleanup1";
+import { NoteReader } from "./interaction.js?v=repeatcleanup1";
+import { ArcadePanel } from "./arcade.js?v=repeatcleanup1";
+import { Soundscape } from "./audio.js?v=repeatcleanup1";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=tetrisscene1";
-import { STORY_TEXT } from "./story-text.js?v=tetrisscene1";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=repeatcleanup1";
+import { STORY_TEXT } from "./story-text.js?v=repeatcleanup1";
 
-import {EN} from './story-en.js?v=tetrisscene1';
-import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=tetrisscene1';
+import {EN} from './story-en.js?v=repeatcleanup1';
+import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=repeatcleanup1';
 const canvas=document.getElementById("world");
 const player=createPlayer();
 let renderer;
@@ -20,7 +20,7 @@ catch(error){const isWebGL=/webgl/i.test(error.message);const message=translated
 const reader=new NoteReader();
 const arcade=new ArcadePanel();
 const sound=new Soundscape();
-sound.loadMedia("./media.json?v=tetrisscene1");
+sound.loadMedia("./media.json?v=repeatcleanup1");
 reader.onClose=()=>sound.stopVoice();
 arcade.onTerminalPress=()=>sound.cue("terminal");
 arcade.onCue=name=>sound.cue(name);
@@ -141,7 +141,6 @@ const notes={
  "— Джек, я не боюсь быть забытой. Я боюсь, что ты забудешь себя, пока будешь меня помнить.")},
  repeatAda:[
   {id:"ada-repeat-1",title:"АДА",body:"— Иди уже. Я никуда не денусь. Это, так сказать, моя профессия."},
-  {id:"ada-repeat-2",title:"АДА",body:"— Спроси что-нибудь настоящее. У нас с тобой было тридцать лет, а ты со мной здороваешься."},
   {id:"ada-repeat-3",title:"АДА",body:"— Тише. Слушай стены. Иногда они повторяют за нами. Иногда — вместо нас."}
  ],
  note13:{id:"jack-note-13",title:"ЗАПИСКА 13 // ВЫХОД",style:"fragment",body:txt(
