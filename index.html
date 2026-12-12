@@ -5,15 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#000000">
   <meta name="description" content="A first-person Matrix-style mystery about Jack, Ada, memory, and limbo.">
-  <title>DEAD NODE — Jack and Ada</title>
-  <link rel="stylesheet" href="./style.css?v=palette1">
+  <title>Ada Limb</title>
+  <link rel="stylesheet" href="./style.css?v=adalimb1">
 </head>
 <body>
   <canvas id="world" aria-label="Game world"></canvas>
-  <section id="menuOverlay" aria-modal="true" role="dialog" aria-label="DEAD NODE main menu">
+  <section id="menuOverlay" aria-modal="true" role="dialog" aria-label="Ada Limb main menu">
+    <canvas id="menuRain" aria-hidden="true"></canvas>
+    <canvas id="menuAda" aria-hidden="true"></canvas>
     <div class="menuFrame">
-      <div class="menuEyebrow">NODE 04 // LIMBO CORE</div>
-      <h1 class="menuTitle">DEAD NODE</h1>
+      <div class="menuEyebrow">LIMBO // CONNECTION REMAINS</div>
+      <h1 id="gameTitle" class="menuTitle">Ada Limb</h1>
       <div class="menuSubtitle" data-ru="ДЖЕК И АДА">JACK AND ADA</div>
       <div class="languagePicker" aria-label="Language"><button id="languageEn" type="button">ENGLISH</button><button id="languageRu" type="button">РУССКИЙ</button></div>
       <div id="menuMainScreen" class="menuScreen">
@@ -63,13 +65,13 @@
   </section>
   <section id="endingOverlay" hidden aria-modal="true" role="dialog">
     <div class="endingFrame">
-      <div class="endingMark" id="endingMark">DEAD NODE</div>
+      <div class="endingMark" id="endingMark">Ada Limb</div>
       <h1 id="endingTitle"></h1>
       <pre id="endingText"></pre>
       <div class="endingFooter" id="endingFooter">THE END</div>
       <button id="endingMenu" class="menuButton" type="button" data-ru="В МЕНЮ">MAIN MENU</button>
     </div>
   </section>
-  <script type="module" src="./src/main.js?v=palette1"></script>
+  <script type="module" src="./src/main.js?v=adalimb1"></script>
 </body>
 </html>

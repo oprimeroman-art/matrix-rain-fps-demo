@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {WORKSTATIONS,FURNITURE} from '../src/world.js?v=release1';
+import {WORKSTATIONS,FURNITURE} from '../src/world.js?v=adalimb1';
 assert.equal(WORKSTATIONS.length,10);
 const get=id=>{const b=FURNITURE.find(b=>b.id===id);assert(b,'Missing '+id);return b;};
 for(const w of WORKSTATIONS){

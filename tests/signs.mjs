@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {FURNITURE} from '../src/world.js?v=release1';
-import {buildScene} from '../src/renderer.js?v=release1';
+import {FURNITURE} from '../src/world.js?v=adalimb1';
+import {buildScene} from '../src/renderer.js?v=adalimb1';
 let count=0;
 for(const box of FURNITURE.filter(b=>b.kind?.startsWith('label-'))){
  const mesh=buildScene([], [{...box,visible:true}]);

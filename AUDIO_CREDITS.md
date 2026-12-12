@@ -1,4 +1,4 @@
-# DEAD NODE — sound sources
+# Ada Limb — sound sources
 
 The current mix uses 21 locally served CC0-1.0 files. Sources and transformations
 for every shipped file are listed in `assets/audio/SOURCES.json`.

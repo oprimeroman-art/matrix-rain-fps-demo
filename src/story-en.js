@@ -1,5 +1,7 @@
 // Literary English subtitles. Russian authored recordings remain unchanged.
 export const EN={
+'ui-044':'Ada Limb',
+'caption-016':'Ada Limb',
 'ada-first-dialogue':`You've been asleep a long time. Don't get up too fast. The floor here isn't always where you left it.
 I'm Ada. You know me. Just remember first. Argue later.
 Everything here is made of you. Even the silence.`,

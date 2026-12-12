@@ -1,15 +1,16 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=palette1";
-import { createPlayer, updatePlayer } from "./player.js?v=palette1";
-import { MatrixRenderer } from "./renderer.js?v=palette1";
-import { NoteReader } from "./interaction.js?v=palette1";
-import { ArcadePanel } from "./arcade.js?v=palette1";
-import { Soundscape } from "./audio.js?v=palette1";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=adalimb1";
+import { createPlayer, updatePlayer } from "./player.js?v=adalimb1";
+import { MenuBackdrop } from "./menu-backdrop.js?v=adalimb1";
+import { MatrixRenderer } from "./renderer.js?v=adalimb1";
+import { NoteReader } from "./interaction.js?v=adalimb1";
+import { ArcadePanel } from "./arcade.js?v=adalimb1";
+import { Soundscape } from "./audio.js?v=adalimb1";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=palette1";
-import { STORY_TEXT } from "./story-text.js?v=menu1";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=adalimb1";
+import { STORY_TEXT } from "./story-text.js?v=adalimb1";
 
-import {EN} from './story-en.js?v=palette1';
-import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=palette1';
+import {EN} from './story-en.js?v=adalimb1';
+import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=adalimb1';
 const canvas=document.getElementById("world");
 const player=createPlayer();
 let renderer;
@@ -228,6 +229,7 @@ const menuSettingsBack=document.getElementById("menuSettingsBack");
 const volumeControls={music:document.getElementById("musicVolume"),ambience:document.getElementById("ambienceVolume"),voice:document.getElementById("voiceVolume")};
 const volumeOutputs={music:document.getElementById("musicVolumeValue"),ambience:document.getElementById("ambienceVolumeValue"),voice:document.getElementById("voiceVolumeValue")};
 let gameStarted=false,menuOpen=true;
+const menuBackdrop=new MenuBackdrop(document.getElementById("menuRain"),document.getElementById("menuAda"));
 function paintVolumeControls(){
  const values=sound.getVolumes();
  for(const key of Object.keys(volumeControls)){
@@ -442,8 +444,8 @@ function endGame(choice){
  clearSavedProgress();
  progress.ending=choice;
  const overlay=document.getElementById("endingOverlay");
- document.getElementById("endingMark").textContent=storyTextById.get("ui-044")?.body||"DEAD NODE";
- document.getElementById("endingTitle").textContent=storyTextById.get("ui-044")?.body||"DEAD NODE";
+ document.getElementById("endingMark").textContent=ui("ui-044");
+ document.getElementById("endingTitle").textContent=ui("ui-044");
  const endingBlock=translatedStory(choice==="life"?"ending-life":"ending-stay");
   document.getElementById("endingText").textContent=endingBlock?.body||lastWords+"\n\n"+endingWords[choice];
  document.getElementById("endingFooter").hidden=true;
@@ -783,15 +785,17 @@ function frame(now){
  }else{nearbyTarget=null;reader.setHint(null);}
  mouseDelta=0;mouseDeltaY=0;
  const echoProgress=(Number(progress.metAda)+Number(progress.note6Read)+Number(progress.note9Read)+Number(progress.adaFebClosed)+Number(progress.note13Read))/5;
- renderer.render(player,NOTES,FURNITURE,now/1000,nearbyTarget,echoProgress);
+ if(menuOpen)menuBackdrop.render(now);
+ else renderer.render(player,NOTES,FURNITURE,now/1000,nearbyTarget,echoProgress);
  requestAnimationFrame(frame);
 }
 function refreshLanguage(){
- document.documentElement.lang=getLanguage();document.title=getLanguage()==="en"?"DEAD NODE — Jack and Ada":"DEAD NODE — Джек и Ада";
+ document.documentElement.lang=getLanguage();document.title=getLanguage()==="en"?"Ada Limb":"Ада Лимб";
+ document.getElementById("gameTitle").textContent=ui("ui-044");
  document.querySelectorAll("[data-ru]").forEach(el=>{el.textContent=t(el.dataset.ru);});
  document.getElementById("noteFooter").textContent=ui("ui-042");
  document.getElementById("world").setAttribute("aria-label",getLanguage()==="en"?"Game world":"Игровой мир");
- document.getElementById("menuOverlay").setAttribute("aria-label",getLanguage()==="en"?"DEAD NODE main menu":"Главное меню DEAD NODE");
+ document.getElementById("menuOverlay").setAttribute("aria-label",getLanguage()==="en"?"Ada Limb main menu":"Главное меню Ада Лимб");
  document.querySelectorAll("button[data-digit]").forEach(el=>el.setAttribute("aria-label",(getLanguage()==="en"?"Digit ":"Цифра ")+el.dataset.digit));
  if(modemHelp.active)worldSpeechText.textContent=getLanguage()==="en"?translatedHelp(modemHelp.mode):russianHelp[modemHelp.mode];
  menuStartButton.textContent=t("ПРОДОЛЖИТЬ");menuStartButton.hidden=!gameStarted&&!savedProgress;

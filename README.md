@@ -1,4 +1,4 @@
-# DEAD NODE — Джек и Ада
+# Ада Лимб / Ada Limb
 
 STORY 6 + OLD INTERNET, integrated linear route. First-person mystery in a black-and-green world.
 
@@ -124,3 +124,5 @@ The footer credits by Gagarin and links to https://gagarin-indie.itch.io/.
 The LAN rack is clear of the doorway, and the BBS station has its own supported
 desk, CRT and keyboard. Rack cabling runs against the case instead of jutting
 out in repeated shelf-like loops.
+
+Название игры: **Ада Лимб** (RU) / **Ada Limb** (EN). Главное меню использует утверждённую 3D-модель Ады и матричный дождь. Внутренние ключи сохранений оставлены прежними для совместимости с уже начатой игрой.
