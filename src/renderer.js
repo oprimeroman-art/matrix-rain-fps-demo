@@ -1,4 +1,4 @@
-import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=polish3";
+import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=polish5";
 import { ECHO_VERTEX_COUNT, ECHO_INDEX_COUNT, ECHO_POSITION_SCALE, ECHO_UV_SCALE, ECHO_MESH_DATA } from "./echo-human.js";
 
 // One metric coordinate system, one perspective projection, real depth testing.
@@ -37,7 +37,7 @@ const VS = [
 "   worldPos.x+=sin(uTime*0.73)*0.008*upper;",
 
 " }",
-" if(aKind>8.5){worldPos.z=mod(worldPos.z-uTime*2.7+1000.0,2.8);}",
+" if(aKind>8.5 && aKind<9.5){worldPos.z=mod(worldPos.z-uTime*2.7+1000.0,2.8);}",
 " vec3 p=worldPos-uEye;",
 " float horizontal=dot(p.xy,uDir);",
 " float cp=cos(uPitch);",
@@ -120,6 +120,8 @@ const FS = [
 "   float energy=pulse*edgeGlow;",
 "   gl_FragColor=vec4(0.0,0.76*energy,0.0,1.0);",
 "   return;",
+" }else if(vKind>9.5){",
+"   gl_FragColor=vec4(0.0,line*0.18,0.0,1.0);return;",
 " }else{",
 "   float pulse=0.90+0.10*sin(uTime*2.0+vUV.y*7.0);",
 "   float edgeGlow=0.75+0.25*step(0.88,fract(vUV.y*6.0));",
@@ -226,6 +228,7 @@ function boxFaces(out,b){
     b.kind==="portal-green"?6:
     b.kind==="portal-white"?7:
     b.kind==="weather"?9:
+    b.kind==="blank-wall"?10:
     2;
   face(out,a,bb,B,A,kind); face(out,bb,c,C,B,kind);
   face(out,c,d,D,C,kind); face(out,d,a,A,D,kind);

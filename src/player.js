@@ -1,4 +1,4 @@
-import { PLAYER_START } from "./world.js?v=polish3";
+import { PLAYER_START } from "./world.js?v=polish5";
 
 export function createPlayer() {
   return { ...PLAYER_START, pitch: 0 };

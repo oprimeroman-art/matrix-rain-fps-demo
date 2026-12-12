@@ -1,0 +1,112 @@
+// Authored floor plan. One record = one complete assembly; front is explicit.
+// This data also generates docs/floor-plan.svg. Coordinates are metres.
+export const PLAN=[
+ {room:'wake',title:'01 · ПРОБУЖДЕНИЕ',intent:'Стол у северной стены. Полки вдоль боковых стен. Прямой выход к Аде и аркаде.',objects:[
+ ['jack-desk','computer','Компьютер',3.3,1.55,'south',2.2,.9],
+ ['jack-chair','chair','Кресло',3.3,2.65,'north',.65,.65],
+ ['jack-pc-tower','tower','Системный блок',4.70,1.45,'south',.36,.52],
+ ['jack-bookshelf','shelf','Книги',1.25,6.20,'east',1.7,.34],
+ ['jack-storage','cabinet','Шкаф',8.55,6.6,'west',1.3,.65],
+ ['snake-wall','arcadeWall','Змейка',6.9,1.08,'south',1.7,.08],
+ ['wake-clock','wallClock','Часы',1.12,3.0,'east',.46,.06]
+ ]},
+ {room:'terminal',title:'02 · УЗЕЛ 04',intent:'Консоль обращена к вошедшему. Боковые шкафы прижаты к стенам; сквозной проход свободен.',objects:[
+ ['node04-console','computer','Терминал',15.3,1.55,'south',2.15,.9],
+ ['node04-service-a','cabinet','Электрошкаф',11.38,6.6,'east',1.4,.65],
+ ['node04-service-b','cabinet','Электрошкаф',19.62,6.6,'west',1.4,.65],
+ ['node04-warning','frame','Панель',18.1,1.08,'south',.8,.07]
+ ]},
+ {room:'mother',title:'03 · КОМНАТА МАТЕРИ',intent:'Сервант и книги у стен. Ваза на обеденном столе; стулья обращены к столу, обход с двух сторон.',objects:[
+ ['mother-buffet','cabinet','Сервант',24.6,1.36,'south',2.2,.65],
+ ['mother-display-shelf','shelf','Книги',31.76,3.2,'west',1.9,.34],
+ ['mother-table','vaseTable','Стол с вазой',27,4.85,'south',1.75,.95],
+ ['mother-chair-a','chair','Стул',25.65,4.85,'east',.60,.60],
+ ['mother-chair-b','chair','Стул',28.35,4.85,'west',.60,.60],
+ ['mother-floor-lamp','lamp','Торшер',30.9,8.9,'north',.42,.42],
+ ['mother-flowers','plant','Цветы',22.55,8.65,'south',.50,.50],
+ ['mother-photo','frame','Фото',25.3,9.92,'north',.85,.07]
+ ]},
+ {room:'office',title:'04 · КАБИНЕТ ДЖЕКА',intent:'Рабочая стена на севере, архив на востоке, резервная копия и принтер на западном пристенном столе.',objects:[
+ ['jack-office-desk','dualComputer','Два монитора',39.1,1.66,'south',3.0,1.1],
+ ['office-chair','chair','Кресло',39.1,2.95,'north',.66,.66],
+ ['office-tower','tower','Системный блок',41.0,1.5,'south',.40,.62],
+ ['backup-side-table','backupTable','Резервная копия',34.48,3.6,'east',1.1,.78],
+ ['office-printer-table','printerTable','Принтер',34.45,7.45,'east',1.1,.75],
+ ['office-bookshelf','shelf','Книги',44.76,3.4,'west',2.2,.34],
+ ['office-filing','cabinet','Документы',44.60,7.5,'west',1.6,.65],
+ ['office-calendar','frame','Календарь',35.9,1.08,'south',.65,.07]
+ ]},
+ {room:'archive',title:'05 · АРХИВ',intent:'Параллельные ряды стеллажей, широкий центральный проход. Игровое место смотрит в комнату.',objects:[
+ ['archive-rack-a','rack','Стойка',34.50,14.4,'east',.76,.76],
+ ['archive-rack-b','rack','Стойка',34.50,19.5,'east',.76,.76],
+ ['archive-shelf-a','shelf','Архив',38.1,12.25,'south',2.5,.34],
+ ['archive-shelf-b','shelf','Архив',38.1,21.75,'north',2.5,.34],
+ ['archive-storage','cabinet','Хранение',42.3,12.4,'south',1.6,.65],
+ ['tetris-station','computer','Тетрис',46.45,19.1,'west',1.8,.9],
+ ['tetris-chair','chair','Кресло',45.3,19.1,'east',.60,.60],
+ ['archive-crate','crate','Ящик',43.4,21.4,'north',.65,.65]
+ ]},
+ {room:'yard',title:'06 · ДВОР В ПУСТОТЕ',intent:'Качели и горка разделены открытой площадкой. Лавка смотрит на игровую зону. Никаких стен вокруг острова.',objects:[
+ ['yard-swings','swings','Качели',51.6,15.4,'south',3.1,1.5],
+ ['yard-slide','slide','Горка',60.0,15.8,'south',1.2,2.5],
+ ['yard-climber','climber','Лесенка',61.3,20.6,'west',1.9,.35],
+ ['yard-sandbox','sandbox','Песочница',59.9,23.5,'south',2.1,1.65],
+ ['yard-bench','bench','Лавка',49.2,22.0,'east',1.7,.55],
+ ['yard-chalk','chalk','Крестики-нолики',55.5,13.4,'south',2.1,.20],
+ ['yard-lamp','streetLamp','Фонарь',62.8,24.8,'north',.4,.4],
+ ['yard-ball','ball','Мяч',53.1,22.8,'south',.3,.3]
+ ]},
+ {room:'apartment',title:'07 · ВОСКРЕСЕНЬЯ / МАРТ',intent:'Два отдельных помещения: слева жилая комната с одним телефоном; справа пустая комната воспоминания. Проход открывается после звонка.',objects:[
+ ['adult-sofa','sofa','Диван',50.4,28.5,'south',2.0,.76],
+ ['adult-coffee-table','bookTable','Журнальный стол',50.4,30.05,'south',1.25,.65],
+ ['adult-phone-table','phoneTable','Один телефон',53.8,37.5,'north',.95,.65],
+ ['adult-bookcase','shelf','Книги',48.25,35.6,'east',2.0,.34],
+ ['adult-lamp','lamp','Торшер',48.25,29.25,'south',.42,.42],
+ ['adult-wall-photo','frame','Фото',50.4,28.08,'south',.85,.07],
+ ['march-empty-wall','emptyWall','ПУСТАЯ СТЕНА',58.5,28.06,'south',4.8,.06]
+ ]},
+ {room:'kitchen',title:'08 · КУХНЯ АДЫ',intent:'Вся рабочая кухня вдоль северной стены. Холодильник в том же ряду. Стол смещён к окну; проходы на запад и восток свободны.',objects:[
+ ['kitchen-run','kitchen','Мойка / плита',40.0,28.43,'south',7.0,.78],
+ ['kitchen-fridge','fridge','Холодильник',36.05,28.45,'south',.78,.78],
+ ['ada-kitchen-table','mugTable','Кружка Ады',42.5,34.8,'south',1.65,.90],
+ ['kitchen-chair-a','chair','Стул',41.10,34.8,'east',.6,.6],
+ ['kitchen-chair-b','chair','Стул',43.90,34.8,'west',.6,.6],
+ ['kitchen-calendar','frame','Календарь',34.08,30.5,'east',.65,.07],
+ ['kitchen-herbs','plant','Зелень',45.45,35.5,'north',.42,.42]
+ ]},
+ {room:'server',title:'09 · СЕРВЕРНАЯ',intent:'Стойки стоят рабочими сторонами к центральному проходу. Диагностика у северной стены, голос — из настенного динамика.',objects:[
+ ['server-rack-a','rack','Стойка',20.5,30.0,'east',.76,.76],
+ ['server-rack-b','rack','Стойка',20.5,35.0,'east',.76,.76],
+ ['server-rack-c','rack','Стойка',30.5,30.0,'west',.76,.76],
+ ['server-console','computer','Диагностика',26.3,28.55,'south',1.8,.9],
+ ['server-spares','cabinet','Запчасти',30.6,35.2,'west',1.3,.65],
+ ['server-speaker','speaker','Динамик',23.0,28.07,'south',.42,.12]
+ ]},
+ {room:'rain',title:'10 · ДОЖДЬ / ПЕРЕХОД',intent:'Переход поперёк улицы. Столбы и ограждения по краям, центральная полоса свободна.',objects:[
+ ['rain-crosswalk','crosswalk','Переход',14.4,43.2,'south',4.6,2.2],
+ ['road-lamp-a','streetLamp','Фонарь',4.0,41.45,'south',.40,.40],
+ ['road-lamp-b','streetLamp','Фонарь',28.0,41.45,'south',.40,.40],
+ ['road-bollard-a','bollard','Столбик',11.5,45.55,'north',.22,.22],
+ ['road-bollard-b','bollard','Столбик',17.0,45.55,'north',.22,.22],
+ ['road-sign','sign','Знак',25.5,45.55,'north',.50,.22]
+ ]},
+ {room:'doorless',title:'11 · КОМНАТА БЕЗ ДВЕРЕЙ',intent:'Пустой центр с напольным рисунком. Лавка у южной стены. Ничто не маскирует исчезнувший проход.',objects:[
+ ['doorless-bench','memoryBench','Лавка / память',37.3,49.5,'north',1.7,.55],
+ ['doorless-centre','inlay','Место ожидания',39.5,45.0,'south',.85,.85]
+ ]},
+ {room:'hospital',title:'12 · ПАЛАТА',intent:'Изголовье у западной стены. Монитор и капельница рядом с кроватью; тележка у восточной стены. Вход и выход свободны.',objects:[
+ ['coma-bed','bed','Кровать',48.45,42.0,'south',2.25,1.15],
+ ['coma-monitor-cart','medicalMonitor','Монитор',50.4,42.0,'south',.86,.62],
+ ['coma-iv','iv','Капельница',49.5,43.1,'north',.40,.40],
+ ['coma-oxygen','oxygen','Кислород',47.4,47.5,'east',.34,.34],
+ ['integrity-trolley','integrity','Диагностика',55.5,47.5,'west',.90,.62],
+ ['coma-clock','wallClock','Часы',47.08,41.4,'east',.46,.06]
+ ]},
+ {room:'final',title:'13 · ПОРОГ',intent:'Телефон на пристенном столике. Центр свободен для Ады. Обе двери видны из одной точки, мебель не перекрывает ни одну.',objects:[
+ ['final-phone-table','phoneTable','Телефон',47.5,55.2,'east',.95,.65],
+ ['final-chair','chair','Стул',48.6,55.2,'west',.65,.65],
+ ['final-clock','wallClock','Часы',58.7,52.08,'south',.46,.06],
+ ['door-return','lifePortal','Вернуться',50.5,61.86,'north',1.25,.16],
+ ['door-stay','stayPortal','Остаться',58.2,61.86,'north',1.25,.16]
+ ]}
+];

@@ -15,11 +15,11 @@ globalThis.document={getElementById:node,createElement:()=>node('texture'),body:
 globalThis.window={innerWidth:1280,innerHeight:720,devicePixelRatio:1,addEventListener:(name,fn)=>events[name]=fn};
 globalThis.requestAnimationFrame=fn=>(frames.push(fn),frames.length);
 globalThis.cancelAnimationFrame=noop;
-globalThis.fetch=async()=>({ok:true,json:async()=>({})});
-const game=await import('../src/main.js?v=polish3');
-const world=await import('../src/world.js?v=polish3');
-const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=polish3');
-const {updatePlayer}=await import('../src/player.js?v=polish3');
+globalThis.fetch=async()=>({ok:true,json:async()=>({}),arrayBuffer:async()=>new ArrayBuffer(16)});
+const game=await import('../src/main.js?v=polish5');
+const world=await import('../src/world.js?v=polish5');
+const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=polish5');
+const {updatePlayer}=await import('../src/player.js?v=polish5');
 const {player,progress,reader,arcade,available,openInteraction,updateStoryTriggers}=game;
 let traversed=0;const visited=new Set();
 function key(code){events.keydown({code,key:code==='Digit4'?'4':'',preventDefault:noop,repeat:false});events.keyup({code});}
@@ -99,4 +99,4 @@ assert.equal(visited.size,14); // 13 rooms and connecting passages
 // Approved dialogue and mesh must remain byte-identical to STORY 6.
 const original=readFileSync('tests/story6-text.json','utf8');
 assert.equal(JSON.stringify(game.notes),original.trim());
-console.log(JSON.stringify({result:'PASS',endings:2,locations:[...visited],walkedMetres:Math.round(traversed),props:world.FURNITURE.length,storyUnchanged:true}));
+console.log(JSON.stringify({result:'PASS',endings:2,locations:[...visited],walkedMetres:Math.round(traversed),props:world.FURNITURE.length,dialogueFixtureMatches:true}));

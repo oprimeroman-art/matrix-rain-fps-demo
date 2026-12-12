@@ -1,11 +1,11 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=polish3";
-import { createPlayer, updatePlayer } from "./player.js?v=polish3";
-import { MatrixRenderer } from "./renderer.js?v=polish3";
-import { NoteReader } from "./interaction.js?v=polish3";
-import { ArcadePanel } from "./arcade.js?v=polish3";
-import { Soundscape } from "./audio.js?v=polish3";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=polish5";
+import { createPlayer, updatePlayer } from "./player.js?v=polish5";
+import { MatrixRenderer } from "./renderer.js?v=polish5";
+import { NoteReader } from "./interaction.js?v=polish5";
+import { ArcadePanel } from "./arcade.js?v=polish5";
+import { Soundscape } from "./audio.js?v=polish5";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=polish3";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=polish5";
 
 const canvas=document.getElementById("world");
 const player=createPlayer();
@@ -81,7 +81,7 @@ const notes={
  note8:{id:"jack-note-8",title:"ЗАПИСКА 08 // МАРТ",style:"glitch",body:txt(
  "Ада. Ада Л. Дружили с девяносто четвёртого. Тридцать лет. Она знала меня до того, как я стал этим — взрослым, уставшим, с тремя брошенными проектами и привычкой молчать.",
  "Она умерла. В марте двадцать третьего. Быстро, как выключили свет.",
- "Я не пошёл на похороны. Сказал всем, что командировка. Сидел дома и смотрел в стену. Три дня. Это я помню хорошо. Стена была пустая. Эта стена — не пустая.",
+ "Я не пошёл на похороны. Сказал всем, что командировка. Сидел дома и смотрел в стену. Три дня. Это я помню хорошо. Стена была пустая. Передо мной та же пустая стена.",
  "Зачем я это записываю.")},
  note9:{id:"jack-note-9",title:"ЗАПИСКА 09 // ФЕВРАЛЬСКИЙ ЗВОНОК",style:"glitch",body:txt(
  "Последний раз она звонила в феврале. Поздно вечером. Я увидел звонок, отложил телефон: «Потом перезвоню, я в работе».",
@@ -320,9 +320,9 @@ reader.onClose=note=>{
   case "jack-note-6":
    progress.note6Read=true;openAdult();break;
   case "jack-note-7":
-   progress.note7Read=true;break;
+   progress.note7Read=true;openGate("apartmentMemory");break;
   case "jack-note-8":
-   progress.note8Read=true;changeSpace(()=>setMemoryVisible("adult-empty-chair",false));break;
+   progress.note8Read=true;changeSpace(()=>{});break;
   case "jack-note-9":
    progress.note9Read=true;setAdaNearPlayer(notes.adaFebruary);break;
   case "ada-february-dialogue":

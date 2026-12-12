@@ -1,6 +1,6 @@
 # DEAD NODE — Джек и Ада
 
-STORY 6 / polish 1. First-person adventure in a black-and-green world.
+STORY 6 / polish 2. First-person adventure in a black-and-green world.
 
 Play: https://oprimeroman-art.github.io/matrix-rain-fps-demo/
 
@@ -15,7 +15,7 @@ Native WebGL and Web Audio. No runtime dependencies or build step. Serve the
 repository as static files; keep relative paths. `package.json` is only for the
 offline test runner (`npm test`, Node 18+); it is not required for the game.
 
-13 authored locations, 12 changing passages. A single metric coordinate system:
+13 authored locations, 12 inter-location passages and a separate March-room door. A single metric coordinate system:
 1 unit = 1 metre, eye height 1.68m. Interaction rays check walls and the actual
 height of furniture. Ada's approved mesh is unchanged; breathing and restrained
 head tracking happen in the vertex shader. Her placement checks body clearance.
@@ -25,8 +25,8 @@ World changes are masked by a brief blackout; narrative overlays pause movement.
 
 `media.json` accepts `music` (relative file URL, looped), `musicVolume` (0..1),
 and `voices` (dialogue ID → relative recording URL). Null/empty values are valid:
-no placeholder song or synthetic voices are used. Existing technical ambience
-is synthesised locally. For example, an `ada-first-dialogue` recording plays
+no placeholder song or synthetic voices are used. Technical effects and ambience are local CC0 audio samples; see
+`assets/audio/SOURCES.json` and `AUDIO_CREDITS.md`. For example, an `ada-first-dialogue` recording plays
 with the first Ada text, and stops when the text closes. Audio begins after
 user input, ducks room ambience during reading, and suspends in a hidden tab.
 
@@ -36,3 +36,19 @@ user input, ducks room ambience during reading, and suspends in a hidden tab.
 interactions in sequence, operates the minigames and checks both final doors.
 It also compares all dialogue data with the STORY 6 fixture. DOM/WebGL stand-ins
 make that test portable; real rendering/audio still require a browser check.
+
+Workstations are assembled explicitly: the desk primitive adds no equipment.
+The five workstation definitions each own one keyboard and one/two supported
+monitors. `tests/workstations.mjs` guards their counts, clearances and supports.
+
+## Authored level plan
+
+`src/layout.js` owns every assembly, its position and front direction. Geometry
+and collision footprints are transformed together. `docs/level-plan.html` shows
+all 13 rooms; `docs/floor-plan.svg` contains the complete printable plan. Rebuild
+with `node tools/draw-plan.mjs && python tools/draw-plan.py`.
+
+The apartment now has one telephone and a physically separate, undecorated March
+room. Its passage opens after the Sunday memory; the February memory returns
+to the same telephone. One sentence in Jack's March thought was corrected to
+match the empty wall. Ada's dialogue and the story outcomes are unchanged.
