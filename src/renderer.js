@@ -1,5 +1,5 @@
-import {ui,onLanguageChange} from './i18n.js?v=release1';
-import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=release1";
+import {ui,onLanguageChange} from './i18n.js?v=palette1';
+import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=palette1";
 import { ECHO_VERTEX_COUNT, ECHO_INDEX_COUNT, ECHO_POSITION_SCALE, ECHO_UV_SCALE, ECHO_MESH_DATA } from "./echo-human.js";
 
 // One metric coordinate system, one perspective projection, real depth testing.
@@ -107,20 +107,20 @@ const FS = [
 "   vec3 edge=vec3(0.0,0.60,0.0)*rim*(0.78+uEchoProgress*0.22);",
 "   vec3 color=(body+data+edge)*pulse*active*light;",
 "   float alpha=clamp(0.88+rim*0.08+glyph*0.03,0.88,0.98);",
-"   gl_FragColor=vec4(0.0,color.g,0.0,alpha);",
+"   gl_FragColor=vec4(0.0,1.0,0.0,clamp(color.g,0.0,1.0)*alpha);",
 "   return;",
 " }else if(vKind<6.5){",
 "   float pulse=0.78+0.15*sin(uTime*2.7)+0.07*sin(uTime*8.1+vUV.y*12.0);",
 "   float active=0.82+uEchoActive*0.28;",
 "   float flicker=0.93+0.07*sin(uTime*13.0+vUV.y*19.0);",
 "   float energy=pulse*active*flicker*max(line,code*.62);",
-"   gl_FragColor=vec4(0.0,0.42*energy,0.0,1.0);",
+"   gl_FragColor=vec4(0.0,1.0,0.0,clamp(0.42*energy,0.0,1.0));",
 "   return;",
 " }else if(vKind<7.5){",
 "   float pulse=0.88+0.12*sin(uTime*1.6+vUV.y*5.0);",
 "   float edgeGlow=0.82+0.18*step(0.82,fract(vUV.y*9.0));",
 "   float energy=pulse*edgeGlow;",
-"   gl_FragColor=vec4(0.0,0.76*energy,0.0,1.0);",
+"   gl_FragColor=vec4(0.0,1.0,0.0,clamp(0.76*energy,0.0,1.0));",
 "   return;",
 " }else if(vKind<8.5){",
 "   float scan=step(0.82,fract(vLocal.y*46.0));",
@@ -129,21 +129,21 @@ const FS = [
 "   float phosphor=0.12+0.035*sin(uTime*2.7+vLocal.y*17.0);",
 "   float edge=1.0-smoothstep(0.015,0.08,min(min(vLocal.x,1.0-vLocal.x),min(vLocal.y,1.0-vLocal.y)));",
 "   float energy=max(line*0.16,phosphor+rows*0.43+scan*0.08+cursor*0.22+edge*0.15);",
-"   gl_FragColor=vec4(0.0,energy,0.0,1.0);return;",
+"   gl_FragColor=vec4(0.0,1.0,0.0,clamp(energy,0.0,1.0));return;",
 " }else if(vKind>10.5){",
 "   float slot=floor(vKind-11.0+0.5);",
 "   float ink=texture2D(uLabels,vec2(vLocal.x,(1.0-vLocal.y)/16.0+slot/16.0)).g;",
-"   gl_FragColor=vec4(0.0,ink,0.0,1.0);return;",
+"   gl_FragColor=vec4(0.0,1.0,0.0,clamp(ink,0.0,1.0));return;",
 " }else if(vKind>9.5){",
-"   gl_FragColor=vec4(0.0,line*0.18,0.0,1.0);return;",
+"   gl_FragColor=vec4(0.0,1.0,0.0,clamp(line*0.18,0.0,1.0));return;",
 " }else{",
 "   float pulse=0.90+0.10*sin(uTime*2.0+vUV.y*7.0);",
 "   float edgeGlow=0.75+0.25*step(0.88,fract(vUV.y*6.0));",
 "   float energy=pulse*edgeGlow;",
-"   gl_FragColor=vec4(0.0,0.52*energy,0.0,1.0);",
+"   gl_FragColor=vec4(0.0,1.0,0.0,clamp(0.52*energy,0.0,1.0));",
 "   return;",
 " }",
-" gl_FragColor=vec4(0.0,brightness*light,0.0,1.0);",
+" gl_FragColor=vec4(0.0,1.0,0.0,clamp(brightness*light,0.0,1.0));",
 "}"
 ].join("\n");
 
@@ -310,8 +310,8 @@ export class MatrixRenderer{
   refreshLabels(){
     const gl=this.gl;
     this.labels=document.createElement("canvas");this.labels.width=1024;this.labels.height=1024;
-    const labels=this.labels.getContext("2d");labels.fillStyle="#000";labels.fillRect(0,0,1024,1024);
-    labels.font="bold 42px monospace";labels.textAlign="center";labels.textBaseline="middle";labels.fillStyle="#00e84a";
+    const labels=this.labels.getContext("2d");labels.fillStyle="#000000";labels.fillRect(0,0,1024,1024);
+    labels.font="bold 42px monospace";labels.textAlign="center";labels.textBaseline="middle";labels.fillStyle="rgba(0,255,0,0.9098)";
     const atlas=[ui("ui-040"),ui("ui-041"),"UNDER CONSTRUCTION","56K DIAL-UP","LOCAL NETWORK","ROUTE TABLE","PERSONAL HOME","GUESTBOOK","404 NOT FOUND","BBS / IRC","BACK","JAVA APPLET","FLASH PLAYER 6","OLD INTERNET","1999 // CONNECT","CONNECT"];
     atlas.forEach((label,i)=>{
       // Short names must fill their physical signs instead of becoming tiny,
@@ -340,7 +340,7 @@ export class MatrixRenderer{
     if(tick===this.lastTick)return;
     this.lastTick=tick;
     const ctx=this.texCtx;
-    ctx.fillStyle="#000"; ctx.fillRect(0,0,T,T);
+    ctx.fillStyle="#000000"; ctx.fillRect(0,0,T,T);
     ctx.font="11px monospace"; ctx.textBaseline="top";
     for(let i=0;i<64;i++){
       const x=i*8, speed=24+(i*19%65);
@@ -351,7 +351,7 @@ export class MatrixRenderer{
         if(y< -11||y>T)continue;
         const g= j===0?255:Math.max(34,213-j*7);
         const glyph=GLYPHS[(i*17+j*13+Math.floor(time*3))%GLYPHS.length];
-        ctx.fillStyle="rgb(0,"+g+",0)";ctx.fillText(glyph,x,y);
+        ctx.fillStyle="rgba(0,255,0,"+(g/255)+")";ctx.fillText(glyph,x,y);
       }
     }
     const gl=this.gl;
@@ -410,6 +410,9 @@ export class MatrixRenderer{
     gl.uniform1f(this.uniforms.uEchoProgress,Math.max(0,Math.min(1,echoProgress)));
     gl.uniform2f(this.uniforms.uProjection,fy/aspect,fy);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    // Solid surfaces replace what is behind them: their green opacity is laid over black.
+    // This keeps a single green pigment without making walls or furniture see-through.
+    gl.blendFunc(gl.SRC_ALPHA,gl.ZERO);
     this.bind(this.sceneBuffer);
     gl.drawArrays(gl.TRIANGLES,0,this.sceneCount);
 
@@ -426,6 +429,7 @@ export class MatrixRenderer{
       gl.drawArrays(gl.TRIANGLES,0,out.length/13);
     }
     if(this.echoCount){
+      gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
       this.bind(this.echoBuffer);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.echoIndexBuffer);
       gl.drawElements(gl.TRIANGLES,this.echoIndexCount,gl.UNSIGNED_SHORT,0);

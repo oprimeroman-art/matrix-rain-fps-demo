@@ -1,15 +1,15 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=release1";
-import { createPlayer, updatePlayer } from "./player.js?v=release1";
-import { MatrixRenderer } from "./renderer.js?v=release1";
-import { NoteReader } from "./interaction.js?v=release1";
-import { ArcadePanel } from "./arcade.js?v=release1";
-import { Soundscape } from "./audio.js?v=release1";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=palette1";
+import { createPlayer, updatePlayer } from "./player.js?v=palette1";
+import { MatrixRenderer } from "./renderer.js?v=palette1";
+import { NoteReader } from "./interaction.js?v=palette1";
+import { ArcadePanel } from "./arcade.js?v=palette1";
+import { Soundscape } from "./audio.js?v=palette1";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=release1";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=palette1";
 import { STORY_TEXT } from "./story-text.js?v=menu1";
 
-import {EN} from './story-en.js?v=release1';
-import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=release1';
+import {EN} from './story-en.js?v=palette1';
+import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=palette1';
 const canvas=document.getElementById("world");
 const player=createPlayer();
 let renderer;

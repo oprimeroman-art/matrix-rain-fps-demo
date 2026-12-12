@@ -1,8 +1,8 @@
 :root {
   color-scheme: dark;
-  --green: #00e84a;
-  --bright: #72ff9a;
-  --dim: #087a2b;
+  --green: rgba(0,255,0,0.9098);
+  --bright: #00ff00;
+  --dim: rgba(0,255,0,0.4784);
 }
 * { box-sizing: border-box; }
 html, body {
@@ -10,7 +10,7 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #000;
+  background: #000000;
   color: var(--green);
   font-family: Consolas, "Courier New", monospace;
 }
@@ -19,7 +19,7 @@ body { cursor: crosshair; }
   display: block;
   width: 100vw;
   height: 100vh;
-  background: #000;
+  background: #000000;
   image-rendering: auto;
 }
 #noteHint {
@@ -31,7 +31,7 @@ body { cursor: crosshair; }
   color: var(--bright);
   font-size: 11px;
   letter-spacing: 2px;
-  text-shadow: 0 0 7px rgba(0, 255, 75, .7);
+  text-shadow: 0 0 7px rgba(0,255,0,0.7000);
   white-space: nowrap;
   pointer-events: none;
   animation: hintPulse 1.8s steps(2, end) infinite;
@@ -42,7 +42,7 @@ body { cursor: crosshair; }
   inset: 0;
   z-index: 10;
   overflow: hidden;
-  background: #000;
+  background: #000000;
   color: var(--green);
   cursor: default;
 }
@@ -60,7 +60,7 @@ body { cursor: crosshair; }
   transform: translateY(-50%);
   width: min(680px, 82vw);
   pointer-events: none;
-  text-shadow: 0 0 8px rgba(0, 255, 75, .55);
+  text-shadow: 0 0 8px rgba(0,255,0,0.5500);
 }
 .noteTitle {
   margin-bottom: 28px;
@@ -105,19 +105,19 @@ body { cursor: crosshair; }
 }
 .arcadeFrame,.endingFrame{
   width:min(700px,94vw);padding:clamp(16px,3vw,30px);
-  border:1px solid #087a2b;background:#000;
-  box-shadow:0 0 35px rgba(0,220,70,.12),inset 0 0 24px rgba(0,120,40,.08);
+  border:1px solid rgba(0,255,0,0.4784);background:#000000;
+  box-shadow:0 0 35px rgba(0,255,0,0.1035),inset 0 0 24px rgba(0,255,0,0.0376);
 }
 .arcadeHead{display:flex;justify-content:space-between;gap:12px;align-items:center;
-  padding-bottom:14px;border-bottom:1px solid #06451d;font-size:12px;letter-spacing:2px}
-#arcadeStatus{color:#72ff9a;text-align:right}
+  padding-bottom:14px;border-bottom:1px solid rgba(0,255,0,0.2706);font-size:12px;letter-spacing:2px}
+#arcadeStatus{color:#00ff00;text-align:right}
 #arcadeCanvas{display:block;width:min(480px,82vw);height:auto;max-height:58vh;object-fit:contain;
-  margin:18px auto 12px;border:1px solid #06451d;background:#000;image-rendering:pixelated}
-#arcadeHelp{color:#087a2b;text-align:center;font-size:10px;letter-spacing:1px;line-height:1.7}
+  margin:18px auto 12px;border:1px solid rgba(0,255,0,0.2706);background:#000000;image-rendering:pixelated}
+#arcadeHelp{color:rgba(0,255,0,0.4784);text-align:center;font-size:10px;letter-spacing:1px;line-height:1.7}
 .endingFrame{width:min(760px,90vw);padding:clamp(24px,5vw,56px)}
-.endingMark,.endingFooter{color:#087a2b;font-size:10px;letter-spacing:3px}
-#endingTitle{margin:34px 0 24px;color:#72ff9a;font-size:clamp(25px,5vw,42px);font-weight:400;letter-spacing:3px}
-#endingText{white-space:pre-wrap;overflow-wrap:anywhere;color:#a4ffbb;font:15px/2 Consolas,"Courier New",monospace}
+.endingMark,.endingFooter{color:rgba(0,255,0,0.4784);font-size:10px;letter-spacing:3px}
+#endingTitle{margin:34px 0 24px;color:#00ff00;font-size:clamp(25px,5vw,42px);font-weight:400;letter-spacing:3px}
+#endingText{white-space:pre-wrap;overflow-wrap:anywhere;color:#00ff00;font:15px/2 Consolas,"Courier New",monospace}
 .endingFooter{margin-top:36px}
 
 /* Note textures follow the reliability of Jack's memory. */
@@ -126,7 +126,7 @@ body { cursor: crosshair; }
   letter-spacing:0;
 }
 #noteOverlay[data-note-style="glitch"] .noteText{
-  text-shadow:1px 0 rgba(0,255,90,.32),-1px 0 rgba(0,95,35,.5),0 0 10px rgba(0,255,75,.38);
+  text-shadow:1px 0 rgba(0,255,0,0.3200),-1px 0 rgba(0,255,0,0.1863),0 0 10px rgba(0,255,0,0.3800);
   letter-spacing:.12px;
   animation:noteBreak 7s steps(2,end) infinite;
 }
@@ -134,7 +134,7 @@ body { cursor: crosshair; }
   font-size:15px;
   line-height:1.72;
   letter-spacing:.45px;
-  text-shadow:0 0 5px rgba(0,255,75,.45);
+  text-shadow:0 0 5px rgba(0,255,0,0.4500);
 }
 @keyframes noteBreak{
   0%,91%,94%,100%{transform:translateX(0);opacity:1}
@@ -146,12 +146,12 @@ body { cursor: crosshair; }
 #arcadeStatus{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.5}
 #world{transform:translateZ(0)}
 .system-flicker #world{animation:system-dim .32s ease-out}
-@keyframes system-dim{0%{filter:brightness(.65)}45%{filter:brightness(.88)}100%{filter:none}}
+@keyframes system-dim{0%{opacity:.65}45%{opacity:.88}100%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.system-flicker #world{animation:none}}
 /* World mutations happen under a short, completely opaque blink. */
-body::after{content:"";position:fixed;inset:0;background:#000;z-index:8;pointer-events:none;opacity:0;transition:opacity .20s ease-out}
+body::after{content:"";position:fixed;inset:0;background:#000000;z-index:8;pointer-events:none;opacity:0;transition:opacity .20s ease-out}
 body.space-change::after{opacity:1;transition:none}
-.noteContent{max-height:88vh;overflow-y:auto;pointer-events:auto;scrollbar-width:thin;scrollbar-color:#087a2b #000;padding-right:12px}
+.noteContent{max-height:88vh;overflow-y:auto;pointer-events:auto;scrollbar-width:thin;scrollbar-color:rgba(0,255,0,0.4784) #000000;padding-right:12px}
 #noteOverlay .noteContent{top:6vh;transform:none;padding-top:max(0px,calc((88vh - 540px)/2))}
 #endingOverlay{overflow-y:auto}
 .endingFrame{margin:24px auto}
@@ -162,9 +162,9 @@ body.space-change::after{opacity:1;transition:none}
 .arcadeDisplay #arcadeCanvas{width:100%;margin:0}
 #terminalKeypad{position:absolute;left:50%;top:46%;transform:translateX(-50%);width:58%;height:44%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:clamp(4px,1vw,10px)}
 #terminalKeypad[hidden]{display:none}
-#terminalKeypad button{appearance:none;min-width:0;min-height:0;border:1px solid #087a2b;background:#000;color:#72ff9a;font:clamp(15px,3vh,25px)/1 Consolas,monospace;cursor:pointer;padding:0;transition:border-color .12s,background .12s}
-#terminalKeypad button:hover,#terminalKeypad button:focus-visible{outline:1px solid #00e84a;outline-offset:2px;background:#06210d;border-color:#00e84a}
-#terminalKeypad button:active{background:#087a2b;color:#000}
+#terminalKeypad button{appearance:none;min-width:0;min-height:0;border:1px solid rgba(0,255,0,0.4784);background:#000000;color:#00ff00;font:clamp(15px,3vh,25px)/1 Consolas,monospace;cursor:pointer;padding:0;transition:border-color .12s,background .12s}
+#terminalKeypad button:hover,#terminalKeypad button:focus-visible{outline:1px solid rgba(0,255,0,0.9098);outline-offset:2px;background:rgba(0,255,0,0.1294);border-color:rgba(0,255,0,0.9098)}
+#terminalKeypad button:active{background:rgba(0,255,0,0.4784);color:#000000}
 
 
 /* Main menu and pause/settings screen. */
@@ -175,27 +175,27 @@ body.space-change::after{opacity:1;transition:none}
 }
 .menuFrame{
  width:min(520px,92vw);padding:clamp(24px,5vw,48px);
- border:1px solid #087a2b;background:#000;
- box-shadow:0 0 42px rgba(0,220,70,.10),inset 0 0 36px rgba(0,120,40,.07);
+ border:1px solid rgba(0,255,0,0.4784);background:#000000;
+ box-shadow:0 0 42px rgba(0,255,0,0.0863),inset 0 0 36px rgba(0,255,0,0.0329);
 }
-.menuEyebrow{color:#087a2b;font-size:10px;letter-spacing:3px;margin-bottom:26px}
-.menuTitle{margin:0;color:#72ff9a;font-size:clamp(38px,8vw,64px);font-weight:400;letter-spacing:clamp(3px,1vw,8px);text-shadow:0 0 18px rgba(0,232,74,.24)}
-.menuSubtitle{margin:10px 0 42px;color:#087a2b;font-size:11px;letter-spacing:5px}
+.menuEyebrow{color:rgba(0,255,0,0.4784);font-size:10px;letter-spacing:3px;margin-bottom:26px}
+.menuTitle{margin:0;color:#00ff00;font-size:clamp(38px,8vw,64px);font-weight:400;letter-spacing:clamp(3px,1vw,8px);text-shadow:0 0 18px rgba(0,255,0,0.2184)}
+.menuSubtitle{margin:10px 0 42px;color:rgba(0,255,0,0.4784);font-size:11px;letter-spacing:5px}
 .menuScreen{display:grid;gap:12px}
 .menuButton{
  appearance:none;width:100%;min-height:48px;padding:13px 18px;
- border:1px solid #075a24;background:#000;color:#72ff9a;
+ border:1px solid rgba(0,255,0,0.3529);background:#000000;color:#00ff00;
  font:12px/1.2 Consolas,"Courier New",monospace;letter-spacing:3px;
  cursor:pointer;text-align:center;transition:background .12s,border-color .12s,color .12s;
 }
-.menuButton:hover,.menuButton:focus-visible{outline:1px solid #00e84a;outline-offset:3px;border-color:#00e84a;background:#04180a}
-.menuButton:active{background:#087a2b;color:#000}
-.menuButtonPrimary{border-color:#00b83b;background:#031007}
-.menuFootnote{margin-top:24px;color:#075a24;font-size:9px;line-height:1.8;letter-spacing:1.5px;text-align:center}
-.menuSectionTitle{margin:0 0 14px;color:#00e84a;font-size:11px;letter-spacing:3px}
-.volumeControl{display:grid;grid-template-columns:1fr auto;gap:10px 18px;align-items:center;padding:12px 0;border-bottom:1px solid #063b1a;color:#72ff9a;font-size:10px;letter-spacing:2px}
-.volumeControl output{color:#087a2b;font-variant-numeric:tabular-nums}
-.volumeControl input{grid-column:1/-1;width:100%;margin:2px 0 0;accent-color:#00e84a;cursor:pointer}
+.menuButton:hover,.menuButton:focus-visible{outline:1px solid rgba(0,255,0,0.9098);outline-offset:3px;border-color:rgba(0,255,0,0.9098);background:rgba(0,255,0,0.0941)}
+.menuButton:active{background:rgba(0,255,0,0.4784);color:#000000}
+.menuButtonPrimary{border-color:rgba(0,255,0,0.7216);background:rgba(0,255,0,0.0627)}
+.menuFootnote{margin-top:24px;color:rgba(0,255,0,0.3529);font-size:9px;line-height:1.8;letter-spacing:1.5px;text-align:center}
+.menuSectionTitle{margin:0 0 14px;color:rgba(0,255,0,0.9098);font-size:11px;letter-spacing:3px}
+.volumeControl{display:grid;grid-template-columns:1fr auto;gap:10px 18px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(0,255,0,0.2314);color:#00ff00;font-size:10px;letter-spacing:2px}
+.volumeControl output{color:rgba(0,255,0,0.4784);font-variant-numeric:tabular-nums}
+.volumeControl input{grid-column:1/-1;width:100%;margin:2px 0 0;accent-color:rgba(0,255,0,0.9098);cursor:pointer}
 #menuSettingsScreen .menuButton{margin-top:14px}
 @media(max-width:520px){
  .menuFrame{padding:24px 20px}
@@ -204,15 +204,28 @@ body.space-change::after{opacity:1;transition:none}
 }
 
 #arcadeAside[hidden]{display:none}
-#arcadeAside{border-left:2px solid #00e84a;padding:2px 0 2px 16px;margin:14px 0;color:#72ff9a;font:15px/1.5 Consolas,monospace}
-#arcadeAside strong{font-size:11px;letter-spacing:3px;color:#00e84a}
+#arcadeAside{border-left:2px solid rgba(0,255,0,0.9098);padding:2px 0 2px 16px;margin:14px 0;color:#00ff00;font:15px/1.5 Consolas,monospace}
+#arcadeAside strong{font-size:11px;letter-spacing:3px;color:rgba(0,255,0,0.9098)}
 #arcadeAside p{margin:6px 0 0;white-space:pre-line}
-.arcadeFrame{max-height:96vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#087a2b #000}
-#arcadeHelp{color:#54c777}
+.arcadeFrame{max-height:96vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(0,255,0,0.4784) #000000}
+#arcadeHelp{color:rgba(0,255,0,0.7804)}
 
 #worldSpeech[hidden]{display:none}
-#worldSpeech{position:fixed;left:6vw;bottom:7vh;z-index:6;max-width:min(620px,88vw);color:#72ff9a;font:clamp(15px,2vw,20px)/1.55 Consolas,monospace;pointer-events:none;text-shadow:0 2px 4px #000,0 0 14px #000}
-#worldSpeech strong{font-size:12px;letter-spacing:3px;color:#00e84a}
+#worldSpeech{position:fixed;left:6vw;bottom:7vh;z-index:6;max-width:min(620px,88vw);color:#00ff00;font:clamp(15px,2vw,20px)/1.55 Consolas,monospace;pointer-events:none;text-shadow:0 2px 4px #000000,0 0 14px #000000}
+#worldSpeech strong{font-size:12px;letter-spacing:3px;color:rgba(0,255,0,0.9098)}
 #worldSpeech p{white-space:pre-line;margin:8px 0 0}
 
-.languagePicker{display:flex;gap:12px;margin:18px 0 26px}.languagePicker button{background:none;border:1px solid #075c27;padding:8px 13px;color:#087a2b;font:11px Consolas,monospace;cursor:pointer}.languagePicker button[aria-pressed="true"]{border-color:#00e84a;color:#72ff9a}.menuCredits{display:flex;justify-content:space-between;margin-top:24px;padding-top:16px;border-top:1px solid #06451d;color:#54c777;font:12px Consolas,monospace}.menuCredits a{color:#72ff9a;text-decoration:none}.menuVoiceNote{font:10px/1.6 Consolas,monospace;color:#54c777;margin-top:16px;letter-spacing:1px}#menuStart[hidden]{display:none}.menuFrame{max-height:94vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#087a2b #000}
+.languagePicker{display:flex;gap:12px;margin:18px 0 26px}.languagePicker button{background:none;border:1px solid rgba(0,255,0,0.3608);padding:8px 13px;color:rgba(0,255,0,0.4784);font:11px Consolas,monospace;cursor:pointer}.languagePicker button[aria-pressed="true"]{border-color:rgba(0,255,0,0.9098);color:#00ff00}.menuCredits{display:flex;justify-content:space-between;margin-top:24px;padding-top:16px;border-top:1px solid rgba(0,255,0,0.2706);color:rgba(0,255,0,0.7804);font:12px Consolas,monospace}.menuCredits a{color:#00ff00;text-decoration:none}.menuVoiceNote{font:10px/1.6 Consolas,monospace;color:rgba(0,255,0,0.7804);margin-top:16px;letter-spacing:1px}#menuStart[hidden]{display:none}.menuFrame{max-height:94vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(0,255,0,0.4784) #000000}
+
+/* All visible pigments are black or #00ff00; dimming uses alpha only. */
+:root{--green:#00ff00;--bright:#00ff00;--dim:rgba(0,255,0,.48)}
+.volumeControl input{appearance:none;-webkit-appearance:none;height:18px;background:transparent;outline:none}
+.volumeControl input::-webkit-slider-runnable-track{height:3px;background:rgba(0,255,0,.35)}
+.volumeControl input::-moz-range-track{height:3px;background:rgba(0,255,0,.35)}
+.volumeControl input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:12px;height:16px;margin-top:-6px;border:1px solid #00ff00;background:#000000;border-radius:0}
+.volumeControl input::-moz-range-thumb{width:12px;height:16px;border:1px solid #00ff00;background:#000000;border-radius:0}
+.volumeControl input:focus-visible{outline:1px solid #00ff00;outline-offset:5px}
+*::-webkit-scrollbar{width:7px;height:7px;background:#000000}
+*::-webkit-scrollbar-thumb{background:rgba(0,255,0,.48)}
+*::-webkit-scrollbar-corner{background:#000000}
+::selection{color:#000000;background:#00ff00}

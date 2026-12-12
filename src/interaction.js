@@ -1,4 +1,4 @@
-import {ui,localizeNote,onLanguageChange} from './i18n.js?v=release1';
+import {ui,localizeNote,onLanguageChange} from './i18n.js?v=palette1';
 const GLYPHS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ:;+=<>[]{}";
 
 export class NoteReader {
@@ -72,7 +72,7 @@ export class NoteReader {
     ctx.fillStyle = "rgba(0,0,0,0.13)";
     ctx.fillRect(0, 0, this.rainCanvas.width, this.rainCanvas.height);
     for (const column of this.columns) {
-      ctx.fillStyle = "rgba(0,210,58,0.62)";
+      ctx.fillStyle = "rgba(0,255,0,0.5106)";
       ctx.fillText(GLYPHS[column.glyph], column.x, column.y);
       column.y += column.speed;
       column.glyph = (column.glyph + 7) % GLYPHS.length;

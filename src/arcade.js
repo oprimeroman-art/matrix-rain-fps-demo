@@ -1,4 +1,4 @@
-import {ui,t,onLanguageChange,localizedElement,localizedCanvas} from './i18n.js?v=release1';
+import {ui,t,onLanguageChange,localizedElement,localizedCanvas} from './i18n.js?v=palette1';
 const GLYPHS="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ:;+=<>[]{}";
 const SHAPES=[
   [[1,1,1,1]],
@@ -172,9 +172,9 @@ export class ArcadePanel{
   }
   drawEnd(message){
     const c=this.ctx,w=this.canvas.width,h=this.canvas.height;
-    c.fillStyle="#000";c.fillRect(0,0,w,h);
-    c.strokeStyle="#075c27";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
-    c.textAlign="center";c.fillStyle="#00ed58";c.font="bold 21px monospace";
+    c.fillStyle="#000000";c.fillRect(0,0,w,h);
+    c.strokeStyle="rgba(0,255,0,0.3608)";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
+    c.textAlign="center";c.fillStyle="rgba(0,255,0,0.9294)";c.font="bold 21px monospace";
     message=t(message);
     const lines=[];let line="";
     for(const word of message.split(/\s+/)){
@@ -183,22 +183,22 @@ export class ArcadePanel{
     }
     if(line)lines.push(line);
     lines.forEach((text,i)=>c.fillText(text,w/2,h/2-18+(i-(lines.length-1)/2)*27,w-70));
-    c.fillStyle="#54ff91";c.font="13px monospace";c.fillText(ui("ui-011"),w/2,h/2+34);
+    c.fillStyle="#00ff00";c.font="13px monospace";c.fillText(ui("ui-011"),w/2,h/2+34);
   }
   drawGrid(){
     const c=this.ctx,w=this.canvas.width,h=this.canvas.height;
-    c.fillStyle="#000";c.fillRect(0,0,w,h);
-    c.strokeStyle="rgba(0,120,45,.24)";c.lineWidth=1;
+    c.fillStyle="#000000";c.fillRect(0,0,w,h);
+    c.strokeStyle="rgba(0,255,0,0.1129)";c.lineWidth=1;
     for(let x=0;x<=w;x+=24){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke();}
     for(let y=0;y<=h;y+=24){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}
   }
   drawSnake(){
     const s=this.state,c=this.ctx;this.drawGrid();
     const cell=24,ox=0,oy=0;
-    c.fillStyle="#00e84a";
-    s.snake.forEach((p,i)=>{c.fillStyle=i===0?"#b5ffc9":"#00b84a";c.fillRect(ox+p.x*cell+2,oy+p.y*cell+2,cell-4,cell-4);});
-    c.fillStyle="#72ff9a";c.fillRect(ox+s.food.x*cell+6,oy+s.food.y*cell+6,cell-12,cell-12);
-    c.fillStyle="#087a2b";c.font="12px monospace";c.textAlign="left";c.fillText(ui("ui-012").replace("[число очков]",String(s.score)),18,350);
+    c.fillStyle="rgba(0,255,0,0.9098)";
+    s.snake.forEach((p,i)=>{c.fillStyle=i===0?"#00ff00":"rgba(0,255,0,0.7216)";c.fillRect(ox+p.x*cell+2,oy+p.y*cell+2,cell-4,cell-4);});
+    c.fillStyle="#00ff00";c.fillRect(ox+s.food.x*cell+6,oy+s.food.y*cell+6,cell-12,cell-12);
+    c.fillStyle="rgba(0,255,0,0.4784)";c.font="12px monospace";c.textAlign="left";c.fillText(ui("ui-012").replace("[число очков]",String(s.score)),18,350);
   }
   tickSnake(){
     const s=this.state;if(!s||s.over)return;
@@ -280,18 +280,18 @@ export class ArcadePanel{
   }
   drawTetris(){
     const s=this.state,c=this.ctx,w=this.canvas.width,h=this.canvas.height;
-    c.fillStyle="#000";c.fillRect(0,0,w,h);
+    c.fillStyle="#000000";c.fillRect(0,0,w,h);
     const cell=24,ox=120,oy=40;
-    c.strokeStyle="rgba(0,120,45,.24)";
+    c.strokeStyle="rgba(0,255,0,0.1129)";
     for(let x=0;x<=10;x++){c.beginPath();c.moveTo(ox+x*cell,oy);c.lineTo(ox+x*cell,oy+16*cell);c.stroke();}
     for(let y=0;y<=16;y++){c.beginPath();c.moveTo(ox,oy+y*cell);c.lineTo(ox+10*cell,oy+y*cell);c.stroke();}
-    c.strokeStyle="#087a2b";c.lineWidth=2;c.strokeRect(ox,oy,10*cell,16*cell);
-    const block=(x,y,color="#00e84a")=>{c.fillStyle=color;c.fillRect(ox+x*cell+2,oy+y*cell+2,cell-4,cell-4);};
-    s.board.forEach((row,y)=>row.forEach((v,x)=>{if(v)block(x,y,"#087a2b");}));
-    if(s.piece)s.piece.matrix.forEach((row,y)=>row.forEach((v,x)=>{if(v&&s.piece.x+x>=0&&s.piece.x+x<10)block(s.piece.x+x,s.piece.y+y,"#72ff9a");}));
-    c.fillStyle="#00e84a";c.font="14px monospace";c.textAlign="left";c.fillText(ui("ui-017").replace("[число линий]",String(s.lines)),18,52);
-    c.fillStyle="#087a2b";c.fillText(ui("ui-018"),18,78);
-    if(s.glitched){c.strokeStyle="#72ff9a";c.lineWidth=3;c.strokeRect(ox-12,oy-12,10*cell+24,16*cell+24);}
+    c.strokeStyle="rgba(0,255,0,0.4784)";c.lineWidth=2;c.strokeRect(ox,oy,10*cell,16*cell);
+    const block=(x,y,color="rgba(0,255,0,0.9098)")=>{c.fillStyle=color;c.fillRect(ox+x*cell+2,oy+y*cell+2,cell-4,cell-4);};
+    s.board.forEach((row,y)=>row.forEach((v,x)=>{if(v)block(x,y,"rgba(0,255,0,0.4784)");}));
+    if(s.piece)s.piece.matrix.forEach((row,y)=>row.forEach((v,x)=>{if(v&&s.piece.x+x>=0&&s.piece.x+x<10)block(s.piece.x+x,s.piece.y+y,"#00ff00");}));
+    c.fillStyle="rgba(0,255,0,0.9098)";c.font="14px monospace";c.textAlign="left";c.fillText(ui("ui-017").replace("[число линий]",String(s.lines)),18,52);
+    c.fillStyle="rgba(0,255,0,0.4784)";c.fillText(ui("ui-018"),18,78);
+    if(s.glitched){c.strokeStyle="#00ff00";c.lineWidth=3;c.strokeRect(ox-12,oy-12,10*cell+24,16*cell+24);}
   }
   handleInternetKey(e){
     const s=this.state;
@@ -434,127 +434,127 @@ export class ArcadePanel{
   }
   drawDialup(){
     const c=this.ctx,w=this.canvas.width,h=this.canvas.height,s=this.state;
-    c.fillStyle="#000";c.fillRect(0,0,w,h);c.strokeStyle="#087a2b";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
-    c.fillStyle="#00e84a";c.font="bold 17px monospace";c.textAlign="left";c.fillText("HAYES COMPATIBLE // COM1",38,56);
-    c.fillStyle="#087a2b";c.font="13px monospace";c.fillText("ТЕЛЕФОННАЯ ЛИНИЯ",38,88);
-    c.fillStyle="#00e84a";c.font="15px monospace";
+    c.fillStyle="#000000";c.fillRect(0,0,w,h);c.strokeStyle="rgba(0,255,0,0.4784)";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
+    c.fillStyle="rgba(0,255,0,0.9098)";c.font="bold 17px monospace";c.textAlign="left";c.fillText("HAYES COMPATIBLE // COM1",38,56);
+    c.fillStyle="rgba(0,255,0,0.4784)";c.font="13px monospace";c.fillText("ТЕЛЕФОННАЯ ЛИНИЯ",38,88);
+    c.fillStyle="rgba(0,255,0,0.9098)";c.font="15px monospace";
     s.history.slice(-5).forEach((line,i)=>c.fillText(line,42,130+i*28,390));
-    c.fillStyle="#72ff9a";c.font="bold 18px monospace";c.fillText("AT> "+s.input+"_",42,300);
-    c.fillStyle="#087a2b";c.font="12px monospace";c.fillText(s.step===0?"NO CARRIER":"MODEM READY",42,340);
+    c.fillStyle="#00ff00";c.font="bold 18px monospace";c.fillText("AT> "+s.input+"_",42,300);
+    c.fillStyle="rgba(0,255,0,0.4784)";c.font="12px monospace";c.fillText(s.step===0?"NO CARRIER":"MODEM READY",42,340);
     c.fillText("COM1 // 57600 // 8-N-1",42,380);
   }
   drawLan(){
     const c=this.ctx,w=this.canvas.width,h=this.canvas.height,s=this.state,cell=66,ox=108,oy=94;
-    c.fillStyle="#000";c.fillRect(0,0,w,h);c.strokeStyle="#087a2b";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
-    c.fillStyle="#00e84a";c.font="bold 17px monospace";c.textAlign="center";c.fillText("PATCH PANEL // 4×4",w/2,55);
-    c.font="12px monospace";c.fillStyle="#087a2b";c.fillText("PC",65,oy+cell*1.5+4);c.fillText("SERVER",w-60,oy+cell*2.5+4);
+    c.fillStyle="#000000";c.fillRect(0,0,w,h);c.strokeStyle="rgba(0,255,0,0.4784)";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
+    c.fillStyle="rgba(0,255,0,0.9098)";c.font="bold 17px monospace";c.textAlign="center";c.fillText("PATCH PANEL // 4×4",w/2,55);
+    c.font="12px monospace";c.fillStyle="rgba(0,255,0,0.4784)";c.fillText("PC",65,oy+cell*1.5+4);c.fillText("SERVER",w-60,oy+cell*2.5+4);
     for(let y=0;y<4;y++)for(let x=0;x<4;x++){
       const tile=s.board[y][x],cx=ox+x*cell+cell/2,cy=oy+y*cell+cell/2;
-      c.strokeStyle="#075c27";c.lineWidth=1;c.strokeRect(ox+x*cell,oy+y*cell,cell,cell);
+      c.strokeStyle="rgba(0,255,0,0.3608)";c.lineWidth=1;c.strokeRect(ox+x*cell,oy+y*cell,cell,cell);
       if(tile.type!=="empty"){
-        const dirs=this.lanPorts(tile);c.strokeStyle="#00e84a";c.lineWidth=7;c.lineCap="square";
+        const dirs=this.lanPorts(tile);c.strokeStyle="rgba(0,255,0,0.9098)";c.lineWidth=7;c.lineCap="square";
         const ends=[[cx,cy-cell*.43],[cx+cell*.43,cy],[cx,cy+cell*.43],[cx-cell*.43,cy]];
         for(const d of dirs){c.beginPath();c.moveTo(cx,cy);c.lineTo(...ends[d]);c.stroke();}
-        c.fillStyle="#72ff9a";c.beginPath();c.arc(cx,cy,5,0,Math.PI*2);c.fill();
-        if(tile.type==="start"||tile.type==="hub"||tile.type==="end"){c.fillStyle="#00e84a";c.font="10px monospace";c.fillText(tile.type==="start"?"PC":tile.type==="hub"?"HUB":"SRV",cx,cy+cell*.30);}
-      }else{c.fillStyle="#075c27";c.fillRect(cx-2,cy-2,4,4);}
+        c.fillStyle="#00ff00";c.beginPath();c.arc(cx,cy,5,0,Math.PI*2);c.fill();
+        if(tile.type==="start"||tile.type==="hub"||tile.type==="end"){c.fillStyle="rgba(0,255,0,0.9098)";c.font="10px monospace";c.fillText(tile.type==="start"?"PC":tile.type==="hub"?"HUB":"SRV",cx,cy+cell*.30);}
+      }else{c.fillStyle="rgba(0,255,0,0.3608)";c.fillRect(cx-2,cy-2,4,4);}
     }
-    c.strokeStyle="#72ff9a";c.lineWidth=3;c.strokeRect(ox+s.cursor.x*cell+2,oy+s.cursor.y*cell+2,cell-4,cell-4);
-    c.fillStyle="#00e84a";c.font="12px monospace";c.fillText("ПОВЕРНИТЕ ДЕТАЛИ: PC — HUB — SERVER",w/2,oy+4*cell+38);
+    c.strokeStyle="#00ff00";c.lineWidth=3;c.strokeRect(ox+s.cursor.x*cell+2,oy+s.cursor.y*cell+2,cell-4,cell-4);
+    c.fillStyle="rgba(0,255,0,0.9098)";c.font="12px monospace";c.fillText("ПОВЕРНИТЕ ДЕТАЛИ: PC — HUB — SERVER",w/2,oy+4*cell+38);
     c.textAlign="left";
   }
   drawRoute(){
     const c=this.ctx,w=this.canvas.width,h=this.canvas.height,s=this.state;
-    c.fillStyle="#000";c.fillRect(0,0,w,h);c.strokeStyle="#087a2b";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
-    c.textAlign="left";c.fillStyle="#00e84a";c.font="bold 17px monospace";c.fillText("TCP/IP CONFIGURATION",38,55);
-    c.fillStyle="#087a2b";c.font="13px monospace";
+    c.fillStyle="#000000";c.fillRect(0,0,w,h);c.strokeStyle="rgba(0,255,0,0.4784)";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
+    c.textAlign="left";c.fillStyle="rgba(0,255,0,0.9098)";c.font="bold 17px monospace";c.fillText("TCP/IP CONFIGURATION",38,55);
+    c.fillStyle="rgba(0,255,0,0.4784)";c.font="13px monospace";
     c.fillText("ROUTER / GW    192.168.1.1",38,88);
     c.fillText("TARGET SERVER  192.168.1.10",38,112);
     c.fillText("SUBNET MASK    255.255.255.0",38,136);
     const rows=[["HOST",42],["GATEWAY",1],["DNS",1]];
     rows.forEach(([label,last],i)=>{
-      const y=190+i*64;c.strokeStyle=s.selected===i?"#72ff9a":"#075c27";c.strokeRect(36,y-25,408,48);
-      c.fillStyle=s.selected===i?"#72ff9a":"#00e84a";c.font="bold 15px monospace";
+      const y=190+i*64;c.strokeStyle=s.selected===i?"#00ff00":"rgba(0,255,0,0.3608)";c.strokeRect(36,y-25,408,48);
+      c.fillStyle=s.selected===i?"#00ff00":"rgba(0,255,0,0.9098)";c.font="bold 15px monospace";
       c.fillText(label,52,y+4);c.font="15px monospace";c.fillText("192.168."+s.network[i]+"."+last,190,y+4);
     });
-    c.fillStyle="#087a2b";c.font="12px monospace";c.fillText("СРАВНИТЕ ЧИСЛА С АДРЕСОМ СЕРВЕРА ВВЕРХУ",38,420);
+    c.fillStyle="rgba(0,255,0,0.4784)";c.font="12px monospace";c.fillText("СРАВНИТЕ ЧИСЛА С АДРЕСОМ СЕРВЕРА ВВЕРХУ",38,420);
   }
   drawBbs(){
     const c=this.ctx,w=this.canvas.width,h=this.canvas.height,s=this.state;
-    c.fillStyle="#000";c.fillRect(0,0,w,h);c.strokeStyle="#087a2b";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
-    c.textAlign="left";c.fillStyle="#00e84a";c.font="bold 17px monospace";c.fillText("BULLETIN BOARD SYSTEM",38,56);
+    c.fillStyle="#000000";c.fillRect(0,0,w,h);c.strokeStyle="rgba(0,255,0,0.4784)";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
+    c.textAlign="left";c.fillStyle="rgba(0,255,0,0.9098)";c.font="bold 17px monospace";c.fillText("BULLETIN BOARD SYSTEM",38,56);
     if(!s.opened){
       const channels=["#general","#help","#afterhours"];
-      channels.forEach((name,i)=>{c.fillStyle=s.selected===i?"#72ff9a":"#00e84a";c.font="16px monospace";c.fillText((s.selected===i?"> ":"  ")+(i+1)+" "+name,64,160+i*56);});
-      c.fillStyle="#087a2b";c.font="12px monospace";c.fillText("REMOTE NODE // 1999-2003",38,410);
+      channels.forEach((name,i)=>{c.fillStyle=s.selected===i?"#00ff00":"rgba(0,255,0,0.9098)";c.font="16px monospace";c.fillText((s.selected===i?"> ":"  ")+(i+1)+" "+name,64,160+i*56);});
+      c.fillStyle="rgba(0,255,0,0.4784)";c.font="12px monospace";c.fillText("REMOTE NODE // 1999-2003",38,410);
     }else{
-      c.fillStyle="#087a2b";c.font="13px monospace";c.fillText("#afterhours // 17.05.2002",38,95);
+      c.fillStyle="rgba(0,255,0,0.4784)";c.font="13px monospace";c.fillText("#afterhours // 17.05.2002",38,95);
       const lines=["23:14 JACK_D: кто ещё не спит?","23:17 ADA_L: ты. очевидно.","23:18 JACK_D: я работаю.","23:18 ADA_L: конечно. а я тут просто мимо проходила."];
-      c.fillStyle="#00e84a";c.font="13px monospace";lines.forEach((line,i)=>c.fillText(line,38,155+i*44,400));
-      c.fillStyle="#087a2b";c.font="12px monospace";c.fillText("4 MESSAGES // PRESS ENTER TO DISCONNECT",38,410);
+      c.fillStyle="rgba(0,255,0,0.9098)";c.font="13px monospace";lines.forEach((line,i)=>c.fillText(line,38,155+i*44,400));
+      c.fillStyle="rgba(0,255,0,0.4784)";c.font="12px monospace";c.fillText("4 MESSAGES // PRESS ENTER TO DISCONNECT",38,410);
     }
   }
   drawWebBack(){
     const c=this.ctx,w=this.canvas.width,h=this.canvas.height;
-    c.fillStyle="#000";c.fillRect(0,0,w,h);c.strokeStyle="#087a2b";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
-    c.fillStyle="#00e84a";c.font="bold 15px monospace";c.textAlign="left";
+    c.fillStyle="#000000";c.fillRect(0,0,w,h);c.strokeStyle="rgba(0,255,0,0.4784)";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
+    c.fillStyle="rgba(0,255,0,0.9098)";c.font="bold 15px monospace";c.textAlign="left";
     c.fillText("JACK'S HOMEPAGE",34,48);c.strokeRect(32,60,w-64,28);
-    c.fillStyle="#72ff9a";c.font="12px monospace";c.fillText("http://jack-home.narod.ru/",44,79);
-    c.strokeStyle="#00e84a";c.strokeRect(72,174,w-144,86);
-    c.fillStyle="#72ff9a";c.font="bold 18px monospace";c.textAlign="center";
+    c.fillStyle="#00ff00";c.font="12px monospace";c.fillText("http://jack-home.narod.ru/",44,79);
+    c.strokeStyle="rgba(0,255,0,0.9098)";c.strokeRect(72,174,w-144,86);
+    c.fillStyle="#00ff00";c.font="bold 18px monospace";c.textAlign="center";
     c.fillText("< BACK TO THE YARD >",w/2,224);
-    c.fillStyle="#087a2b";c.font="12px monospace";c.fillText("FOLLOW LINK // RETURN TO PREVIOUS PAGE",w/2,310);
+    c.fillStyle="rgba(0,255,0,0.4784)";c.font="12px monospace";c.fillText("FOLLOW LINK // RETURN TO PREVIOUS PAGE",w/2,310);
     c.textAlign="left";
   }
   drawHomepage(){
     const c=this.ctx,w=this.canvas.width,h=this.canvas.height,s=this.state;
-    c.fillStyle="#000";c.fillRect(0,0,w,h);c.strokeStyle="#087a2b";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
-    c.fillStyle="#00e84a";c.font="bold 15px monospace";c.textAlign="left";
+    c.fillStyle="#000000";c.fillRect(0,0,w,h);c.strokeStyle="rgba(0,255,0,0.4784)";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
+    c.fillStyle="rgba(0,255,0,0.9098)";c.font="bold 15px monospace";c.textAlign="left";
     c.fillText("JACK'S HOMEPAGE",34,48);c.strokeRect(32,60,w-64,28);
-    c.fillStyle="#72ff9a";c.font="12px monospace";c.fillText("http://jack-home.narod.ru/",44,79);
+    c.fillStyle="#00ff00";c.font="12px monospace";c.fillText("http://jack-home.narod.ru/",44,79);
     if(s.page==="home"){
-      c.fillStyle="#00e84a";c.font="bold 18px monospace";c.fillText("WELCOME TO MY PAGE",42,124);
-      c.fillStyle="#087a2b";c.font="12px monospace";c.fillText("LAST UPDATED: 17.05.2002",42,148);
-      c.fillStyle="#00e84a";c.font="13px monospace";c.fillText("UNDER CONSTRUCTION",42,184);
+      c.fillStyle="rgba(0,255,0,0.9098)";c.font="bold 18px monospace";c.fillText("WELCOME TO MY PAGE",42,124);
+      c.fillStyle="rgba(0,255,0,0.4784)";c.font="12px monospace";c.fillText("LAST UPDATED: 17.05.2002",42,148);
+      c.fillStyle="rgba(0,255,0,0.9098)";c.font="13px monospace";c.fillText("UNDER CONSTRUCTION",42,184);
       const links=["HOME","ABOUT","GUESTBOOK","LINKS"];
-      links.forEach((name,i)=>{c.fillStyle=s.selected===i?"#72ff9a":"#00e84a";c.font="bold 14px monospace";c.fillText((s.selected===i?"> ":"  ")+(i+1)+" "+name,48,236+i*34);});
-      c.fillStyle="#087a2b";c.font="11px monospace";c.fillText("VISITORS: 000042",300,400);
-      c.strokeStyle="#00e84a";c.strokeRect(300,170,112,38);c.strokeRect(300,218,112,38);
-      c.strokeRect(300,266,112,38);c.fillStyle="#00e84a";c.font="10px monospace";c.fillText("HTML 4.0",310,194);c.fillText("WEBRING",310,242);c.fillText("800x600",310,290);
+      links.forEach((name,i)=>{c.fillStyle=s.selected===i?"#00ff00":"rgba(0,255,0,0.9098)";c.font="bold 14px monospace";c.fillText((s.selected===i?"> ":"  ")+(i+1)+" "+name,48,236+i*34);});
+      c.fillStyle="rgba(0,255,0,0.4784)";c.font="11px monospace";c.fillText("VISITORS: 000042",300,400);
+      c.strokeStyle="rgba(0,255,0,0.9098)";c.strokeRect(300,170,112,38);c.strokeRect(300,218,112,38);
+      c.strokeRect(300,266,112,38);c.fillStyle="rgba(0,255,0,0.9098)";c.font="10px monospace";c.fillText("HTML 4.0",310,194);c.fillText("WEBRING",310,242);c.fillText("800x600",310,290);
     }else if(s.page==="guestbook"){
-      c.fillStyle="#00e84a";c.font="bold 16px monospace";c.fillText("GUESTBOOK // 1 ENTRY",42,132);
-      c.fillStyle="#087a2b";c.font="12px monospace";c.fillText("ADA_L / 17.05.2002 23:41",42,174);
-      c.fillStyle="#72ff9a";c.font="14px monospace";
+      c.fillStyle="rgba(0,255,0,0.9098)";c.font="bold 16px monospace";c.fillText("GUESTBOOK // 1 ENTRY",42,132);
+      c.fillStyle="rgba(0,255,0,0.4784)";c.font="12px monospace";c.fillText("ADA_L / 17.05.2002 23:41",42,174);
+      c.fillStyle="#00ff00";c.font="14px monospace";
       c.fillText("Кнопку «назад» опять забыл.",42,222);
       c.fillText("Я уже третий раз сюда возвращаюсь.",42,250);
       c.fillText("Сайт нормальный. Не зазнавайся.",42,306);
-      c.fillStyle="#087a2b";c.font="11px monospace";c.fillText("ENTER — CLOSE GUESTBOOK",42,410);
+      c.fillStyle="rgba(0,255,0,0.4784)";c.font="11px monospace";c.fillText("ENTER — CLOSE GUESTBOOK",42,410);
     }else if(s.page==="404"){
-      c.fillStyle="#72ff9a";c.font="bold 30px monospace";c.fillText("404",42,190);
-      c.fillStyle="#00e84a";c.font="16px monospace";c.fillText("HOST NOT FOUND",42,232);
-      c.fillStyle="#087a2b";c.font="12px monospace";c.fillText("THE LINK IS NO LONGER AVAILABLE",42,278);
+      c.fillStyle="#00ff00";c.font="bold 30px monospace";c.fillText("404",42,190);
+      c.fillStyle="rgba(0,255,0,0.9098)";c.font="16px monospace";c.fillText("HOST NOT FOUND",42,232);
+      c.fillStyle="rgba(0,255,0,0.4784)";c.font="12px monospace";c.fillText("THE LINK IS NO LONGER AVAILABLE",42,278);
     }else{
-      c.fillStyle="#00e84a";c.font="bold 18px monospace";c.fillText("ABOUT THIS PAGE",42,150);
-      c.fillStyle="#087a2b";c.font="13px monospace";c.fillText("A SMALL CORNER OF THE WORLD WIDE WEB.",42,190);
+      c.fillStyle="rgba(0,255,0,0.9098)";c.font="bold 18px monospace";c.fillText("ABOUT THIS PAGE",42,150);
+      c.fillStyle="rgba(0,255,0,0.4784)";c.font="13px monospace";c.fillText("A SMALL CORNER OF THE WORLD WIDE WEB.",42,190);
       c.fillText("MORE CONTENT COMING SOON.",42,224);
       c.fillText("LAST UPDATED: 17.05.2002",42,258);
     }
   }
   drawTerminal(){
     const c=this.ctx,w=this.canvas.width,h=this.canvas.height;
-    c.fillStyle="#000";c.fillRect(0,0,w,h);
-    c.strokeStyle="#087a2b";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
-    c.fillStyle="#087a2b";c.font="14px monospace";c.textAlign="left";c.fillText(ui("ui-019"),36,58);
-    c.fillStyle="#72ff9a";c.font="bold 48px monospace";c.textAlign="center";c.fillText(ui("ui-020"),w/2,h*.29);
-    c.fillStyle="#00e84a";c.font="13px monospace";c.fillText(ui("ui-021"),w/2,h*.38);
+    c.fillStyle="#000000";c.fillRect(0,0,w,h);
+    c.strokeStyle="rgba(0,255,0,0.4784)";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
+    c.fillStyle="rgba(0,255,0,0.4784)";c.font="14px monospace";c.textAlign="left";c.fillText(ui("ui-019"),36,58);
+    c.fillStyle="#00ff00";c.font="bold 48px monospace";c.textAlign="center";c.fillText(ui("ui-020"),w/2,h*.29);
+    c.fillStyle="rgba(0,255,0,0.9098)";c.font="13px monospace";c.fillText(ui("ui-021"),w/2,h*.38);
   }
   drawTerminalResult(){
     const c=this.ctx,w=this.canvas.width,h=this.canvas.height;
-    c.fillStyle="#000";c.fillRect(0,0,w,h);
-    c.strokeStyle="#087a2b";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
-    c.fillStyle="#087a2b";c.font="13px monospace";c.textAlign="left";c.fillText(ui("ui-022"),36,58);
-    c.fillStyle="#72ff9a";c.textAlign="center";c.font="bold 24px monospace";c.fillText(ui("ui-023"),w/2,h/2-62);
-    c.fillStyle="#00e84a";c.font="bold 20px monospace";c.fillText(ui("ui-024"),w/2,h/2-20);
+    c.fillStyle="#000000";c.fillRect(0,0,w,h);
+    c.strokeStyle="rgba(0,255,0,0.4784)";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
+    c.fillStyle="rgba(0,255,0,0.4784)";c.font="13px monospace";c.textAlign="left";c.fillText(ui("ui-022"),36,58);
+    c.fillStyle="#00ff00";c.textAlign="center";c.font="bold 24px monospace";c.fillText(ui("ui-023"),w/2,h/2-62);
+    c.fillStyle="rgba(0,255,0,0.9098)";c.font="bold 20px monospace";c.fillText(ui("ui-024"),w/2,h/2-20);
     c.font="15px monospace";c.fillText(ui("ui-025"),w/2,h/2+28);
     c.fillText(ui("ui-026"),w/2,h/2+58);
   }
