@@ -1,4 +1,4 @@
-import { PLAYER_START } from "./world.js?v=oldweb1";
+import { PLAYER_START } from "./world.js?v=oldweb2";
 
 export const MOVE_SPEED=2.16;
 

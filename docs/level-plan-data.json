@@ -402,6 +402,16 @@
           "north",
           0.65,
           0.65
+        ],
+        [
+          "internet-entry-header",
+          "internetHeader",
+          "OLD INTERNET / 1999",
+          46.9,
+          19.1,
+          "west",
+          2.6,
+          0.08
         ]
       ]
     },
@@ -503,9 +513,9 @@
         [
           "internet-sign",
           "webSign",
-          "UNDER CONSTRUCTION",
-          62,
-          18.5,
+          "OLD INTERNET",
+          63.1,
+          17.1,
           "west",
           1.35,
           0.18
@@ -1008,12 +1018,22 @@
         ],
         [
           "dialup-banner",
-          "webBanner",
+          "chapterHeader",
           "56K DIAL-UP",
           73,
           12.08,
           "south",
           2.2,
+          0.08
+        ],
+        [
+          "internet-return",
+          "webBackPanel",
+          "BACK / ДВОР",
+          67.1,
+          20.8,
+          "east",
+          1.6,
           0.08
         ]
       ]
@@ -1067,7 +1087,7 @@
           "lan-patch-panel",
           "patchPanel",
           "Патч-панель",
-          73,
+          75.3,
           27.08,
           "south",
           2.1,
@@ -1095,11 +1115,11 @@
         ],
         [
           "lan-banner",
-          "webBanner",
+          "chapterHeader",
           "LOCAL NETWORK",
-          73,
-          37.92,
-          "north",
+          70.5,
+          27.08,
+          "south",
           2.1,
           0.08
         ]
@@ -1182,7 +1202,7 @@
         ],
         [
           "route-banner",
-          "webBanner",
+          "chapterHeader",
           "ROUTE TABLE",
           73,
           42.08,
@@ -1256,6 +1276,16 @@
           "east",
           1.45,
           0.34
+        ],
+        [
+          "web-home-header",
+          "chapterHeader",
+          "PERSONAL HOMEPAGE",
+          73,
+          57.08,
+          "south",
+          2.6,
+          0.08
         ],
         [
           "web-badges",
@@ -2101,6 +2131,21 @@
       "maxY": 21.724999999999998
     },
     {
+      "id": "internet-entry-header",
+      "type": "internetHeader",
+      "label": "OLD INTERNET / 1999",
+      "x": 46.9,
+      "y": 19.1,
+      "facing": "west",
+      "w": 0.08,
+      "d": 2.6,
+      "room": "archive",
+      "minX": 46.825,
+      "maxX": 46.8525,
+      "minY": 17.8,
+      "maxY": 20.400000000000002
+    },
+    {
       "id": "yard-swings",
       "type": "swings",
       "label": "Качели",
@@ -2238,17 +2283,17 @@
     {
       "id": "internet-sign",
       "type": "webSign",
-      "label": "UNDER CONSTRUCTION",
-      "x": 62,
-      "y": 18.5,
+      "label": "OLD INTERNET",
+      "x": 63.1,
+      "y": 17.1,
       "facing": "west",
       "w": 0.18,
       "d": 1.35,
       "room": "yard",
-      "minX": 61.91,
-      "maxX": 62.09,
-      "minY": 17.825,
-      "maxY": 19.175
+      "minX": 63.01,
+      "maxX": 63.190000000000005,
+      "minY": 16.425,
+      "maxY": 17.775000000000002
     },
     {
       "id": "adult-sofa",
@@ -2912,7 +2957,7 @@
     },
     {
       "id": "dialup-banner",
-      "type": "webBanner",
+      "type": "chapterHeader",
       "label": "56K DIAL-UP",
       "x": 73,
       "y": 12.08,
@@ -2922,8 +2967,23 @@
       "room": "dialup",
       "minX": 71.9,
       "maxX": 74.1,
-      "minY": 12.040000000000001,
-      "maxY": 12.141
+      "minY": 12.127500000000001,
+      "maxY": 12.1525
+    },
+    {
+      "id": "internet-return",
+      "type": "webBackPanel",
+      "label": "BACK / ДВОР",
+      "x": 67.1,
+      "y": 20.8,
+      "facing": "east",
+      "w": 0.08,
+      "d": 1.6,
+      "room": "dialup",
+      "minX": 67.05999999999999,
+      "maxX": 67.161,
+      "minY": 20,
+      "maxY": 21.6
     },
     {
       "id": "lan-workstation",
@@ -2989,14 +3049,14 @@
       "id": "lan-patch-panel",
       "type": "patchPanel",
       "label": "Патч-панель",
-      "x": 73,
+      "x": 75.3,
       "y": 27.08,
       "facing": "south",
       "w": 2.1,
       "d": 0.1,
       "room": "lan",
-      "minX": 71.95,
-      "maxX": 74.05,
+      "minX": 74.25,
+      "maxX": 76.35,
       "minY": 27.04,
       "maxY": 27.163999999999998
     },
@@ -3032,18 +3092,18 @@
     },
     {
       "id": "lan-banner",
-      "type": "webBanner",
+      "type": "chapterHeader",
       "label": "LOCAL NETWORK",
-      "x": 73,
-      "y": 37.92,
-      "facing": "north",
+      "x": 70.5,
+      "y": 27.08,
+      "facing": "south",
       "w": 2.1,
       "d": 0.08,
       "room": "lan",
-      "minX": 71.95,
-      "maxX": 74.05,
-      "minY": 37.859,
-      "maxY": 37.96
+      "minX": 69.45,
+      "maxX": 71.55,
+      "minY": 27.127499999999998,
+      "maxY": 27.152499999999996
     },
     {
       "id": "route-workstation",
@@ -3152,7 +3212,7 @@
     },
     {
       "id": "route-banner",
-      "type": "webBanner",
+      "type": "chapterHeader",
       "label": "ROUTE TABLE",
       "x": 73,
       "y": 42.08,
@@ -3162,8 +3222,8 @@
       "room": "routing",
       "minX": 71.95,
       "maxX": 74.05,
-      "minY": 42.04,
-      "maxY": 42.141
+      "minY": 42.1275,
+      "maxY": 42.1525
     },
     {
       "id": "web-workstation",
@@ -3254,6 +3314,21 @@
       "maxX": 68.47,
       "minY": 65.775,
       "maxY": 67.225
+    },
+    {
+      "id": "web-home-header",
+      "type": "chapterHeader",
+      "label": "PERSONAL HOMEPAGE",
+      "x": 73,
+      "y": 57.08,
+      "facing": "south",
+      "w": 2.6,
+      "d": 0.08,
+      "room": "homepage",
+      "minX": 71.7,
+      "maxX": 74.3,
+      "minY": 57.1275,
+      "maxY": 57.1525
     },
     {
       "id": "web-badges",

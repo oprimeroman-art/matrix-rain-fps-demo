@@ -1,4 +1,4 @@
-import { ANCHORS, PLACEMENTS } from "./world.js?v=menu1";
+import { ANCHORS, PLACEMENTS } from "./world.js?v=oldweb2";
 const DEFAULT_MUSIC_URL="https://github.com/oprimeroman-art/matrix-rain-fps-demo/releases/download/dead-node-audio-2026-12-12/mainthem.mp3";
 const names={
  key:['natural-typing'],medical:[],ring:['natural-phone'],receiver:['natural-receiver'],

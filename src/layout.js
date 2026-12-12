@@ -46,7 +46,8 @@ export const PLAN=[
  ['tetris-station','computer','Тетрис',46.45,19.1,'west',1.8,.9],
  ['tetris-flash-banner','webBanner','FLASH PLAYER 6',40.0,12.08,'south',1.8,.08],
  ['tetris-chair','chair','Кресло',45.3,19.1,'east',.60,.60],
- ['archive-crate','crate','Ящик',43.4,21.4,'north',.65,.65]
+ ['archive-crate','crate','Ящик',43.4,21.4,'north',.65,.65],
+ ['internet-entry-header','internetHeader','OLD INTERNET / 1999',46.90,19.1,'west',2.6,.08]
  ]},
  {room:'yard',title:'06 · ДВОР В ПУСТОТЕ',intent:'Качели и горка разделены открытой площадкой. Лавка смотрит на игровую зону. Никаких стен вокруг острова.',objects:[
  ['yard-swings','swings','Качели',51.6,15.4,'south',3.1,1.5],
@@ -58,7 +59,7 @@ export const PLAN=[
  ['yard-lamp','streetLamp','Фонарь',62.8,24.8,'north',.4,.4],
  ['yard-ball','ball','Мяч',53.1,22.8,'south',.3,.3],
  ['internet-portal','constructionPortal','UNDER CONSTRUCTION',65.5,18.5,'west',1.35,.10],
- ['internet-sign','webSign','UNDER CONSTRUCTION',62.0,18.5,'west',1.35,.18]
+ ['internet-sign','webSign','OLD INTERNET',63.1,17.1,'west',1.35,.18]
  ]},
  {room:'apartment',title:'07 · ВОСКРЕСЕНЬЯ / МАРТ',intent:'Два отдельных помещения: слева жилая комната с одним телефоном; справа пустая комната воспоминания. Проход открывается после звонка.',objects:[
  ['adult-sofa','sofa','Диван',50.4,28.5,'south',2.0,.76],
@@ -119,17 +120,18 @@ export const PLAN=[
  ['dialup-tower','tower','Системный блок',75.3,14.5,'south',.42,.62],
  ['dialup-phone-table','phoneTable','Телефонная линия',69.5,19.5,'north',.95,.65],
  ['dialup-floppy-shelf','floppyShelf','Дискеты',68.3,22.0,'east',1.45,.34],
- ['dialup-banner','webBanner','56K DIAL-UP',73.0,12.08,'south',2.2,.08]
+ ['dialup-banner','chapterHeader','56K DIAL-UP',73.0,12.08,'south',2.2,.08],
+ ['internet-return','webBackPanel','BACK / ДВОР',67.10,20.8,'east',1.6,.08]
  ]},
  {room:'lan',title:'15 · ЛОКАЛЬНАЯ СЕТЬ',intent:'Небольшая мастерская локальной сети. Один компьютер, центральный хаб, патч-панель и серверная стойка; кабели не пересекают проход.',objects:[
  ['lan-workstation','computer','Рабочая станция',70.5,29.4,'south',2.1,.95],
  ['lan-chair','chair','Кресло',70.5,30.75,'north',.68,.66],
  ['lan-tower','tower','Системный блок',72.8,29.4,'south',.42,.62],
  ['lan-hub-table','hubTable','Сетевой хаб',74.0,34.2,'south',1.15,.75],
- ['lan-patch-panel','patchPanel','Патч-панель',73.0,27.08,'south',2.1,.10],
+ ['lan-patch-panel','patchPanel','Патч-панель',75.3,27.08,'south',2.1,.10],
  ['lan-rack','rack','Серверная стойка',77.1,33.2,'west',.76,.76],
  ['lan-floppy-shelf','floppyShelf','Сетевые карты и дискеты',68.4,36.3,'east',1.45,.34],
- ['lan-banner','webBanner','LOCAL NETWORK',73.0,37.92,'north',2.1,.08]
+ ['lan-banner','chapterHeader','LOCAL NETWORK',70.5,27.08,'south',2.1,.08]
  ]},
  {room:'routing',title:'16 · МАРШРУТИЗАЦИЯ',intent:'Стол настройки сети, отдельный маршрутизатор и терминал BBS/IRC у восточной стены. Центральный проход свободен.',objects:[
  ['route-workstation','computer','Администрирование',73.0,44.4,'south',2.15,.95],
@@ -139,7 +141,7 @@ export const PLAN=[
  ['route-bbs-panel','bbsPanel','BBS / IRC',77.82,45.1,'west',1.55,.10],
  ['route-rack','rack','Узел сети',77.1,50.7,'west',.76,.76],
  ['route-floppy-shelf','floppyShelf','Архив узла',68.3,52.0,'east',1.45,.34],
- ['route-banner','webBanner','ROUTE TABLE',73.0,42.08,'south',2.1,.08]
+ ['route-banner','chapterHeader','ROUTE TABLE',73.0,42.08,'south',2.1,.08]
  ]},
  {room:'homepage',title:'17 · ЛИЧНАЯ СТРАНИЦА',intent:'Старый домашний сайт Джека. ЭЛТ-компьютер, гостевая книга, принтер, дискеты и самодельные веб-кнопки.',objects:[
  ['web-workstation','computer','Домашний сайт',73.0,59.4,'south',2.15,.95],
@@ -148,6 +150,7 @@ export const PLAN=[
  ['web-guestbook-table','guestbookTable','Гостевая книга',69.4,63.5,'east',1.2,.78],
  ['web-printer-table','printerTable','Струйный принтер',76.5,63.5,'west',1.1,.75],
  ['web-floppy-shelf','floppyShelf','Архив страниц',68.3,66.5,'east',1.45,.34],
+ ['web-home-header','chapterHeader','PERSONAL HOMEPAGE',73.0,57.08,'south',2.6,.08],
  ['web-badges','webBadges','WEBRING / LINKS',73.0,57.08,'south',2.25,.08]
  ]}
 

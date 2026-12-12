@@ -18,10 +18,10 @@ globalThis.Audio=class{constructor(src){this.src=src;this.volume=1;this.loop=fal
 globalThis.requestAnimationFrame=fn=>(frames.push(fn),frames.length);
 globalThis.cancelAnimationFrame=noop;
 globalThis.fetch=async()=>({ok:true,json:async()=>({}),arrayBuffer:async()=>new ArrayBuffer(16)});
-const game=await import('../src/main.js?v=audio4');
-const world=await import('../src/world.js?v=menu1');
-const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=menu1');
-const {updatePlayer,MOVE_SPEED}=await import('../src/player.js?v=move2');
+const game=await import('../src/main.js?v=oldweb2');
+const world=await import('../src/world.js?v=oldweb2');
+const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=oldweb2');
+const {updatePlayer,MOVE_SPEED}=await import('../src/player.js?v=oldweb2');
 const {player,progress,reader,arcade,available,openInteraction,updateStoryTriggers}=game;
 assert.equal(MOVE_SPEED,2.16,'Walking speed is increased by 20%');
 const speedProbe={x:0,y:0,angle:0,pitch:0};updatePlayer(speedProbe,{forward:1,strafe:0,turn:0,mouseDelta:0,mouseDeltaY:0},.04,()=>false);assert(Math.abs(speedProbe.x-.0864)<1e-10,'Forward speed uses the 2.16 units/s constant');
@@ -95,26 +95,42 @@ key('Digit4');advance(4000);close();
 interact('vase');close();interact('backup');close();interact('tetris');
 key('Space');key('ArrowUp');key('KeyG');advance(700);key('Enter');advance(600);
 interact('ada');close();interact('ada');close();
+if(!process.argv.includes('--main-only')){
 // The old-web portal appears with the childhood yard. The optional branch
 // is fully playable but does not gate the original Sunday-phone route.
 assert(progress.internetUnlocked,'Old Internet branch unlocks with the yard');
+assert(world.FURNITURE.find(b=>b.id==='internet-entry-login').visible,'Login lights after the Tetris conversation');
+const nameplate=world.FURNITURE.find(b=>b.id==='internet-entry-header-face');
+assert.equal(nameplate.facing,'west');
+const exitView={x:44.2,y:18.2,z:1.68};
+assert(clearInteractionRay(exitView,{x:nameplate.x-.02,y:nameplate.y,z:2.3}),'Entry name is visible from the natural archive exit approach');
+assert(Math.abs(Math.atan2(nameplate.y-exitView.y,nameplate.x-exitView.x))<.75,'Entry is inside the forward view toward the yard');
 const yardTarget=world.INTERACTABLES.find(t=>t.type==='yard');walkTo(yardTarget);
 assert(game.available(yardTarget),'Original yard memory remains available beside the optional branch');
 assert(world.FURNITURE.find(x=>x.id.startsWith('internet-portal')).visible,'Portal appears with the yard');
 assert(world.FURNITURE.find(x=>x.id.startsWith('internet-sign')).visible,'Construction sign appears with the yard');
+// The visible archive console is a genuine entrance, not a locked decoration.
+interact('internetEntry');advance(600);
+assert.equal(world.locationAt(player.x,player.y),'dialup','Archive console enters the first room');
+interact('internetReturn');advance(600);
+assert.equal(world.locationAt(player.x,player.y),'yard','Leaving immediately is always possible');
+assert.equal(progress.dialupDone,false,'Entry and return never solve a puzzle');
+interact('internetEntry');advance(600);
 interact('modemManual');assert.equal(reader.activeNote.id,'modem-manual');close();
-interact('dialup');typeText('ATZ');key('Enter');typeText('ATDT0199');key('Enter');assert(arcade.state.over&&arcade.state.completed);finishArcade();assert.equal(reader.activeNote.id,'jack-note-16');close();
-interact('lan');
+interact('dialup');typeText('NOPE');key('Enter');assert(!progress.dialupDone&&!arcade.state.completed,'Bad modem command does not advance');typeText('ATZ');key('Enter');typeText('ATDT0199');key('Enter');assert(arcade.state.over&&arcade.state.completed);finishArcade();assert.equal(reader.activeNote.id,'jack-note-16');close();
+assert(world.FURNITURE.find(b=>b.id==='internet-live-dialupDone').visible,'Carrier lights the next doorway');
+interact('lan');key('Enter');assert(!progress.lanDone&&!arcade.state.completed,'Broken LAN does not advance');
 for(let i=0;i<3;i++)key('Space');
 key('ArrowDown');key('ArrowDown');key('Space');
 key('ArrowRight');key('Space');key('ArrowRight');key('Space');key('Space');
 assert(arcade.lanConnected(),'Patch board should connect PC to server');
 key('Enter');assert(arcade.state.over&&arcade.state.completed);finishArcade();assert.equal(reader.activeNote.id,'jack-note-17');close();
-interact('route');key('ArrowRight');key('ArrowDown');key('ArrowRight');key('ArrowDown');key('ArrowRight');
+interact('route');key('Enter');assert(!progress.routeDone&&!arcade.state.completed,'Wrong subnet does not advance');key('ArrowRight');key('ArrowDown');key('ArrowRight');key('ArrowDown');key('ArrowRight');
 key('Enter');assert(arcade.state.over&&arcade.state.completed);finishArcade();assert.equal(reader.activeNote.id,'jack-note-18');close();
 interact('bbs');key('ArrowDown');key('ArrowDown');key('Enter');assert(arcade.state.opened);key('Enter');assert(arcade.state.over&&arcade.state.completed);finishArcade();assert.equal(reader.activeNote.id,'jack-note-19');close();
 interact('homepage');key('ArrowDown');key('ArrowDown');key('Enter');assert.equal(arcade.state.page,'guestbook');key('Enter');assert(arcade.state.over&&arcade.state.completed);finishArcade();assert.equal(reader.activeNote.id,'jack-note-20');close();
 interact('webback');assert.equal(arcade.mode,'webback');key('Enter');finishArcade();advance(600);assert.equal(world.locationAt(player.x,player.y),'yard','Browser BACK returns to the yard');
+}
 interact('yard');close();interact('phone1');close();interact('chair');close();interact('phone2');close();
 interact('ada');close();interact('mug');close();interact('ada');close();
 interact('serverlog');assert.equal(reader.activeNote.id,'terminal-ada-03-log');close();assert.equal(reader.activeNote.id,'ada-terminal-dialogue');close();interact('serverlog');close();
@@ -142,7 +158,7 @@ for(const choice of ['life','stay']){
  assert.equal(progress.ending,choice);assert(node('endingOverlay').hidden===false);assert(node('endingText').textContent.length>300);
  progress.ending=null;
 }
-assert.equal(visited.size,18); // 17 rooms and connecting passages
+assert.equal(visited.size,process.argv.includes('--main-only')?14:18); // 17 rooms and connecting passages
 // STORY 6 dialogue fixture includes the previously requested empty-wall correction.
 const {STORY_TEXT}=await import('../src/story-text.js?v=menu1');
 const sourceById=new Map(STORY_TEXT.map(block=>[block.id,block]));

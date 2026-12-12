@@ -1,11 +1,11 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=menu1";
-import { createPlayer, updatePlayer } from "./player.js?v=move2";
-import { MatrixRenderer } from "./renderer.js?v=menu1";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=oldweb2";
+import { createPlayer, updatePlayer } from "./player.js?v=oldweb2";
+import { MatrixRenderer } from "./renderer.js?v=oldweb2";
 import { NoteReader } from "./interaction.js?v=menu1";
-import { ArcadePanel } from "./arcade.js?v=menu1";
-import { Soundscape } from "./audio.js?v=audio5";
+import { ArcadePanel } from "./arcade.js?v=oldweb2";
+import { Soundscape } from "./audio.js?v=oldweb2";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=menu1";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=oldweb2";
 import { STORY_TEXT } from "./story-text.js?v=menu1";
 
 const canvas=document.getElementById("world");
@@ -37,6 +37,8 @@ const progress={
 };
 setMemoryVisible("internet-portal",false);
 setMemoryVisible("internet-sign",false);
+setMemoryVisible("internet-entry-login",false);
+setMemoryVisible("internet-entry-header",false);
 
 const notes={
  adaFirst:{id:"ada-first-dialogue",title:"АДА",cue:"whisper",body:txt(
@@ -355,6 +357,7 @@ function openChildhood(){
   for(const [x,y] of GATES.yardDialup)setTile(x,y,true);
   setMemoryVisible("internet-portal",true);
   setMemoryVisible("internet-sign",true);
+  setMemoryVisible("internet-entry",true);
  },"door-open");
 }
 function openAdult(){openGate("yardApartment");}
@@ -365,7 +368,7 @@ function openDoorless(){openGate("rainDoorless");}
 function openHospital(){openGate("doorlessHospital");}
 function openFinal(){openGate("hospitalFinal");}
 function returnFromInternet(){
- changeSpace(()=>{player.x=58.5;player.y=18.5;player.angle=Math.atan2(13.4-18.5,55.5-58.5);},"shift");
+ changeSpace(()=>{player.x=49.1;player.y=17.5;player.angle=Math.atan2(13.4-17.5,55.5-49.1);player.pitch=0;},"shift");
 }
 
 function endGame(choice){
@@ -406,6 +409,8 @@ function available(target){
   case "integrity":return progress.note13Read&&!progress.terminal3Read;
   case "finalphone":return progress.terminal3Read&&!progress.note15Read;
   case "endingdoor":return progress.note15Read;
+  case "internetEntry":return progress.internetUnlocked;
+  case "internetReturn":return progress.internetUnlocked;
   case "modemManual":return progress.internetUnlocked&&!progress.dialupDone;
   case "dialup":return progress.internetUnlocked&&!progress.dialupDone;
   case "lan":return progress.dialupDone&&!progress.lanDone;
@@ -529,15 +534,19 @@ function openInteraction(target){
   case "monitor":showThought(notes.note13);break;
   case "integrity":showNote(notes.terminal3);break;
   case "finalphone":showThought(notes.note15);break;
+  case "internetEntry":
+   changeSpace(()=>{player.x=73;player.y=19.3;player.angle=-Math.PI/2;player.pitch=0;},"receiver");
+   break;
+  case "internetReturn":returnFromInternet();break;
   case "modemManual":showNote(webNotes.modemManual);break;
   case "dialup":
    arcade.open("dialup",completed=>{
-    if(completed&&!progress.dialupDone){progress.dialupDone=true;openGate("dialupLan");showThought(webNotes.note16);}
+    if(completed&&!progress.dialupDone){progress.dialupDone=true;setMemoryVisible("internet-live-dialupDone",true);openGate("dialupLan");showThought(webNotes.note16);}
    });
    break;
   case "lan":
    arcade.open("lan",completed=>{
-    if(completed&&!progress.lanDone){progress.lanDone=true;openGate("lanRouting");showThought(webNotes.note17);}
+    if(completed&&!progress.lanDone){progress.lanDone=true;setMemoryVisible("internet-live-lanDone",true);openGate("lanRouting");showThought(webNotes.note17);}
    });
    break;
   case "route":
@@ -547,7 +556,7 @@ function openInteraction(target){
    break;
   case "bbs":
    arcade.open("bbs",completed=>{
-    if(completed&&!progress.bbsDone){progress.bbsDone=true;openGate("routingHomepage");showThought(webNotes.note19);}
+    if(completed&&!progress.bbsDone){progress.bbsDone=true;setMemoryVisible("internet-live-bbsDone",true);openGate("routingHomepage");showThought(webNotes.note19);}
    });
    break;
   case "homepage":

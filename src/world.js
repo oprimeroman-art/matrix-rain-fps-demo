@@ -1,4 +1,4 @@
-import { PLAN } from "./layout.js?v=oldweb1";
+import { PLAN } from "./layout.js?v=oldweb2";
 export { PLAN };
 // DEAD NODE — authored scene layout. Coordinates are metres.
 export const ROOM_HEIGHT=2.8;
@@ -247,7 +247,7 @@ function addWebBanner(id,x,y,w=2.1,d=.08,labelKind="label-web"){
 }
 function addWebSign(id,x,y,w=1.35,d=.18){
   cylinder(id+"-post",x,y,.035,0,1.52);
-  addBox(id+"-plate",x,y,w,d,1.35,2.0,"label-construction");
+  addBox(id+"-plate",x,y,w,d,1.35,2.0,"label-internet");
 }
 function addGuestbookTable(id,x,y,w=1.2,d=.78){
   addTable(id,x,y,w,d);
@@ -419,6 +419,12 @@ function construct(id,type,w,d){
   case "constructionPortal":
    addPortal(id,0,0,"portal-green");
    addBox(id+"-label",0,.095,1.20,.025,2.02,2.35,"label-construction");break;
+  case "internetHeader":
+   addBox(id+"-face",0,.06,w,.025,2.1,2.55,"label-internet");
+   addBox(id+"-date",0,.062,w*.7,.026,1.82,2.05,"label-1999");
+   break;
+  case "chapterHeader":
+   addBox(id+"-face",0,.06,w,.025,2.06,2.55,id.includes("dialup")?"label-dialup":id.includes("lan")?"label-lan":id.includes("route")?"label-route":"label-web");break;
   case "webSign":addWebSign(id,0,0,w,d);break;
   case "printerTable":
   addTable(id,0,0,w,d);addBox(id+"-printer",0,0,.65,.48,.77,1.10);
@@ -514,7 +520,7 @@ function addStreetLight(id,x,y){
  cylinder(id+"-base",x,y,.18,0,.12);cylinder(id+"-pole",x,y,.045,.12,2.65);
  addBox(id+"-head",x,y,.48,.25,2.65,2.78,"screen");
 }
-const mounted=new Set(["frame","wallClock","arcadeWall","emptyWall","speaker","lifePortal","stayPortal","inlay","crosswalk","constructionPortal","patchPanel","webBanner","bbsPanel","webBadges","webBackPanel"]);
+const mounted=new Set(["frame","wallClock","arcadeWall","emptyWall","speaker","lifePortal","stayPortal","inlay","crosswalk","constructionPortal","patchPanel","webBanner","bbsPanel","webBadges","webBackPanel","internetHeader","chapterHeader"]);
 for(const scene of PLAN)for(const [id,type,label,x,y,facing,w,d] of scene.objects){
  const first=furniture.length,cfirst=collisionAreas.length,wfirst=WORKSTATIONS.length;
  construct(id,type,w,d);
@@ -522,7 +528,7 @@ for(const scene of PLAN)for(const [id,type,label,x,y,facing,w,d] of scene.object
  const c=Math.round(Math.cos(angle)),s=Math.round(Math.sin(angle));
  const point=p=>[x+p[0]*c-p[1]*s,y+p[0]*s+p[1]*c,p[2]];
  for(const b of furniture.slice(first)){
-  const p=point([b.x,b.y,0]);b.x=p[0];b.y=p[1];b.owner=id;
+  const p=point([b.x,b.y,0]);b.x=p[0];b.y=p[1];b.owner=id;b.facing=facing;
   if(s)[b.width,b.depth]=[b.depth,b.width];
   b.minX=b.x-b.width/2;b.maxX=b.x+b.width/2;b.minY=b.y-b.depth/2;b.maxY=b.y+b.depth/2;
   if(b.ends)b.ends=b.ends.map(point);
@@ -542,6 +548,18 @@ for(const scene of PLAN)for(const [id,type,label,x,y,facing,w,d] of scene.object
  if(!mounted.has(type)){
   addCollision((bounds.minX+bounds.maxX)/2,(bounds.minY+bounds.maxY)/2,bounds.maxX-bounds.minX,bounds.maxY-bounds.minY);collisionAreas.at(-1).owner=id;
  }
+}
+// A physical line leads from each completed machine to the next doorway.
+const networkLines=[
+ ['dialupDone',[[73,15.2],[76.5,15.2],[76.5,23.5],[73,23.5],[73,26.8]]],
+ ['lanDone',[[75.3,27.3],[76.5,28],[76.5,38.5],[73,38.5],[73,41.8]]],
+ ['bbsDone',[[77.7,45.1],[76.5,45.1],[76.5,53.5],[73,53.5],[73,56.8]]]
+];
+for(const [stage,points] of networkLines){
+ for(let i=1;i<points.length;i++)beam('internet-cable-'+stage+'-'+i,[...points[i-1],.035],[...points[i],.035],.018);
+ const [x,y]=points.at(-1);
+ addBox('internet-live-'+stage,x,y,.55,.18,.12,.20,'crt-screen');
+ furniture.at(-1).visible=false;
 }
 // Weather and cables are scene dressing, never invisible floor obstacles.
 for(let i=0;i<88;i++){
@@ -566,6 +584,8 @@ export const ANCHORS={
  crosswalk:{x:14.4,y:43.2,z:.04},memory:physical("doorless-bench","-token"),
  monitor:physical("coma-monitor-cart","-display-screen"),integrity:physical("integrity-trolley","-console"),
  finalphone:physical("final-phone-table","-phone-handset"),
+ internetEntry:physical("tetris-station","-display-0-screen"),
+ internetReturn:physical("internet-return","-face"),
  dialup:physical("dialup-station","-display-0-screen"),
  modemCard:physical("dialup-station","-quickstart-card"),
  lan:physical("lan-patch-panel","-face"),
@@ -574,6 +594,12 @@ export const ANCHORS={
  homepage:physical("web-workstation","-display-0-screen")
 };
 
+// After Tetris the *same* CRT becomes a dial-in gateway. No extra desk, no
+// competing keyboard, and no new solid prop materialises beside the player.
+{const screen=furniture.find(b=>b.id==='tetris-station-display-0-screen');
+ const login=addBox('internet-entry-login',screen.x-.025,screen.y,.012,.44,screen.z0+.08,screen.z1-.08,'label-connect');
+ login.facing='west';
+}
 // Diegetic labels are on the lintels; their words match the final action hints.
 addBox("life-door-label",50.5,61.68,3.6,.025,2.50,2.78,"label-life");
 addBox("stay-door-label",58.2,61.68,3.6,.025,2.50,2.78,"label-stay");
@@ -602,6 +628,8 @@ export const INTERACTABLES=[
  interaction("integrity-console","integrity",ANCHORS.integrity),interaction("final-phone","finalphone",ANCHORS.finalphone),
  {...interaction("door-return","endingdoor",{x:50.5,y:61.78,z:1.35}),choice:"life"},
  {...interaction("door-stay","endingdoor",{x:58.2,y:61.78,z:1.35}),choice:"stay"},
+ interaction("internet-entry-console","internetEntry",ANCHORS.internetEntry),
+ interaction("internet-return-console","internetReturn",ANCHORS.internetReturn),
  interaction("modem-terminal","dialup",ANCHORS.dialup),
  interaction("modem-quickstart","modemManual",ANCHORS.modemCard),
  interaction("lan-patch-panel","lan",ANCHORS.lan),

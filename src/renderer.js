@@ -1,7 +1,7 @@
 import { STORY_TEXT } from "./story-text.js?v=menu1";
 const UI_TEXT=new Map(STORY_TEXT.map(x=>[x.id,x.body]));
 const ui=id=>UI_TEXT.get(id)||"";
-import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=menu1";
+import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=oldweb2";
 import { ECHO_VERTEX_COUNT, ECHO_INDEX_COUNT, ECHO_POSITION_SCALE, ECHO_UV_SCALE, ECHO_MESH_DATA } from "./echo-human.js";
 
 // One metric coordinate system, one perspective projection, real depth testing.
@@ -134,7 +134,7 @@ const FS = [
 "   gl_FragColor=vec4(0.0,energy,0.0,1.0);return;",
 " }else if(vKind>10.5){",
 "   float slot=floor(vKind-11.0+0.5);",
-"   float ink=texture2D(uLabels,vec2(vLocal.x,(1.0-vLocal.y)/13.0+slot/13.0)).g;",
+"   float ink=texture2D(uLabels,vec2(vLocal.x,(1.0-vLocal.y)/16.0+slot/16.0)).g;",
 "   gl_FragColor=vec4(0.0,ink,0.0,1.0);return;",
 " }else if(vKind>9.5){",
 "   gl_FragColor=vec4(0.0,line*0.18,0.0,1.0);return;",
@@ -238,9 +238,15 @@ function boxFaces(out,b){
     face(out,...A,k);face(out,...B,k);return;
   }
   const x=b.minX,X=b.maxX,y=b.minY,Y=b.maxY,z=b.z0,Z=b.z1;
-  const labelKinds={"label-life":11,"label-stay":12,"label-construction":13,"label-dialup":14,"label-lan":15,"label-route":16,"label-web":17,"label-guestbook":18,"label-404":19,"label-bbs":20,"label-back":21,"label-java":22,"label-flash":23};
+  const labelKinds={"label-life":11,"label-stay":12,"label-construction":13,"label-dialup":14,"label-lan":15,"label-route":16,"label-web":17,"label-guestbook":18,"label-404":19,"label-bbs":20,"label-back":21,"label-java":22,"label-flash":23,"label-internet":24,"label-1999":25,"label-connect":26};
   if(labelKinds[b.kind]){
-    face(out,[X,y,z],[x,y,z],[x,y,Z],[X,y,Z],labelKinds[b.kind]);return;
+    // A label is a plane oriented with its parent assembly, not an axis-aligned
+    // north face of a rotated bounding box (which collapses west/east signs).
+    const facing=b.facing||"north";
+    if(facing==="west")face(out,[x,y,z],[x,Y,z],[x,Y,Z],[x,y,Z],labelKinds[b.kind]);
+    else if(facing==="east")face(out,[X,Y,z],[X,y,z],[X,y,Z],[X,Y,Z],labelKinds[b.kind]);
+    else if(facing==="south")face(out,[x,Y,z],[X,Y,z],[X,Y,Z],[x,Y,Z],labelKinds[b.kind]);
+    else face(out,[X,y,z],[x,y,z],[x,y,Z],[X,y,Z],labelKinds[b.kind]);return;
   }
   const a=[x,y,z],c=[X,Y,z],bb=[X,y,z],d=[x,Y,z];
   const A=[x,y,Z],B=[X,y,Z],C=[X,Y,Z],D=[x,Y,Z];
@@ -295,11 +301,17 @@ export class MatrixRenderer{
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,this.texture);
     gl.uniform1i(this.uniforms.uRain,0);
-    this.labels=document.createElement("canvas");this.labels.width=1024;this.labels.height=832;
-    const labels=this.labels.getContext("2d");labels.fillStyle="#000";labels.fillRect(0,0,1024,704);
+    this.labels=document.createElement("canvas");this.labels.width=1024;this.labels.height=1024;
+    const labels=this.labels.getContext("2d");labels.fillStyle="#000";labels.fillRect(0,0,1024,1024);
     labels.font="bold 42px monospace";labels.textAlign="center";labels.textBaseline="middle";labels.fillStyle="#00e84a";
-    const atlas=[ui("ui-040"),ui("ui-041"),"UNDER CONSTRUCTION","56K DIAL-UP","LOCAL NETWORK","ROUTE TABLE","PERSONAL HOME","GUESTBOOK","404 NOT FOUND","BBS / IRC","BACK","JAVA APPLET","FLASH PLAYER 6"];
-    atlas.forEach((label,i)=>labels.fillText(label,512,i*64+32,960));
+    const atlas=[ui("ui-040"),ui("ui-041"),"UNDER CONSTRUCTION","56K DIAL-UP","LOCAL NETWORK","ROUTE TABLE","PERSONAL HOME","GUESTBOOK","404 NOT FOUND","BBS / IRC","BACK","JAVA APPLET","FLASH PLAYER 6","OLD INTERNET","1999 // CONNECT","CONNECT"];
+    atlas.forEach((label,i)=>{
+      // Short names must fill their physical signs instead of becoming tiny,
+      // squeezed words in the middle of a 1024-pixel atlas row.
+      labels.save();labels.translate(512,i*64+32);
+      labels.scale(Math.min(3.2,940/Math.max(1,labels.measureText(label).width)),1);
+      labels.fillText(label,0,0);labels.restore();
+    });
     this.labelTex=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.labelTex);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);

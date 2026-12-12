@@ -401,7 +401,7 @@ export class ArcadePanel{
     s.history.forEach((line,i)=>c.fillText(line,42,130+i*28,390));
     c.fillStyle="#72ff9a";c.font="bold 18px monospace";c.fillText("AT> "+s.input+"_",42,300);
     c.fillStyle="#087a2b";c.font="12px monospace";c.fillText(s.step===0?"WAITING FOR ATZ":"WAITING FOR DIAL COMMAND",42,340);
-    c.fillText("LINE: TELEPHONE // PROVIDER: 0199",42,380);
+    c.fillText("RESET: ATZ   DIAL: ATDT0199",42,380);
   }
   drawLan(){
     const c=this.ctx,w=this.canvas.width,h=this.canvas.height,s=this.state,cell=66,ox=108,oy=94;
