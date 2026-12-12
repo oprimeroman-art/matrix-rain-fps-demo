@@ -1,4 +1,4 @@
-import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=story5";
+import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=story6";
 import { ECHO_VERTEX_COUNT, ECHO_INDEX_COUNT, ECHO_POSITION_SCALE, ECHO_UV_SCALE, ECHO_MESH_DATA } from "./echo-human.js";
 
 // One metric coordinate system, one perspective projection, real depth testing.
@@ -204,12 +204,16 @@ function boxFaces(out,b){
 }
 export function buildScene(map,furniture){
   const out=[], H=ROOM_HEIGHT;
-  const free=(x,y)=>map[y]?.[x]===".";
+  const tile=(x,y)=>map[y]?.[x]||"#";
+  const free=(x,y)=>tile(x,y)==="."||tile(x,y)==="o";
   for(let y=0;y<map.length;y++)for(let x=0;x<map[y].length;x++){
-    if(!free(x,y))continue;
+    const cell=tile(x,y);
+    if(cell!=="."&&cell!=="o")continue;
     const a=[x,y,0],b=[x+1,y,0],c=[x+1,y+1,0],d=[x,y+1,0];
     const A=[x,y,H],B=[x+1,y,H],C=[x+1,y+1,H],D=[x,y+1,H];
     face(out,a,b,c,d,0,[x/2.5,y/2.5]);
+    // The childhood yard is an exposed slab: black void above and around it.
+    if(cell==="o")continue;
     face(out,A,B,C,D,0,[x/2.5,y/2.5]);
     if(!free(x,y-1))face(out,a,b,B,A,1,[x/2.5,0]);
     if(!free(x+1,y))face(out,b,c,C,B,1,[y/2.5,0]);
@@ -325,7 +329,7 @@ export class MatrixRenderer{
 
     const out=[];
     for(const n of notes){
-      if(n.visual==="echo"||n.id==="node-log-01"||n.visible===false)continue;
+      if(n.visual!=="wall-note"||n.visible===false)continue;
       const w=.26,h=.34,z=(n.z||1.48)-h/2;
       const sx=n.wall==="east"?0:w/2,sy=n.wall==="east"?w/2:0;
       face(out,[n.x-sx,n.y-sy,z],[n.x+sx,n.y+sy,z],[n.x+sx,n.y+sy,z+h],[n.x-sx,n.y-sy,z+h],4);

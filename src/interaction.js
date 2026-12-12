@@ -27,7 +27,7 @@ export class NoteReader {
     this.isOpen = true;
     this.complete = false;
     this.startedAt = performance.now();
-    this.title.textContent = note.title;
+    this.title.textContent = note.id?.startsWith("jack-note-") ? "ДЖЕК" : note.title;
     this.overlay.dataset.noteStyle = note.style || "plain";
     this.text.textContent = "";
     this.hint.hidden = true;
