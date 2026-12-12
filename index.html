@@ -6,17 +6,46 @@
   <meta name="theme-color" content="#000000">
   <meta name="description" content="A first-person Matrix-style mystery about Jack, Ada, memory, and limbo.">
   <title>DEAD NODE — Джек и Ада</title>
-  <link rel="stylesheet" href="./style.css?v=keypad1">
+  <link rel="stylesheet" href="./style.css?v=menu1">
 </head>
 <body>
   <canvas id="world" aria-label="Игровой мир"></canvas>
+  <section id="menuOverlay" aria-modal="true" role="dialog" aria-label="Главное меню DEAD NODE">
+    <div class="menuFrame">
+      <div class="menuEyebrow">NODE 04 // LIMBO CORE</div>
+      <h1 class="menuTitle">DEAD NODE</h1>
+      <div class="menuSubtitle">ДЖЕК И АДА</div>
+      <div id="menuMainScreen" class="menuScreen">
+        <button id="menuStart" class="menuButton menuButtonPrimary" type="button">НАЧАТЬ ИГРУ</button>
+        <button id="menuSettings" class="menuButton" type="button">НАСТРОЙКИ</button>
+        <div class="menuFootnote">WASD — ДВИЖЕНИЕ · E — ДЕЙСТВИЕ · ESC — ПАУЗА</div>
+      </div>
+      <div id="menuSettingsScreen" class="menuScreen" hidden>
+        <div class="menuSectionTitle">НАСТРОЙКИ ЗВУКА</div>
+        <label class="volumeControl" for="musicVolume">
+          <span>МУЗЫКА</span><output id="musicVolumeValue">32%</output>
+          <input id="musicVolume" type="range" min="0" max="100" step="1" value="32">
+        </label>
+        <label class="volumeControl" for="ambienceVolume">
+          <span>ОКРУЖЕНИЕ</span><output id="ambienceVolumeValue">65%</output>
+          <input id="ambienceVolume" type="range" min="0" max="100" step="1" value="65">
+        </label>
+        <label class="volumeControl" for="voiceVolume">
+          <span>ГОЛОС АДЫ</span><output id="voiceVolumeValue">85%</output>
+          <input id="voiceVolume" type="range" min="0" max="100" step="1" value="85">
+        </label>
+        <button id="menuSettingsBack" class="menuButton" type="button">НАЗАД</button>
+        <div class="menuFootnote">НАСТРОЙКИ СОХРАНЯЮТСЯ АВТОМАТИЧЕСКИ</div>
+      </div>
+    </div>
+  </section>
   <div id="noteHint" hidden>E — ДЕЙСТВИЕ</div>
   <section id="noteOverlay" hidden aria-modal="true" role="dialog">
     <canvas id="noteRain"></canvas>
     <div class="noteContent">
       <div id="noteTitle" class="noteTitle"></div>
       <pre id="noteText" class="noteText"></pre>
-      <div class="noteFooter">ENTER — ДОЧИТАТЬ / ЗАКРЫТЬ&nbsp;&nbsp; ESC — ЗАКРЫТЬ</div>
+      <div class="noteFooter">ENTER   ДОЧИТАТЬ / ЗАКРЫТЬ&nbsp;&nbsp; ESC   ЗАКРЫТЬ</div>
     </div>
   </section>
   <section id="arcadeOverlay" hidden aria-modal="true" role="dialog">
@@ -34,6 +63,6 @@
       <div class="endingFooter" id="endingFooter">КОНЕЦ</div>
     </div>
   </section>
-  <script type="module" src="./src/main.js?v=oldweb1"></script>
+  <script type="module" src="./src/main.js?v=menu1"></script>
 </body>
 </html>

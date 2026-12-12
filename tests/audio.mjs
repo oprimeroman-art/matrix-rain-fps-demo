@@ -11,10 +11,31 @@ class AudioContext{
  decodeAudioData(bytes){assert(bytes.byteLength>128);return Promise.resolve({duration:1});}
 }
 globalThis.window={AudioContext};
+globalThis.Audio=class{
+ constructor(src){this.src=src;this.volume=1;this.loop=false;this.paused=true;this.currentTime=0;this.listeners={};}
+ play(){this.paused=false;return Promise.resolve();}
+ pause(){this.paused=true;}
+ addEventListener(name,fn){this.listeners[name]=fn;}
+};
 globalThis.fetch=async url=>({ok:true,arrayBuffer:async()=>{const b=readFileSync(url);return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);}});
 globalThis.setTimeout=()=>1;globalThis.clearTimeout=()=>{};
-const {Soundscape,SAMPLE_FILES}=await import('../src/audio.js?v=oldweb1');
+const mediaConfig=JSON.parse(readFileSync('media.json','utf8'));
+const adaVoiceOrder=['ada-first-dialogue','ada-snake-dialogue','ada-cheat-dialogue','ada-middle-dialogue','ada-february-dialogue','ada-diagnosis-dialogue','ada-terminal-dialogue','ada-corridor-echo','ada-doorless-dialogue','ada-final-dialogue','ada-ending-dialogue'];
+assert.deepEqual(Object.keys(mediaConfig.voices),adaVoiceOrder);
+assert.equal(mediaConfig.music,'./assets/audio/mainthem.mp3');
+const {Soundscape,SAMPLE_FILES}=await import('../src/audio.js?v=menu1');
 const s=new Soundscape();s.startAmbient();await s.ready;assert.equal(s.buffers.size,SAMPLE_FILES.length);
+s.media={music:'./assets/audio/mainthem.mp3',voices:{'ada-first-dialogue':'./assets/audio/ada/a1.mp3'}};
+s.setVolumes({music:.3,ambience:.4,voice:.7},{persist:false});
+assert.deepEqual(s.getVolumes(),{music:.3,ambience:.4,voice:.7});
+assert.equal(s.master.gain.value,.65); // The active gain is ramped independently below.
+s.master.gain.setTargetAtTime=(v)=>{s.master.gain.value=v;};s.setVolumes({music:.3,ambience:.4,voice:.7},{persist:false});
+assert.equal(s.master.gain.value,.4);
+s.startMusic();s.playVoice('ada-first-dialogue');
+assert.equal(s.music.loop,true);assert.equal(s.voice.volume,.7);assert(Math.abs(s.music.volume-.3*.42)<1e-8);
+s.setVolumes({music:.2,ambience:.25,voice:.5},{persist:false});
+assert.equal(s.voice.volume,.5);assert(Math.abs(s.music.volume-.2*.42)<1e-8);
+s.stopVoice();assert.equal(s.music.volume,.2);
 const player={x:51,y:34,angle:0};s.update(player,.7,.016,true,{note6Read:true},'apartment');
 for(const type of ['phone1','mug','terminal4','ada'])s.interact(type,{x:52,y:35});
 for(const name of ['rain','door-open','door-close','shift','ada-appear','ada-disappear','medical','arcade-move','arcade-lock','arcade-line','ring','glitch'])s.cue(name);

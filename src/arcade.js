@@ -1,3 +1,6 @@
+import { STORY_TEXT } from "./story-text.js?v=menu1";
+const UI_TEXT=new Map(STORY_TEXT.filter(x=>x.role==="Интерфейс").map(x=>[x.id,x.body]));
+const ui=id=>UI_TEXT.get(id)||"";
 const GLYPHS="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ:;+=<>[]{}";
 const SHAPES=[
   [[1,1,1,1]],
@@ -29,16 +32,16 @@ export class ArcadePanel{
     this.onCue?.("screen-on");
     this.canvas.width=480;this.canvas.height=mode==="snake"?360:480;
     if(mode==="snake"){
-      this.title.textContent="АРКАДА // SNAKE.EXE";
-      this.help.textContent="СТРЕЛКИ — ДВИЖЕНИЕ · ESC — ВЫХОД";
+      this.title.textContent=ui("ui-001");
+      this.help.textContent=ui("ui-002");
       this.state={snake:[{x:7,y:7},{x:6,y:7},{x:5,y:7}],dir:{x:0,y:0},next:{x:0,y:0},food:{x:13,y:7},score:0,over:false,forced:false,message:"",ticks:0};
-      this.status.textContent="НАЖМИ СТРЕЛКУ, ЧТОБЫ НАЧАТЬ";
+      this.status.textContent=ui("ui-003");
       this.drawSnake();this.timer=setInterval(()=>this.tickSnake(),145);
     }else if(mode==="tetris"){
-      this.title.textContent="АРКАДА // TETRIS.EXE";
-      this.help.textContent="← → — ДВИЖЕНИЕ · ↑ — ПОВОРОТ · SPACE — СБРОСИТЬ · G — ВНЕ ПРАВИЛ";
+      this.title.textContent=ui("ui-004");
+      this.help.textContent=ui("ui-005");
       this.state={board:Array.from({length:16},()=>Array(10).fill(0)),piece:null,over:false,glitched:false,lines:0,last:performance.now(),drop:560};
-      this.spawnPiece();this.status.textContent="СИСТЕМА СЧИТАЕТ ПОЛЕ ЗАМКНУТЫМ";
+      this.spawnPiece();this.status.textContent=ui("ui-006");
       this.drawTetris();this.timer=setInterval(()=>this.tickTetris(),90);
     }else if(mode==="dialup"){
       this.title.textContent="MODEM // COM1 // 56K";
@@ -77,10 +80,10 @@ export class ArcadePanel{
       this.status.textContent="WELCOME // VISITOR 000042";
       this.drawHomepage();
     }else{
-      this.title.textContent="СИСТЕМНЫЙ ТЕРМИНАЛ // 04";
-      this.help.textContent="ВВЕДИТЕ УКАЗАННУЮ КОМАНДУ · ESC — ВЫХОД";
+      this.title.textContent=ui("ui-007");
+      this.help.textContent=ui("ui-008");
       this.state={fired:false};
-      this.status.textContent="ВВЕДИТЕ: 4";
+      this.status.textContent=ui("ui-009");
       this.drawTerminal();
     }
   }
@@ -130,11 +133,13 @@ export class ArcadePanel{
   pressTerminalDigit(digit){
     if(!this.isOpen||this.mode!=="terminal"||this.state.fired||!/^[0-9]$/.test(digit))return;
     if(digit!=="4"){
-      this.onCue?.("key");this.status.textContent="ВВЕДЕНО: "+digit+" · ОЖИДАЕТСЯ: 4";return;
+      this.onCue?.("key");
+     const promptId=({"1":"ui-027","2":"ui-028","3":"ui-029","5":"ui-030","6":"ui-031","7":"ui-032","8":"ui-033","9":"ui-034","0":"ui-035"})[digit];
+     this.status.textContent=ui(promptId);return;
     }
     this.state.fired=true;this.keypad.hidden=true;
     if(this.onTerminalPress)this.onTerminalPress();
-    this.status.textContent="ГОТОВО · ПОТЕРЯНО: 1 ЗАПИСЬ";this.drawTerminalResult();
+    this.status.textContent=ui("ui-010");this.drawTerminalResult();
     this.pendingTimeout=setTimeout(()=>this.close(true),3800);
   }
   close(success=false){
@@ -149,7 +154,7 @@ export class ArcadePanel{
     if(this.state.over)return;
     this.state.over=true;this.state.completed=success;
     clearInterval(this.timer);this.timer=0;
-    this.status.textContent=message+" · ENTER";
+    this.status.textContent=message===ui("ui-013")?ui("ui-036"):message+" · ENTER";
     this.onCue?.("glitch");this.drawEnd(message);
   }
   drawEnd(message){
@@ -164,7 +169,7 @@ export class ArcadePanel{
     }
     if(line)lines.push(line);
     lines.forEach((text,i)=>c.fillText(text,w/2,h/2-18+(i-(lines.length-1)/2)*27,w-70));
-    c.fillStyle="#54ff91";c.font="13px monospace";c.fillText("ENTER — ПРОДОЛЖИТЬ",w/2,h/2+34);
+    c.fillStyle="#54ff91";c.font="13px monospace";c.fillText(ui("ui-011"),w/2,h/2+34);
   }
   drawGrid(){
     const c=this.ctx,w=this.canvas.width,h=this.canvas.height;
@@ -179,7 +184,7 @@ export class ArcadePanel{
     c.fillStyle="#00e84a";
     s.snake.forEach((p,i)=>{c.fillStyle=i===0?"#b5ffc9":"#00b84a";c.fillRect(ox+p.x*cell+2,oy+p.y*cell+2,cell-4,cell-4);});
     c.fillStyle="#72ff9a";c.fillRect(ox+s.food.x*cell+6,oy+s.food.y*cell+6,cell-12,cell-12);
-    c.fillStyle="#087a2b";c.font="12px monospace";c.textAlign="left";c.fillText("ЗНАКИ: "+s.score,18,350);
+    c.fillStyle="#087a2b";c.font="12px monospace";c.textAlign="left";c.fillText(ui("ui-012").replace("[число очков]",String(s.score)),18,350);
   }
   tickSnake(){
     const s=this.state;if(!s||s.over)return;
@@ -191,7 +196,7 @@ export class ArcadePanel{
     }
     s.ticks++;
     if(s.ticks>=82){
-      this.finish("СБОЙ // ЗМЕЙКА ПРОВАЛИЛАСЬ СКВОЗЬ СТЕНУ",true);
+      this.finish(ui("ui-013"),true);
       return;
     }
     const head={x:s.snake[0].x+s.dir.x,y:s.snake[0].y+s.dir.y};
@@ -214,7 +219,7 @@ export class ArcadePanel{
     const s=this.state;
     const shape=SHAPES[Math.floor(Math.random()*SHAPES.length)].map(r=>r.slice());
     s.piece={matrix:shape,x:3,y:0};
-    if(this.collides(shape,3,0)){s.over=true;s.completed=false;this.status.textContent="ПОЛЕ ЗАКРЫТО · G — ВНЕ ПРАВИЛ";}
+    if(this.collides(shape,3,0)){s.over=true;s.completed=false;this.status.textContent=ui("ui-014");}
   }
   collides(matrix,px,py){
     const b=this.state.board;
@@ -255,7 +260,7 @@ export class ArcadePanel{
     s.glitched=true;s.over=true;s.completed=true;this.onCue?.("glitch");
     clearInterval(this.timer);this.timer=0;
     s.piece.x=-1;
-    this.status.textContent="ГРАНИЦЫ ПОЛЯ БОЛЬШЕ НЕ СУЩЕСТВУЮТ";
+    this.status.textContent=ui("ui-015");
     this.drawTetris();
     this.pendingTimeout=setTimeout(()=>{this.pendingTimeout=0;if(this.isOpen)this.drawEnd("ГРАНИЦЫ ОТКЛЮЧЕНЫ");},650);
   }
@@ -270,8 +275,8 @@ export class ArcadePanel{
     const block=(x,y,color="#00e84a")=>{c.fillStyle=color;c.fillRect(ox+x*cell+2,oy+y*cell+2,cell-4,cell-4);};
     s.board.forEach((row,y)=>row.forEach((v,x)=>{if(v)block(x,y,"#087a2b");}));
     if(s.piece)s.piece.matrix.forEach((row,y)=>row.forEach((v,x)=>{if(v&&s.piece.x+x>=0&&s.piece.x+x<10)block(s.piece.x+x,s.piece.y+y,"#72ff9a");}));
-    c.fillStyle="#00e84a";c.font="14px monospace";c.textAlign="left";c.fillText("LINES "+s.lines,18,52);
-    c.fillStyle="#087a2b";c.fillText("G = GLITCH",18,78);
+    c.fillStyle="#00e84a";c.font="14px monospace";c.textAlign="left";c.fillText(ui("ui-017").replace("[число линий]",String(s.lines)),18,52);
+    c.fillStyle="#087a2b";c.fillText(ui("ui-018"),18,78);
     if(s.glitched){c.strokeStyle="#72ff9a";c.lineWidth=3;c.strokeRect(ox-12,oy-12,10*cell+24,16*cell+24);}
   }
   handleInternetKey(e){
@@ -499,18 +504,18 @@ export class ArcadePanel{
     const c=this.ctx,w=this.canvas.width,h=this.canvas.height;
     c.fillStyle="#000";c.fillRect(0,0,w,h);
     c.strokeStyle="#087a2b";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
-    c.fillStyle="#087a2b";c.font="14px monospace";c.textAlign="left";c.fillText("SYSTEM INPUT // NODE 04",36,58);
-    c.fillStyle="#72ff9a";c.font="bold 48px monospace";c.textAlign="center";c.fillText("4",w/2,h*.29);
-    c.fillStyle="#00e84a";c.font="13px monospace";c.fillText("ВВЕДИТЕ КОМАНДУ",w/2,h*.38);
+    c.fillStyle="#087a2b";c.font="14px monospace";c.textAlign="left";c.fillText(ui("ui-019"),36,58);
+    c.fillStyle="#72ff9a";c.font="bold 48px monospace";c.textAlign="center";c.fillText(ui("ui-020"),w/2,h*.29);
+    c.fillStyle="#00e84a";c.font="13px monospace";c.fillText(ui("ui-021"),w/2,h*.38);
   }
   drawTerminalResult(){
     const c=this.ctx,w=this.canvas.width,h=this.canvas.height;
     c.fillStyle="#000";c.fillRect(0,0,w,h);
     c.strokeStyle="#087a2b";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
-    c.fillStyle="#087a2b";c.font="13px monospace";c.textAlign="left";c.fillText("SYSTEM PROCESS // NODE 04",36,58);
-    c.fillStyle="#72ff9a";c.textAlign="center";c.font="bold 24px monospace";c.fillText("ОБРАБОТКА…",w/2,h/2-62);
-    c.fillStyle="#00e84a";c.font="bold 20px monospace";c.fillText("ГОТОВО.",w/2,h/2-20);
-    c.font="15px monospace";c.fillText("ПОТЕРЯНО: 1 ЗАПИСЬ.",w/2,h/2+28);
-    c.fillText("КАКАЯ — НЕ УКАЗАНО.",w/2,h/2+58);
+    c.fillStyle="#087a2b";c.font="13px monospace";c.textAlign="left";c.fillText(ui("ui-022"),36,58);
+    c.fillStyle="#72ff9a";c.textAlign="center";c.font="bold 24px monospace";c.fillText(ui("ui-023"),w/2,h/2-62);
+    c.fillStyle="#00e84a";c.font="bold 20px monospace";c.fillText(ui("ui-024"),w/2,h/2-20);
+    c.font="15px monospace";c.fillText(ui("ui-025"),w/2,h/2+28);
+    c.fillText(ui("ui-026"),w/2,h/2+58);
   }
 }

@@ -9,6 +9,17 @@ WASD moves; mouse looks; arrows move/turn without mouse capture.
 E interacts. Enter reveals/closes text; Esc closes it. Snake uses arrows;
 Tetris uses arrows, Space and G. The existing Snake and Tetris stations are explicitly presented as a Java Applet and Flash Player 6 browser games; their mechanics are unchanged. The terminal accepts 4.
 
+
+## Main menu and audio
+
+The game opens on a title screen. Start enters the world; Esc opens the pause menu.
+The options screen has independent MUSIC, ENVIRONMENT and ADA VOICE sliders.
+Levels are saved in localStorage and restored on the next visit. The background
+track loops; Ada's eleven main dialogue recordings are selected by stable
+dialogue ID in media.json. Her two occasional repeat lines remain text-only.
+The environment channel controls the existing spatial ambience, footsteps and
+interaction sounds. Music is ducked while Ada speaks.
+
 ## The world
 
 13 rooms form the original Jack/Ada story route: the apartment, the archive,
@@ -64,10 +75,10 @@ input, ducks room ambience during reading, and suspends in a hidden tab.
 
 ## Regression
 
-node tests/run.mjs walks the real collision geometry through all 17 rooms, opens the
+node tests/run.mjs checks the menu and mixer, walks the real collision geometry through all 17 rooms, opens the
 optional Internet branch, operates the modem/LAN/IP/BBS/homepage interactions,
 returns to the yard, then completes the original story and checks both final
-doors. It also compares all original dialogue data with the STORY 6 fixture.
+doors. It also verifies every implemented narrative block against the supplied corrected Russian text and checks the eleven Ada voice IDs.
 DOM/WebGL stand-ins make that test portable; real rendering/audio still require
 a browser check.
 

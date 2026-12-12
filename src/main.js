@@ -1,22 +1,24 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=oldweb1";
-import { createPlayer, updatePlayer } from "./player.js?v=oldweb1";
-import { MatrixRenderer } from "./renderer.js?v=oldweb1";
-import { NoteReader } from "./interaction.js?v=oldweb1";
-import { ArcadePanel } from "./arcade.js?v=oldweb1";
-import { Soundscape } from "./audio.js?v=oldweb1";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=menu1";
+import { createPlayer, updatePlayer } from "./player.js?v=menu1";
+import { MatrixRenderer } from "./renderer.js?v=menu1";
+import { NoteReader } from "./interaction.js?v=menu1";
+import { ArcadePanel } from "./arcade.js?v=menu1";
+import { Soundscape } from "./audio.js?v=menu1";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=oldweb1";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=menu1";
+import { STORY_TEXT } from "./story-text.js?v=menu1";
 
 const canvas=document.getElementById("world");
 const player=createPlayer();
 let renderer;
 try{renderer=new MatrixRenderer(canvas,MAP);}
-catch(error){document.body.textContent="Не удалось запустить 3D: "+error.message;throw error;}
+catch(error){const isWebGL=/webgl/i.test(error.message);const message=STORY_TEXT.find(x=>x.id===(isWebGL?"error-02":"error-01"))?.body||"Не удалось запустить 3D: [сообщение об ошибке]";document.body.textContent=message.replace("[сообщение об ошибке]",error.message);throw error;}
 
 const reader=new NoteReader();
 const arcade=new ArcadePanel();
 const sound=new Soundscape();
 sound.loadMedia("./media.json");
+reader.onClose=()=>sound.stopVoice();
 arcade.onTerminalPress=()=>sound.cue("terminal");
 arcade.onCue=name=>sound.cue(name);
 const txt=(...lines)=>lines.join("\n");
@@ -174,6 +176,48 @@ const notes={
 
 progress.adaDialogue=notes.adaFirst;
 
+const menuOverlay=document.getElementById("menuOverlay");
+const menuMainScreen=document.getElementById("menuMainScreen");
+const menuSettingsScreen=document.getElementById("menuSettingsScreen");
+const menuStartButton=document.getElementById("menuStart");
+const menuSettingsButton=document.getElementById("menuSettings");
+const menuSettingsBack=document.getElementById("menuSettingsBack");
+const volumeControls={music:document.getElementById("musicVolume"),ambience:document.getElementById("ambienceVolume"),voice:document.getElementById("voiceVolume")};
+const volumeOutputs={music:document.getElementById("musicVolumeValue"),ambience:document.getElementById("ambienceVolumeValue"),voice:document.getElementById("voiceVolumeValue")};
+let gameStarted=false,menuOpen=true;
+function paintVolumeControls(){
+ const values=sound.getVolumes();
+ for(const key of Object.keys(volumeControls)){
+  volumeControls[key].value=String(Math.round(values[key]*100));
+  volumeOutputs[key].textContent=Math.round(values[key]*100)+"%";
+ }
+}
+function showMenu(){
+ menuOpen=true;menuOverlay.hidden=false;menuMainScreen.hidden=false;menuSettingsScreen.hidden=true;
+ menuStartButton.textContent=gameStarted?"ПРОДОЛЖИТЬ":"НАЧАТЬ ИГРУ";
+ document.body.classList.add("menu-open");
+ pressed.clear();mouseDelta=0;mouseDeltaY=0;
+ if(document.pointerLockElement===canvas)document.exitPointerLock();
+ paintVolumeControls();
+}
+function resumeGame(playAudio=true){
+ if(!gameStarted)return;
+ menuOpen=false;menuOverlay.hidden=true;document.body.classList.remove("menu-open");
+ if(playAudio){sound.startAmbient();sound.startMusic();}
+ canvas.requestPointerLock?.();
+}
+function beginGame(playAudio=true){gameStarted=true;resumeGame(playAudio);}
+menuStartButton.addEventListener("click",()=>beginGame(true));
+menuSettingsButton.addEventListener("click",()=>{menuMainScreen.hidden=true;menuSettingsScreen.hidden=false;paintVolumeControls();});
+menuSettingsBack.addEventListener("click",()=>{menuSettingsScreen.hidden=true;menuMainScreen.hidden=false;});
+for(const key of Object.keys(volumeControls)){
+ volumeControls[key].addEventListener("input",()=>{
+  const values=sound.getVolumes();values[key]=Number(volumeControls[key].value)/100;
+  sound.setVolumes(values);volumeOutputs[key].textContent=volumeControls[key].value+"%";
+ });
+}
+paintVolumeControls();
+
 // Optional Old Internet chapter. These are Jack's silent memories, separate
 // from Alice's approved main-story fixture and never sent to the voice player.
 const webNotes={
@@ -215,6 +259,19 @@ const webNotes={
   "Просто там было её сообщение."
  )}
 };
+
+const storyTextById=new Map(STORY_TEXT.map(block=>[block.id,block]));
+function applyStoryText(value){
+ if(!value||typeof value!=="object")return;
+ if(typeof value.id==="string"){
+  const source=storyTextById.get(value.id);
+  if(source){value.title=source.title;value.body=source.body;}
+ }
+ if(Array.isArray(value)){for(const item of value)applyStoryText(item);}
+ else for(const child of Object.values(value))if(child&&typeof child==="object")applyStoryText(child);
+}
+applyStoryText(notes);
+applyStoryText(webNotes);
 
 const lastWords=txt(
  "ада.",
@@ -314,9 +371,10 @@ function endGame(choice){
  if(progress.ending)return;
  progress.ending=choice;
  const overlay=document.getElementById("endingOverlay");
- document.getElementById("endingMark").textContent="DEAD NODE";
- document.getElementById("endingTitle").textContent="DEAD NODE";
- document.getElementById("endingText").textContent=lastWords+"\n\n"+endingWords[choice];
+ document.getElementById("endingMark").textContent=storyTextById.get("ui-044")?.body||"DEAD NODE";
+ document.getElementById("endingTitle").textContent=storyTextById.get("ui-044")?.body||"DEAD NODE";
+ const endingBlock=storyTextById.get(choice==="life"?"ending-life":"ending-stay");
+  document.getElementById("endingText").textContent=endingBlock?.body||lastWords+"\n\n"+endingWords[choice];
  document.getElementById("endingFooter").hidden=true;
  overlay.hidden=false;
  if(choice==="life")sound.cue("exit");
@@ -325,7 +383,7 @@ function endGame(choice){
 }
 
 function available(target){
- if(progress.ending||performance.now()<shiftingUntil)return false;
+ if(!gameStarted||menuOpen||progress.ending||performance.now()<shiftingUntil)return false;
  switch(target.type){
   case "ada":return NOTES[0].visible!==false&&!echoPhase&&(progress.adaAvailable||progress.metAda);
   case "thought1":return progress.metAda&&!progress.note1Read;
@@ -531,7 +589,7 @@ function updateCorridorEcho(dt){
 
 let noDoorEnteredAt=0,noDoorWait=0,lastNoDoorX=null,lastNoDoorY=null;
 function updateStoryTriggers(dt,now){
- if(reader.isOpen||arcade.isOpen||progress.ending||now<shiftingUntil)return;
+ if(!gameStarted||menuOpen||reader.isOpen||arcade.isOpen||progress.ending||now<shiftingUntil)return;
  if(pendingAda){const next=pendingAda;pendingAda=null;setAdaNearPlayer(next);}
  updateCorridorEcho(dt);
  if(reader.isOpen||now<shiftingUntil)return;
@@ -561,11 +619,14 @@ const pressed=new Set();
 const movementKeys=new Set(["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"]);
 window.addEventListener("resize",()=>renderer.resize());
 window.addEventListener("keydown",event=>{
- if(!progress.ending)sound.startAmbient();
  if(event.repeat&&(event.code==="KeyE"||event.code==="Enter"||event.code==="Space"||event.code==="Escape"))return;
- if(performance.now()<shiftingUntil&&!reader.isOpen&&!arcade.isOpen){event.preventDefault();return;}
- if(arcade.handleKey(event))return;
- if(movementKeys.has(event.code))event.preventDefault();
+ if(menuOpen){
+  if(event.code==="Escape"&&gameStarted){
+   if(!menuSettingsScreen.hidden){menuSettingsScreen.hidden=true;menuMainScreen.hidden=false;}
+   else resumeGame();
+  }
+  event.preventDefault();return;
+ }
  if(reader.isOpen){
   if(event.code==="Escape"){reader.close();return;}
   if(event.code==="Enter"||event.code==="Space"){
@@ -574,6 +635,11 @@ window.addEventListener("keydown",event=>{
   }
   return;
  }
+ if(arcade.handleKey(event))return;
+ if(event.code==="Escape"&&gameStarted&&!progress.ending){event.preventDefault();showMenu();return;}
+ if(!progress.ending&&gameStarted)sound.startAmbient();
+ if(performance.now()<shiftingUntil&&!reader.isOpen&&!arcade.isOpen){event.preventDefault();return;}
+ if(movementKeys.has(event.code))event.preventDefault();
  if(event.code==="KeyE"){
   const target=findNearbyTarget();
   if(target){pressed.clear();openInteraction(target);}
@@ -586,11 +652,11 @@ window.addEventListener("blur",()=>{pressed.clear();mouseDelta=0;mouseDeltaY=0;}
 document.addEventListener("visibilitychange",()=>{pressed.clear();mouseDelta=0;mouseDeltaY=0;sound.focus(!document.hidden);});
 document.addEventListener("pointerlockchange",()=>{pressed.clear();mouseDelta=0;mouseDeltaY=0;});
 canvas.addEventListener("click",()=>{
- if(!progress.ending)sound.startAmbient();
- if(!reader.isOpen&&!arcade.isOpen&&!progress.ending&&document.pointerLockElement!==canvas)canvas.requestPointerLock?.();
+ if(gameStarted&&!menuOpen&&!progress.ending)sound.startAmbient();
+ if(gameStarted&&!menuOpen&&!reader.isOpen&&!arcade.isOpen&&!progress.ending&&document.pointerLockElement!==canvas)canvas.requestPointerLock?.();
 });
 document.addEventListener("mousemove",event=>{
- if(document.pointerLockElement===canvas&&!reader.isOpen&&!arcade.isOpen){mouseDelta+=event.movementX;mouseDeltaY+=event.movementY;}
+ if(gameStarted&&!menuOpen&&document.pointerLockElement===canvas&&!reader.isOpen&&!arcade.isOpen){mouseDelta+=event.movementX;mouseDeltaY+=event.movementY;}
 });
 function getInput(){
  const forward=Number(pressed.has("KeyW")||pressed.has("ArrowUp"))-Number(pressed.has("KeyS")||pressed.has("ArrowDown"));
@@ -618,11 +684,11 @@ function findNearbyTarget(){
 function frame(now){
  const deltaTime=Math.min((now-previousTime)/1000,.05);previousTime=now;
  const before={x:player.x,y:player.y};
- const inWorld=!reader.isOpen&&!arcade.isOpen&&!progress.ending&&now>=shiftingUntil;
+ const inWorld=gameStarted&&!menuOpen&&!reader.isOpen&&!arcade.isOpen&&!progress.ending&&now>=shiftingUntil;
  if(inWorld)updatePlayer(player,getInput(),deltaTime,isSolid);
  sound.update(player,Math.hypot(player.x-before.x,player.y-before.y),deltaTime,inWorld,progress,locationAt(player.x,player.y));
  updateStoryTriggers(deltaTime,now);
- if(!reader.isOpen&&!arcade.isOpen&&!progress.ending){
+ if(gameStarted&&!menuOpen&&!reader.isOpen&&!arcade.isOpen&&!progress.ending){
   nearbyTarget=findNearbyTarget();reader.setHint(nearbyTarget);
  }else{nearbyTarget=null;reader.setHint(null);}
  mouseDelta=0;mouseDeltaY=0;
@@ -633,4 +699,4 @@ function frame(now){
 requestAnimationFrame(frame);
 
 // Module exports for the offline traversal regression; no browser debug globals.
-export { player, progress, notes, webNotes, reader, arcade, available, openInteraction, updateStoryTriggers, findNearbyTarget };
+export { player, progress, notes, webNotes, reader, arcade, available, openInteraction, updateStoryTriggers, findNearbyTarget, sound, beginGame, showMenu };

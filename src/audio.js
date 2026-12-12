@@ -1,5 +1,4 @@
-import { ANCHORS, PLACEMENTS } from "./world.js?v=oldweb1";
-// Downloaded CC0 recordings; provenance and pack licences: assets/audio/.
+import { ANCHORS, PLACEMENTS } from "./world.js?v=menu1";
 const names={
  key:['natural-typing'],medical:[],ring:['natural-phone'],receiver:['natural-receiver'],
  'arcade-move':['natural-typing'],'arcade-lock':['natural-typing'],'arcade-line':[],
@@ -21,11 +20,47 @@ export class Soundscape{
   this.encoded=new Map();this.lastPlayed=new Map();this.variants=new Map();this.active=new Set();
   this.sources=null;this.media={};this.mood='neutral';this.ended=false;this.footDistance=0;
   this.listener={x:0,y:0,angle:0};this.nextRing=0;this.nextPulse=0;this.quietUntil=0;
+  this.volumes={music:.32,ambience:.65,voice:.85};this.hasSavedVolumes=false;this.musicStarted=false;
+  try{
+   const saved=JSON.parse(localStorage.getItem('dead-node-audio-v1')||'null');
+   if(saved&&typeof saved==='object'){this.volumes={...this.volumes,...this.clampVolumes(saved)};this.hasSavedVolumes=true;}
+  }catch(_){}
+ }
+ clampVolumes(values={}){
+  const clamp=v=>Math.max(0,Math.min(1,Number.isFinite(Number(v))?Number(v):0));
+  return {music:clamp(values.music??this.volumes.music),ambience:clamp(values.ambience??this.volumes.ambience),voice:clamp(values.voice??this.volumes.voice)};
+ }
+ getVolumes(){return {...this.volumes};}
+ setVolumes(values,{persist=true}={}){
+  this.volumes=this.clampVolumes(values);
+  if(this.master&&this.ctx)this.master.gain.setTargetAtTime(this.volumes.ambience,this.ctx.currentTime,.06);
+  if(this.voice)this.voice.volume=this.volumes.voice;
+  this.applyMusicVolume();
+  if(persist){
+   try{localStorage.setItem('dead-node-audio-v1',JSON.stringify(this.volumes));this.hasSavedVolumes=true;}catch(_){}
+  }
+  return this.getVolumes();
+ }
+ applyMusicVolume(){
+  if(this.music)this.music.volume=this.volumes.music*(this.voice&&!this.voice.paused?.42:1);
  }
  async loadMedia(url){
   try{const r=await fetch(url);if(r.ok)this.media=await r.json();}catch(_){this.media={};}
-  // Fetch ahead of the first gesture. AudioContext is still created only by input.
+  if(!this.hasSavedVolumes)this.setVolumes({
+   music:this.media.musicVolume??.32,ambience:this.media.ambienceVolume??.65,voice:this.media.voiceVolume??.85
+  },{persist:false});
+  if(this.musicStarted&&!this.music)this.startMusic();
   for(const name of SAMPLE_FILES)this.fetchSample(name);
+  return this.media;
+ }
+ startMusic(){
+  this.musicStarted=true;
+  if(!this.music){
+   const src=typeof this.media.music==='string'?this.media.music:'./assets/audio/mainthem.mp3';
+   this.music=new Audio(src);this.music.loop=true;this.music.preload='auto';
+  }
+  this.applyMusicVolume();
+  this.music.play().catch(error=>console.warn('Background music could not start:',error.message));
  }
  fetchSample(name){
   if(!this.encoded.has(name)){
@@ -46,7 +81,7 @@ export class Soundscape{
   try{
    if(!this.ctx){
     const Context=window.AudioContext||window.webkitAudioContext;if(!Context)return false;
-    this.ctx=new Context();this.master=this.ctx.createGain();this.master.gain.value=.65;this.master.connect(this.ctx.destination);
+    this.ctx=new Context();this.master=this.ctx.createGain();this.master.gain.value=this.volumes.ambience;this.master.connect(this.ctx.destination);
     this.ready=Promise.allSettled(SAMPLE_FILES.map(name=>this.loadSample(name)));
    }
    if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});
@@ -119,10 +154,8 @@ export class Soundscape{
     def.voice=this.play(def.sample,{target:def,volume:0,loop:true});
    if(def.voice)def.voice.gain.gain.setTargetAtTime(playing&&t>=this.quietUntil&&def.room===room?def.volume*(inWorld?1:.22):0,t,.45);
   }
-  if(playing&&!this.music&&typeof this.media.music==='string'){
-   this.music=new Audio(this.media.music);this.music.loop=true;this.music.play().catch(()=>{});
-  }
-  if(this.music)this.music.volume=Math.max(0,Math.min(1,this.media.musicVolume??.32))*(this.voice?.paused===false?.4:1);
+  if(playing&&this.musicStarted&&!this.music)this.startMusic();
+  this.applyMusicVolume();
   if(!playing)return;
   if(inWorld&&travel>0){
    this.footDistance+=travel;
@@ -132,7 +165,6 @@ export class Soundscape{
     this.play(surface,{volume:t<this.quietUntil?.065:room==='rain'?.17:.13,rate:.96+Math.random()*.08});
    }
   }
-
   const phone=room==='apartment'?(progress.note8Read&&!progress.note9Read?ANCHORS.phone:progress.note6Read&&!progress.note7Read?ANCHORS.phone:null):room==='final'&&!progress.note15Read?ANCHORS.finalphone:null;
   const recalling=room==='apartment'&&progress.note8Read&&!progress.note9Read;
   if(inWorld&&phone&&(recalling||t>=this.quietUntil)&&t>=this.nextRing){this.nextRing=t+8;this.cue('ring',phone,{priority:recalling});}
@@ -150,16 +182,23 @@ export class Soundscape{
  setMood(mood){this.mood=mood;}
  playVoice(id){
   this.stopVoice();const url=this.media.voices?.[id];
-  if(typeof url==='string'){this.voice=new Audio(url);this.voice.volume=.85;this.voice.play().catch(()=>{});}
+  if(typeof url==='string'){
+   this.voice=new Audio(url);this.voice.preload='auto';this.voice.volume=this.volumes.voice;
+   this.voice.addEventListener?.('ended',()=>this.applyMusicVolume());
+   this.voice.play().catch(error=>console.warn('Ada voice could not start:',error.message));
+   this.applyMusicVolume();
+  }
  }
- stopVoice(){if(this.voice){this.voice.pause();this.voice=null;}}
+ stopVoice(){
+  if(this.voice){this.voice.pause();this.voice.currentTime=0;this.voice=null;this.applyMusicVolume();}
+ }
  focus(active){
   if(!this.ctx)return;
   if(!active){this.ctx.suspend();this.music?.pause();this.voice?.pause();}
-  else{this.ctx.resume().catch(()=>{});if(!this.ended)this.music?.play().catch(()=>{});this.voice?.play().catch(()=>{});}
+  else{this.ctx.resume().catch(()=>{});if(!this.ended&&this.musicStarted)this.music?.play().catch(()=>{});this.voice?.play().catch(()=>{});}
  }
  silence(){
   if(!this.ctx)return;
-  this.ended=true;this.master.gain.setTargetAtTime(0,this.ctx.currentTime,.25);this.music?.pause();this.stopVoice();
+  this.ended=true;this.master.gain.setTargetAtTime(0,this.ctx.currentTime,.25);this.musicStarted=false;this.music?.pause();this.stopVoice();
  }
 }

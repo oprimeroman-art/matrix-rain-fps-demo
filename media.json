@@ -1,5 +1,19 @@
 {
-  "music": null,
+  "music": "./assets/audio/mainthem.mp3",
   "musicVolume": 0.32,
-  "voices": {}
+  "ambienceVolume": 0.65,
+  "voiceVolume": 0.85,
+  "voices": {
+    "ada-first-dialogue": "./assets/audio/ada/a1.mp3",
+    "ada-snake-dialogue": "./assets/audio/ada/a2.mp3",
+    "ada-cheat-dialogue": "./assets/audio/ada/a3.mp3",
+    "ada-middle-dialogue": "./assets/audio/ada/a4.mp3",
+    "ada-february-dialogue": "./assets/audio/ada/a5.mp3",
+    "ada-diagnosis-dialogue": "./assets/audio/ada/a6.mp3",
+    "ada-terminal-dialogue": "./assets/audio/ada/a7.mp3",
+    "ada-corridor-echo": "./assets/audio/ada/a8.mp3",
+    "ada-doorless-dialogue": "./assets/audio/ada/a9.mp3",
+    "ada-final-dialogue": "./assets/audio/ada/a10.mp3",
+    "ada-ending-dialogue": "./assets/audio/ada/a11.mp3"
+  }
 }

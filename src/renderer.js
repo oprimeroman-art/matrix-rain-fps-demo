@@ -1,4 +1,7 @@
-import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=oldweb1";
+import { STORY_TEXT } from "./story-text.js?v=menu1";
+const UI_TEXT=new Map(STORY_TEXT.map(x=>[x.id,x.body]));
+const ui=id=>UI_TEXT.get(id)||"";
+import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=menu1";
 import { ECHO_VERTEX_COUNT, ECHO_INDEX_COUNT, ECHO_POSITION_SCALE, ECHO_UV_SCALE, ECHO_MESH_DATA } from "./echo-human.js";
 
 // One metric coordinate system, one perspective projection, real depth testing.
@@ -295,7 +298,7 @@ export class MatrixRenderer{
     this.labels=document.createElement("canvas");this.labels.width=1024;this.labels.height=832;
     const labels=this.labels.getContext("2d");labels.fillStyle="#000";labels.fillRect(0,0,1024,704);
     labels.font="bold 42px monospace";labels.textAlign="center";labels.textBaseline="middle";labels.fillStyle="#00e84a";
-    const atlas=["ВЕРНУТЬСЯ К ЖИЗНИ","ОСТАТЬСЯ С АДОЙ","UNDER CONSTRUCTION","56K DIAL-UP","LOCAL NETWORK","ROUTE TABLE","PERSONAL HOME","GUESTBOOK","404 NOT FOUND","BBS / IRC","BACK","JAVA APPLET","FLASH PLAYER 6"];
+    const atlas=[ui("ui-040"),ui("ui-041"),"UNDER CONSTRUCTION","56K DIAL-UP","LOCAL NETWORK","ROUTE TABLE","PERSONAL HOME","GUESTBOOK","404 NOT FOUND","BBS / IRC","BACK","JAVA APPLET","FLASH PLAYER 6"];
     atlas.forEach((label,i)=>labels.fillText(label,512,i*64+32,960));
     this.labelTex=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.labelTex);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);

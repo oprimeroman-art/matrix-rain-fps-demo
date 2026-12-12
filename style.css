@@ -165,3 +165,40 @@ body.space-change::after{opacity:1;transition:none}
 #terminalKeypad button{appearance:none;min-width:0;min-height:0;border:1px solid #087a2b;background:#000;color:#72ff9a;font:clamp(15px,3vh,25px)/1 Consolas,monospace;cursor:pointer;padding:0;transition:border-color .12s,background .12s}
 #terminalKeypad button:hover,#terminalKeypad button:focus-visible{outline:1px solid #00e84a;outline-offset:2px;background:#06210d;border-color:#00e84a}
 #terminalKeypad button:active{background:#087a2b;color:#000}
+
+
+/* Main menu and pause/settings screen. */
+#menuOverlay[hidden],#menuMainScreen[hidden],#menuSettingsScreen[hidden]{display:none}
+#menuOverlay{
+ position:fixed;inset:0;z-index:40;display:grid;place-items:center;
+ padding:22px;background:rgba(0,0,0,.985);color:var(--green);cursor:default;
+}
+.menuFrame{
+ width:min(520px,92vw);padding:clamp(24px,5vw,48px);
+ border:1px solid #087a2b;background:#000;
+ box-shadow:0 0 42px rgba(0,220,70,.10),inset 0 0 36px rgba(0,120,40,.07);
+}
+.menuEyebrow{color:#087a2b;font-size:10px;letter-spacing:3px;margin-bottom:26px}
+.menuTitle{margin:0;color:#72ff9a;font-size:clamp(38px,8vw,64px);font-weight:400;letter-spacing:clamp(3px,1vw,8px);text-shadow:0 0 18px rgba(0,232,74,.24)}
+.menuSubtitle{margin:10px 0 42px;color:#087a2b;font-size:11px;letter-spacing:5px}
+.menuScreen{display:grid;gap:12px}
+.menuButton{
+ appearance:none;width:100%;min-height:48px;padding:13px 18px;
+ border:1px solid #075a24;background:#000;color:#72ff9a;
+ font:12px/1.2 Consolas,"Courier New",monospace;letter-spacing:3px;
+ cursor:pointer;text-align:center;transition:background .12s,border-color .12s,color .12s;
+}
+.menuButton:hover,.menuButton:focus-visible{outline:1px solid #00e84a;outline-offset:3px;border-color:#00e84a;background:#04180a}
+.menuButton:active{background:#087a2b;color:#000}
+.menuButtonPrimary{border-color:#00b83b;background:#031007}
+.menuFootnote{margin-top:24px;color:#075a24;font-size:9px;line-height:1.8;letter-spacing:1.5px;text-align:center}
+.menuSectionTitle{margin:0 0 14px;color:#00e84a;font-size:11px;letter-spacing:3px}
+.volumeControl{display:grid;grid-template-columns:1fr auto;gap:10px 18px;align-items:center;padding:12px 0;border-bottom:1px solid #063b1a;color:#72ff9a;font-size:10px;letter-spacing:2px}
+.volumeControl output{color:#087a2b;font-variant-numeric:tabular-nums}
+.volumeControl input{grid-column:1/-1;width:100%;margin:2px 0 0;accent-color:#00e84a;cursor:pointer}
+#menuSettingsScreen .menuButton{margin-top:14px}
+@media(max-width:520px){
+ .menuFrame{padding:24px 20px}
+ .menuSubtitle{margin-bottom:30px}
+ .menuFootnote{font-size:8px;letter-spacing:1px}
+}

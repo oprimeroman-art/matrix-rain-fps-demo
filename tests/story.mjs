@@ -10,17 +10,34 @@ globalThis.clearInterval=globalThis.clearTimeout;
 function advance(ms){const end=clock+ms;let count=0;while(true){let chosen=null;for(const [id,t] of timers)if(t.at<=end&&(!chosen||t.at<chosen[1].at))chosen=[id,t];if(!chosen)break;const [id,t]=chosen;clock=t.at;if(t.once)timers.delete(id);else t.at+=t.ms;t.fn();assert(++count<10000);}clock=end;}
 const noop=()=>{},ctx=new Proxy({measureText:s=>({width:s.length*10})},{get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)});
 const gl=new Proxy({COMPILE_STATUS:1,LINK_STATUS:2,getShaderParameter:()=>true,getProgramParameter:()=>true,getAttribLocation:()=>1,getUniformLocation:()=>1,createBuffer:()=>({}),createTexture:()=>({}),createShader:()=>({}),createProgram:()=>({})},{get:(o,k)=>o[k]??noop});
-const nodes=new Map();function node(id){if(!nodes.has(id))nodes.set(id,{id,hidden:true,dataset:{},textContent:'',width:512,height:512,offsetWidth:1,parentElement:{scrollTop:0},classList:{add:noop,remove:noop},getContext:k=>k==='webgl'?gl:ctx,addEventListener:noop});return nodes.get(id);}
+const nodes=new Map();function node(id){if(!nodes.has(id))nodes.set(id,{id,hidden:true,dataset:{},textContent:'',value:'',width:512,height:512,offsetWidth:1,parentElement:{scrollTop:0},classList:{add:noop,remove:noop},listeners:{},getContext:k=>k==='webgl'?gl:ctx,addEventListener(name,fn){this.listeners[name]=fn;}});return nodes.get(id);}
 globalThis.document={getElementById:node,createElement:()=>node('texture'),body:node('body'),addEventListener:(name,fn)=>events['doc:'+name]=fn,exitPointerLock:noop};
 globalThis.window={innerWidth:1280,innerHeight:720,devicePixelRatio:1,addEventListener:(name,fn)=>events[name]=fn};
+const savedSettings={};globalThis.localStorage={getItem:key=>savedSettings[key]??null,setItem:(key,value)=>savedSettings[key]=value};
+globalThis.Audio=class{constructor(src){this.src=src;this.volume=1;this.loop=false;this.paused=true;this.currentTime=0;}play(){this.paused=false;return Promise.resolve();}pause(){this.paused=true;}addEventListener(){}};
 globalThis.requestAnimationFrame=fn=>(frames.push(fn),frames.length);
 globalThis.cancelAnimationFrame=noop;
 globalThis.fetch=async()=>({ok:true,json:async()=>({}),arrayBuffer:async()=>new ArrayBuffer(16)});
-const game=await import('../src/main.js?v=oldweb1');
-const world=await import('../src/world.js?v=oldweb1');
-const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=oldweb1');
-const {updatePlayer}=await import('../src/player.js?v=oldweb1');
+const game=await import('../src/main.js?v=menu1');
+const world=await import('../src/world.js?v=menu1');
+const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=menu1');
+const {updatePlayer}=await import('../src/player.js?v=menu1');
 const {player,progress,reader,arcade,available,openInteraction,updateStoryTriggers}=game;
+assert.equal(available(world.INTERACTABLES.find(t=>t.type==='ada')),false,'Title screen locks gameplay');
+game.showMenu();
+node('menuSettings').listeners.click();
+assert.equal(node('menuSettingsScreen').hidden,false,'Settings screen opens');
+for(const [id,value] of [['musicVolume','41'],['ambienceVolume','52'],['voiceVolume','73']]){
+ node(id).value=value;node(id).listeners.input();
+}
+assert.deepEqual(game.sound.getVolumes(),{music:.41,ambience:.52,voice:.73});
+assert(savedSettings['dead-node-audio-v1'],'Audio levels are persisted');
+node('menuSettingsBack').listeners.click();
+assert.equal(node('menuSettingsScreen').hidden,true,'Settings return to menu');
+node('menuStart').listeners.click();
+assert.equal(available(world.INTERACTABLES.find(t=>t.type==='ada')),true,'Start button begins gameplay');
+game.showMenu();assert.equal(available(world.INTERACTABLES.find(t=>t.type==='ada')),false,'Pause locks gameplay');
+game.beginGame(false);assert.equal(available(world.INTERACTABLES.find(t=>t.type==='ada')),true,'Resume restores gameplay');
 let traversed=0;const visited=new Set();
 function key(code,keyValue){const value=keyValue??(code==='Digit4'?'4':code.startsWith('Key')?code.slice(3).toLowerCase():'');events.keydown({code,key:value,preventDefault:noop,repeat:false});events.keyup({code});}
 function typeText(value){for(const ch of value){const code=/[A-Z]/.test(ch)?'Key'+ch:/[0-9]/.test(ch)?'Digit'+ch:'Space';key(code,ch);}}
@@ -125,8 +142,20 @@ for(const choice of ['life','stay']){
 }
 assert.equal(visited.size,18); // 17 rooms and connecting passages
 // STORY 6 dialogue fixture includes the previously requested empty-wall correction.
-const original=readFileSync('tests/story6-text.json','utf8');
-assert.equal(JSON.stringify(game.notes),original.trim());
+const {STORY_TEXT}=await import('../src/story-text.js?v=menu1');
+const sourceById=new Map(STORY_TEXT.map(block=>[block.id,block]));
+function verifyText(value){
+ if(!value||typeof value!=='object')return;
+ if(typeof value.id==='string'&&sourceById.has(value.id)){
+  const source=sourceById.get(value.id);
+  assert.equal(value.body,source.body,'Corrected body: '+value.id);
+  assert.equal(value.title,source.title,'Corrected title: '+value.id);
+ }
+ if(Array.isArray(value)){for(const item of value)verifyText(item);}
+ else for(const child of Object.values(value))if(child&&typeof child==='object')verifyText(child);
+}
+verifyText(game.notes);verifyText(game.webNotes);
+assert.equal(STORY_TEXT.filter(x=>x.role==='Ада'&&!x.id.startsWith('ada-repeat-')).length,11);
 assert.equal(Object.values(game.webNotes).filter(n=>n.id.startsWith('jack-note-')).length,5);
 for(const n of Object.values(game.webNotes))assert(!n.cue,"Jack optional memories and historical records must remain silent");
-console.log(JSON.stringify({result:'PASS',endings:2,locations:[...visited],walkedMetres:Math.round(traversed),props:world.FURNITURE.length,dialogueFixtureMatches:true}));
+console.log(JSON.stringify({result:'PASS',endings:2,locations:[...visited],walkedMetres:Math.round(traversed),props:world.FURNITURE.length,correctedTextBlocks:STORY_TEXT.length,adaVoiceBlocks:11}));

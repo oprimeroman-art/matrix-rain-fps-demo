@@ -1,3 +1,6 @@
+import { STORY_TEXT } from "./story-text.js?v=menu1";
+const UI_TEXT=new Map(STORY_TEXT.map(x=>[x.id,x.body]));
+const ui=id=>UI_TEXT.get(id)||"";
 const GLYPHS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ:;+=<>[]{}";
 
 export class NoteReader {
@@ -18,7 +21,7 @@ export class NoteReader {
   }
 
   setHint(target) {
-    this.hint.textContent = target?.type==="endingdoor" ? (target.choice==="life"?"E — ВЕРНУТЬСЯ К ЖИЗНИ":"E — ОСТАТЬСЯ С АДОЙ") : "E — ДЕЙСТВИЕ";
+    this.hint.textContent = target?.type==="endingdoor" ? ui(target.choice==="life"?"ui-038":"ui-039") : ui("ui-037");
     this.hint.hidden = !target || this.isOpen;
   }
 
@@ -27,7 +30,7 @@ export class NoteReader {
     this.isOpen = true;
     this.complete = false;
     this.startedAt = performance.now();
-    this.title.textContent = note.id?.startsWith("jack-note-") ? "ДЖЕК" : note.title;
+    this.title.textContent = note.id?.startsWith("jack-note-") ? ui("ui-043") : note.title;
     this.overlay.dataset.noteStyle = note.style || "plain";
     this.text.textContent = "";
     this.hint.hidden = true;
