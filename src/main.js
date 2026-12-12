@@ -1,16 +1,16 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=adafourvoice1";
-import { createPlayer, updatePlayer, hasClearedGate } from "./player.js?v=adafourvoice1";
-import { MenuBackdrop } from "./menu-backdrop.js?v=adafourvoice1";
-import { MatrixRenderer } from "./renderer.js?v=adafourvoice1";
-import { NoteReader } from "./interaction.js?v=adafourvoice1";
-import { ArcadePanel } from "./arcade.js?v=adafourvoice1";
-import { Soundscape } from "./audio.js?v=adafourvoice1";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=enteronly1";
+import { createPlayer, updatePlayer, hasClearedGate } from "./player.js?v=enteronly1";
+import { MenuBackdrop } from "./menu-backdrop.js?v=enteronly1";
+import { MatrixRenderer } from "./renderer.js?v=enteronly1";
+import { NoteReader } from "./interaction.js?v=enteronly1";
+import { ArcadePanel } from "./arcade.js?v=enteronly1";
+import { Soundscape } from "./audio.js?v=enteronly1";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=adafourvoice1";
-import { STORY_TEXT } from "./story-text.js?v=adafourvoice1";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=enteronly1";
+import { STORY_TEXT } from "./story-text.js?v=enteronly1";
 
-import {EN} from './story-en.js?v=adafourvoice1';
-import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=adafourvoice1';
+import {EN} from './story-en.js?v=enteronly1';
+import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=enteronly1';
 const canvas=document.getElementById("world");
 const player=createPlayer();
 let renderer;
@@ -20,7 +20,7 @@ catch(error){const isWebGL=/webgl/i.test(error.message);const message=translated
 const reader=new NoteReader();
 const arcade=new ArcadePanel();
 const sound=new Soundscape();
-sound.loadMedia("./media.json?v=adafourvoice1");
+sound.loadMedia("./media.json?v=enteronly1");
 reader.onClose=()=>sound.stopVoice();
 arcade.onTerminalPress=()=>sound.cue("terminal");
 arcade.onCue=name=>sound.cue(name);
@@ -725,8 +725,9 @@ window.addEventListener("keydown",event=>{
   return;
  }
  if(reader.isOpen){
-  if(event.code==="Escape"){reader.close();return;}
-  if(event.code==="Enter"||event.code==="Space"){
+  if(event.code==="Escape"){event.preventDefault();return;}
+  if(event.code==="Enter"){
+   event.preventDefault();
    if(!reader.complete)reader.revealAll();else reader.close();
    return;
   }

@@ -1,4 +1,4 @@
-import {ui,t,onLanguageChange,localizedElement,localizedCanvas} from './i18n.js?v=adafourvoice1';
+import {ui,t,onLanguageChange,localizedElement,localizedCanvas} from './i18n.js?v=enteronly1';
 const GLYPHS="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ:;+=<>[]{}";
 const SHAPES=[
   [[1,1,1,1]],
@@ -48,7 +48,7 @@ export class ArcadePanel{
       this.drawTetris();this.timer=setInterval(()=>this.tickTetris(),90);
     }else if(mode==="dialup"){
       this.title.textContent="MODEM // COM1 // 56K";
-      this.help.textContent="ENTER — ОТПРАВИТЬ · ESC — ОТОЙТИ";
+      this.help.textContent="ENTER — ОТПРАВИТЬ";
       this.state={step:0,input:"",history:[],over:false,completed:false,guidanceStep:(this.attempts.get(mode)||0)>0?1:0,guidanceSecondShown:(this.attempts.get(mode)||0)>0};
       this.status.textContent="NO CARRIER";
       this.drawDialup();
@@ -72,7 +72,7 @@ export class ArcadePanel{
       this.drawBbs();
     }else if(mode==="webback"){
       this.title.textContent="WWW // NAVIGATION";
-      this.help.textContent="ENTER — FOLLOW LINK · ESC — CANCEL";
+      this.help.textContent="ENTER — FOLLOW LINK";
       this.state={over:false,completed:false};
       this.status.textContent="LINK READY // BACK";
       this.drawWebBack();
@@ -96,10 +96,7 @@ export class ArcadePanel{
     if(!this.isOpen)return false;
     if(this.mode==="terminal"&&(e.code==="Tab"||(["Enter","Space"].includes(e.code)&&e.target?.closest?.("button[data-digit]"))))return true;
     e.preventDefault();
-    if(this.mode==="homepage"&&e.code==="Escape"&&this.state?.page!=="home"){
-      this.state.page="home";this.status.textContent="WELCOME // VISITOR 000042";this.drawHomepage();return true;
-    }
-    if(e.code==="Escape"){this.close(false);return true;}
+    if(e.code==="Escape")return true;
     if(this.mode==="terminal"){
       const digit=/^(?:Digit|Numpad)([0-9])$/.exec(e.code)?.[1]||(/^[0-9]$/.test(e.key)?e.key:null);
       if(digit!==null)this.pressTerminalDigit(digit);
@@ -107,7 +104,7 @@ export class ArcadePanel{
     }
     if(["dialup","lan","route","bbs","homepage","webback"].includes(this.mode))return this.handleInternetKey(e);
     if(this.state.over){
-      if(e.code==="Enter"||e.code==="Space"){
+      if(e.code==="Enter"){
         this.close(this.state.completed!==false);
       }else if(this.mode==="tetris"&&e.code==="KeyG"){
         this.glitchTetris();
@@ -297,7 +294,7 @@ export class ArcadePanel{
   handleInternetKey(e){
     const s=this.state;
     if(s.over){
-      if(e.code==="Enter"||e.code==="Space")this.close(s.completed!==false);
+      if(e.code==="Enter")this.close(s.completed!==false);
       return true;
     }
     if(this.mode==="dialup"){
