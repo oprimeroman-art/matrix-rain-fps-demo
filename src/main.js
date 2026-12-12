@@ -194,6 +194,7 @@ function paintVolumeControls(){
 }
 function showMenu(){
  menuOpen=true;menuOverlay.hidden=false;menuMainScreen.hidden=false;menuSettingsScreen.hidden=true;
+ sound.focus(false);
  menuStartButton.textContent=gameStarted?"ПРОДОЛЖИТЬ":"НАЧАТЬ ИГРУ";
  document.body.classList.add("menu-open");
  pressed.clear();mouseDelta=0;mouseDeltaY=0;

@@ -42,7 +42,8 @@ export class Soundscape{
   return this.getVolumes();
  }
  applyMusicVolume(){
-  if(this.music)this.music.volume=this.volumes.music*(this.voice&&!this.voice.paused?.42:1);
+  const duck=this.voice&&!this.voice.paused?0.42:1;
+  if(this.music)this.music.volume=this.volumes.music*duck;
  }
  async loadMedia(url){
   try{const r=await fetch(url);if(r.ok)this.media=await r.json();}catch(_){this.media={};}
@@ -183,10 +184,15 @@ export class Soundscape{
  playVoice(id){
   this.stopVoice();const url=this.media.voices?.[id];
   if(typeof url==='string'){
-   this.voice=new Audio(url);this.voice.preload='auto';this.voice.volume=this.volumes.voice;
-   this.voice.addEventListener?.('ended',()=>this.applyMusicVolume());
-   this.voice.play().catch(error=>console.warn('Ada voice could not start:',error.message));
-   this.applyMusicVolume();
+   const voice=new Audio(url);this.voice=voice;voice.preload='auto';voice.volume=this.volumes.voice;
+   const refresh=()=>{if(this.voice===voice)this.applyMusicVolume();};
+   voice.addEventListener?.('play',refresh);
+   voice.addEventListener?.('pause',refresh);
+   voice.addEventListener?.('ended',refresh);
+   const started=voice.play();
+   refresh();
+   if(started&&typeof started.then==='function')
+    started.then(refresh).catch(error=>{console.warn('Ada voice could not start:',error.message);refresh();});
   }
  }
  stopVoice(){
