@@ -1,9 +1,9 @@
-import { PLAN } from "./layout.js?v=polish7";
+import { PLAN } from "./layout.js?v=oldweb1";
 export { PLAN };
 // DEAD NODE — authored scene layout. Coordinates are metres.
 export const ROOM_HEIGHT=2.8;
 export const EYE_HEIGHT=1.68;
-const WIDTH=64,HEIGHT=64;
+const WIDTH=80,HEIGHT=72;
 const grid=Array.from({length:HEIGHT},()=>Array(WIDTH).fill("#"));
 function room(x,y,w,h,kind="."){
   for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)grid[j][i]=kind;
@@ -28,6 +28,14 @@ room(1,41,30,5);
 room(34,40,11,10);
 room(47,40,9,10);
 room(47,52,15,10);
+// 14–17 — optional Old Internet branch, reached from the eastern edge of the void yard.
+room(67,12,12,12);
+room(72,24,2,2);
+room(67,27,12,12);
+room(72,39,2,2);
+room(67,42,12,12);
+room(72,54,2,2);
+room(67,57,12,12);
 
 // Small recesses and clipped corners break the repeated box silhouette without
 // changing any story boundary or the positions of connecting passages.
@@ -43,7 +51,11 @@ export const LOCATIONS=[
  {id:"apartment",bounds:[48,28,61,38]}, {id:"kitchen",bounds:[34,28,46,37]},
  {id:"server",bounds:[20,28,31,37]}, {id:"rain",bounds:[1,41,31,46]},
  {id:"doorless",bounds:[34,40,45,50]}, {id:"hospital",bounds:[47,40,56,50]},
- {id:"final",bounds:[47,52,62,62]}
+ {id:"final",bounds:[47,52,62,62]},
+ {id:"dialup",bounds:[67,12,79,24]},
+ {id:"lan",bounds:[67,27,79,39]},
+ {id:"routing",bounds:[67,42,79,54]},
+ {id:"homepage",bounds:[67,57,79,69]}
 ];
 export function locationAt(x,y){return LOCATIONS.find(r=>x>=r.bounds[0]&&y>=r.bounds[1]&&x<r.bounds[2]&&y<r.bounds[3])?.id||"passage";}
 
@@ -61,7 +73,11 @@ export const GATES={
   serverRain:[[25,37],[25,38],[25,39],[25,40]],
   rainDoorless:[[31,43],[32,43],[33,43]],
   doorlessHospital:[[45,44],[46,44]],
-  hospitalFinal:[[51,50],[52,50],[51,51],[52,51]]
+  hospitalFinal:[[51,50],[52,50],[51,51],[52,51]],
+  yardDialup:[[64,18],[65,18],[66,18]],
+  dialupLan:[[72,26],[73,26]],
+  lanRouting:[[72,41],[73,41]],
+  routingHomepage:[[72,56],[73,56]]
 };
 export function setTile(x,y,open){
   if(!grid[y]||x<0||x>=WIDTH)return;
@@ -155,13 +171,101 @@ function addWallFrame(id,x,y,w=.9,h=.65){
   addBox(id+"-image",x,y+side*.05,w*.78,.025,1.08,1.0+h*.82,"screen");
 }
 function addMonitor(id,x,y,w=.62,h=.42,orientation="south"){
-  // One assembly. The foot rests exactly on the .77m desktop, the column
-  // meets the casing, and a separate inset glass face sits outside the case.
+  // Deep CRT shell, thick bezel and a three-panel bowed phosphor face.
+  const side=orientation==="south"?1:-1;
+  addBox(id+"-foot",x,y,.28,.22,.77,.795);
+  addBox(id+"-stand",x,y,.065,.065,.795,1.005);
+  addBox(id+"-case",x,y,w+.06,.27,1.00,1.00+h+.10);
+  addBox(id+"-back-bulge",x,y-side*.115,w*.76,.10,1.07,1.00+h+.03);
+  addBox(id+"-bezel",x,y+side*.135,w+.015,.045,1.035,1.00+h+.065);
+  addBox(id+"-screen-left",x-w*.285,y+side*.157,w*.18,.026,1.085,1.00+h+.015,"crt-screen");
+  addBox(id+"-screen",x,y+side*.178,w*.38,.026,1.085,1.00+h+.015,"crt-screen");
+  addBox(id+"-screen-right",x+w*.285,y+side*.157,w*.18,.026,1.085,1.00+h+.015,"crt-screen");
+  addBox(id+"-bottom-bezel",x,y+side*.164,w*.72,.025,1.025,1.075);
+  addBox(id+"-power",x+w*.34,y+side*.18,.035,.025,1.035,1.075,"screen");
+}
+function addFlatMonitor(id,x,y,w=.62,h=.42,orientation="south"){
   const side=orientation==="south"?1:-1;
   addBox(id+"-foot",x,y,.28,.22,.77,.795);
   addBox(id+"-stand",x,y,.065,.065,.795,1.005);
   addBox(id+"-case",x,y,w,.10,1.00,1.00+h);
   addBox(id+"-screen",x,y+side*.056,w-.045,.012,1.025,1.00+h-.025,"screen");
+}
+function addTower(id,x,y,w=.42,d=.62,h=1.02){
+  addBox(id+"-body",x,y,w,d,0,h);
+  addBox(id+"-front",x,y+d/2+.012,w*.78,.025,.10,h-.06);
+  for(let i=0;i<2;i++)addBox(id+"-drive-"+i,x,y+d/2+.03,w*.62,.018,.70+i*.13,.77+i*.13,"screen");
+  addBox(id+"-floppy-slot",x,y+d/2+.03,w*.54,.018,.48,.52,"screen");
+  addBox(id+"-power",x+w*.23,y+d/2+.035,.055,.025,.18,.24,"crt-screen");
+  addBox(id+"-reset",x-w*.23,y+d/2+.035,.035,.025,.18,.22,"screen");
+  for(let i=0;i<5;i++)addBox(id+"-vent-"+i,x-w*.28+i*w*.14,y+d/2+.026,.025,.018,.30,.39);
+  addCollision(x,y,w+.04,d+.04);
+}
+function addModem(id,x,y,z=.78){
+  addBox(id+"-body",x,y,.38,.27,z,z+.17);
+  addBox(id+"-front",x,y+.145,.34,.018,z+.035,z+.135);
+  for(let i=0;i<6;i++)addBox(id+"-led-"+i,x-.13+i*.052,y+.158,.025,.012,z+.085,z+.105,"crt-screen");
+  addBox(id+"-phone-port",x-.12,y-.145,.075,.025,z+.025,z+.10,"screen");
+  addBox(id+"-line-port",x+.12,y-.145,.075,.025,z+.025,z+.10,"screen");
+}
+function addHub(id,x,y,z=.77){
+  addBox(id+"-body",x,y,.64,.34,z,z+.20);
+  addBox(id+"-front",x,y+.18,.58,.02,z+.035,z+.17);
+  for(let i=0;i<8;i++){
+    const px=x-.245+i*.07;
+    addBox(id+"-port-"+i,px,y+.195,.052,.014,z+.055,z+.12,"screen");
+    addBox(id+"-led-"+i,px,y+.195,.018,.014,z+.135,z+.155,"crt-screen");
+  }
+}
+function addRouter(id,x,y,z=.77){
+  addBox(id+"-body",x,y,.46,.34,z,z+.18);
+  addBox(id+"-front",x,y+.18,.40,.02,z+.035,z+.15);
+  for(let i=0;i<4;i++)addBox(id+"-led-"+i,x-.12+i*.08,y+.195,.035,.014,z+.08,z+.115,"crt-screen");
+  beam(id+"-antenna-a",[x-.16,y-.06,z+.17],[x-.22,y-.10,z+.52],.018);
+  beam(id+"-antenna-b",[x+.16,y-.06,z+.17],[x+.22,y-.10,z+.52],.018);
+}
+function addFloppyShelf(id,x,y,w=1.45,d=.34){
+  addShelf(id,x,y,w,d,1.65);
+  for(let i=0;i<6;i++){
+    const px=x-w*.36+i*w*.145;
+    addBox(id+"-floppy-"+i,px,y+.015,.12,.19,.48,.72+(i%2)*.05,"screen");
+    addBox(id+"-label-"+i,px,y+.12,.075,.018,.64,.68);
+  }
+}
+function addPatchPanel(id,x,y,w=2.1){
+  addBox(id+"-frame",x,y,w,.08,1.12,1.92);
+  addBox(id+"-face",x,y+.05,w-.10,.025,1.18,1.86,"screen");
+  for(let i=0;i<8;i++){
+    const px=x-w*.40+i*w*.115;
+    addBox(id+"-port-"+i,px,y+.075,.12,.018,1.40,1.57);
+    addBox(id+"-led-"+i,px,y+.078,.035,.012,1.63,1.68,"crt-screen");
+  }
+}
+function addWebBanner(id,x,y,w=2.1,d=.08,labelKind="label-web"){
+  addBox(id+"-frame",x,y,w,d,1.0,1.66);
+  addBox(id+"-face",x,y+d/2+.012,w-.06,.018,1.05,1.61,labelKind);
+}
+function addWebSign(id,x,y,w=1.35,d=.18){
+  cylinder(id+"-post",x,y,.035,0,1.52);
+  addBox(id+"-plate",x,y,w,d,1.35,2.0,"label-construction");
+}
+function addGuestbookTable(id,x,y,w=1.2,d=.78){
+  addTable(id,x,y,w,d);
+  addBox(id+"-book",x,y,.48,.34,.77,.84,"screen");
+  addBox(id+"-page",x,y+.015,.42,.29,.842,.85);
+  beam(id+"-pen",[x+.28,y-.10,.84],[x+.38,y+.02,.86],.012);
+}
+function addWebBadges(id,x,y,w=2.25,d=.08){
+  addBox(id+"-frame",x,y,w,d,1.0,1.78);
+  const kinds=["label-guestbook","label-404","label-bbs","label-back"];
+  for(let i=0;i<4;i++){
+    const px=x-w*.36+i*w*.24;
+    addBox(id+"-badge-"+i,px,y+d/2+.012,.42,.018,1.22,1.58,kinds[i]);
+  }
+}
+function addWebBackPanel(id,x,y,w=1.2,d=.08){
+  addBox(id+"-frame",x,y,w,d,1.0,1.72);
+  addBox(id+"-face",x,y+d/2+.012,w-.06,.018,1.08,1.64,"label-back");
 }
 export const WORKSTATIONS=[];
 function workstation({id,x,y,w,d,monitors=1,keysX=x}){
@@ -276,8 +380,15 @@ function construct(id,type,w,d){
  switch(type){
  case "computer":case "dualComputer":
   workstation({id,x:0,y:0,w,d,monitors:type==="dualComputer"?2:1,keysX:type==="dualComputer"?-.35:0});break;
- case "chair":addChair(id,0,0,w/.68,"south");break;
- case "tower":addCabinet(id,0,0,w,d,.65);break;
+ case "modemComputer":
+   workstation({id,x:0,y:0,w,d,monitors:1});
+   addModem(id+"-modem",.56,.12,.78);
+   addBox(id+"-quickstart-card",-.60,.10,.34,.25,.77,.82,"screen");
+   addBox(id+"-quickstart-page",-.60,.10,.29,.21,.82,.83);
+   cable(id+"-phone-line",[[.75,.12,.80],[.84,.12,.80],[.91,.28,.80],[.91,.39,.80]]);
+   break;
+  case "chair":addChair(id,0,0,w/.68,"south");break;
+ case "tower":addTower(id,0,0,w,d,1.02);break;
  case "cabinet":case "fridge":addCabinet(id,0,0,w,d,type==="fridge"?1.95:1.75);break;
  case "shelf":addShelf(id,0,0,w,d,1.9);break;
  case "rack":
@@ -293,7 +404,23 @@ function construct(id,type,w,d){
  case "backupTable":
   addTable(id,0,0,w,d);addBox(id+"-drive",0,0,.38,.30,.77,.98);
   for(let i=0;i<3;i++)addBox(id+"-port-"+i,-.12+i*.12,.16,.06,.025,.85,.89,"screen");break;
- case "printerTable":
+ case "hubTable":addTable(id,0,0,w,d);addHub(id+"-hub",0,0,.77);break;
+  case "routerTable":addTable(id,0,0,w,d);addRouter(id+"-router",0,0,.77);break;
+  case "guestbookTable":addGuestbookTable(id,0,0,w,d);break;
+  case "floppyShelf":addFloppyShelf(id,0,0,w,d);break;
+  case "patchPanel":addPatchPanel(id,0,0,w);break;
+  case "webBanner":{
+   const label=id.includes("dialup")?"label-dialup":id.includes("lan")?"label-lan":id.includes("route")?"label-route":id.includes("snake")?"label-java":id.includes("tetris")?"label-flash":"label-web";
+   addWebBanner(id,0,0,w,d,label);break;
+  }
+  case "bbsPanel":addWebBanner(id,0,0,w,d,"label-bbs");break;
+  case "webBadges":addWebBadges(id,0,0,w,d);break;
+  case "webBackPanel":addWebBackPanel(id,0,0,w,d);break;
+  case "constructionPortal":
+   addPortal(id,0,0,"portal-green");
+   addBox(id+"-label",0,.095,1.20,.025,2.02,2.35,"label-construction");break;
+  case "webSign":addWebSign(id,0,0,w,d);break;
+  case "printerTable":
   addTable(id,0,0,w,d);addBox(id+"-printer",0,0,.65,.48,.77,1.10);
   addBox(id+"-slot",0,.25,.46,.025,.97,1.01,"screen");
   for(let i=0;i<3;i++)addBox(id+"-paper-"+i,0,.29,.38,.18,1.01+i*.01,1.017+i*.01);break;
@@ -373,7 +500,7 @@ function construct(id,type,w,d){
    beam(id+"-rail-"+y,[-.6,y,.85],[.6,y,.85],.025);
    for(const x of [-.6,.6])beam(id+"-post-"+x+"-"+y,[x,y,.55],[x,y,.85],.022);
   }break;
- case "medicalMonitor":addTable(id,0,0,w,d);addMonitor(id+"-display",0,-.12,.62,.48);break;
+ case "medicalMonitor":addTable(id,0,0,w,d);addFlatMonitor(id+"-display",0,-.12,.62,.48);break;
  case "integrity":addTable(id,0,0,w,d);addBox(id+"-console",0,0,w-.1,d-.1,.77,1.12,"screen");break;
  case "iv":
   cylinder(id+"-base",0,0,.20,0,.08);cylinder(id+"-pole",0,0,.025,.08,2.15);
@@ -387,7 +514,7 @@ function addStreetLight(id,x,y){
  cylinder(id+"-base",x,y,.18,0,.12);cylinder(id+"-pole",x,y,.045,.12,2.65);
  addBox(id+"-head",x,y,.48,.25,2.65,2.78,"screen");
 }
-const mounted=new Set(["frame","wallClock","arcadeWall","emptyWall","speaker","lifePortal","stayPortal","inlay","crosswalk"]);
+const mounted=new Set(["frame","wallClock","arcadeWall","emptyWall","speaker","lifePortal","stayPortal","inlay","crosswalk","constructionPortal","patchPanel","webBanner","bbsPanel","webBadges","webBackPanel"]);
 for(const scene of PLAN)for(const [id,type,label,x,y,facing,w,d] of scene.objects){
  const first=furniture.length,cfirst=collisionAreas.length,wfirst=WORKSTATIONS.length;
  construct(id,type,w,d);
@@ -438,7 +565,13 @@ export const ANCHORS={
  speaker:physical("server-speaker",""),serverlog:physical("server-console","-display-0-screen"),
  crosswalk:{x:14.4,y:43.2,z:.04},memory:physical("doorless-bench","-token"),
  monitor:physical("coma-monitor-cart","-display-screen"),integrity:physical("integrity-trolley","-console"),
- finalphone:physical("final-phone-table","-phone-handset")
+ finalphone:physical("final-phone-table","-phone-handset"),
+ dialup:physical("dialup-station","-display-0-screen"),
+ modemCard:physical("dialup-station","-quickstart-card"),
+ lan:physical("lan-patch-panel","-face"),
+ route:physical("route-workstation","-display-0-screen"),
+ bbs:physical("route-bbs-panel","-face"),
+ homepage:physical("web-workstation","-display-0-screen")
 };
 
 // Diegetic labels are on the lintels; their words match the final action hints.
@@ -468,7 +601,14 @@ export const INTERACTABLES=[
  interaction("doorless-memory","note14",ANCHORS.memory),interaction("coma-monitor","monitor",ANCHORS.monitor),
  interaction("integrity-console","integrity",ANCHORS.integrity),interaction("final-phone","finalphone",ANCHORS.finalphone),
  {...interaction("door-return","endingdoor",{x:50.5,y:61.78,z:1.35}),choice:"life"},
- {...interaction("door-stay","endingdoor",{x:58.2,y:61.78,z:1.35}),choice:"stay"}
+ {...interaction("door-stay","endingdoor",{x:58.2,y:61.78,z:1.35}),choice:"stay"},
+ interaction("modem-terminal","dialup",ANCHORS.dialup),
+ interaction("modem-quickstart","modemManual",ANCHORS.modemCard),
+ interaction("lan-patch-panel","lan",ANCHORS.lan),
+ interaction("route-console","route",ANCHORS.route),
+ interaction("bbs-terminal","bbs",ANCHORS.bbs),
+ interaction("homepage-screen","homepage",ANCHORS.homepage),
+ interaction("homepage-back","webback",ANCHORS.homepage)
 ];
 export const FURNITURE=furniture;
 export const PLAYER_COLLISIONS=collisionAreas;

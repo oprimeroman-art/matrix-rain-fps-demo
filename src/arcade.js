@@ -40,6 +40,42 @@ export class ArcadePanel{
       this.state={board:Array.from({length:16},()=>Array(10).fill(0)),piece:null,over:false,glitched:false,lines:0,last:performance.now(),drop:560};
       this.spawnPiece();this.status.textContent="СИСТЕМА СЧИТАЕТ ПОЛЕ ЗАМКНУТЫМ";
       this.drawTetris();this.timer=setInterval(()=>this.tickTetris(),90);
+    }else if(mode==="dialup"){
+      this.title.textContent="MODEM // COM1 // 56K";
+      this.help.textContent="ВВЕДИТЕ AT-КОМАНДЫ · ENTER — ОТПРАВИТЬ";
+      this.state={step:0,input:"",history:[],over:false,completed:false};
+      this.status.textContent="NO CARRIER";
+      this.drawDialup();
+    }else if(mode==="lan"){
+      this.title.textContent="PATCH PANEL // LOCAL NETWORK";
+      this.help.textContent="СТРЕЛКИ — ВЫБОР · SPACE — ПОВЕРНУТЬ · ENTER — ПРОВЕРИТЬ";
+      this.state={board:this.makeLanBoard(),cursor:{x:1,y:1},over:false,completed:false};
+      this.status.textContent="СОЕДИНИТЕ PC → HUB → SERVER";
+      this.drawLan();
+    }else if(mode==="route"){
+      this.title.textContent="TCP/IP // ROUTE TABLE";
+      this.help.textContent="↑ ↓ — ПОЛЕ · ← → — ИЗМЕНИТЬ СЕТЬ · ENTER — СОХРАНИТЬ";
+      this.state={selected:0,network:[0,0,0],over:false,completed:false};
+      this.status.textContent="DESTINATION UNREACHABLE";
+      this.drawRoute();
+    }else if(mode==="bbs"){
+      this.title.textContent="BBS // AFTERHOURS";
+      this.help.textContent="↑ ↓ — КАНАЛ · ENTER — ОТКРЫТЬ · ESC — ВЫХОД";
+      this.state={selected:0,opened:false,over:false,completed:false};
+      this.status.textContent="REMOTE BOARD SYSTEM // 3 CHANNELS";
+      this.drawBbs();
+    }else if(mode==="webback"){
+      this.title.textContent="WWW // NAVIGATION";
+      this.help.textContent="ENTER — FOLLOW LINK · ESC — CANCEL";
+      this.state={over:false,completed:false};
+      this.status.textContent="LINK READY // BACK";
+      this.drawWebBack();
+    }else if(mode==="homepage"){
+      this.title.textContent="WWW // JACK'S HOMEPAGE";
+      this.help.textContent="↑ ↓ — ССЫЛКА · ENTER — ОТКРЫТЬ · ESC — НАЗАД";
+      this.state={selected:0,page:"home",over:false,completed:false};
+      this.status.textContent="WELCOME // VISITOR 000042";
+      this.drawHomepage();
     }else{
       this.title.textContent="СИСТЕМНЫЙ ТЕРМИНАЛ // 04";
       this.help.textContent="ВВЕДИТЕ УКАЗАННУЮ КОМАНДУ · ESC — ВЫХОД";
@@ -52,12 +88,16 @@ export class ArcadePanel{
     if(!this.isOpen)return false;
     if(this.mode==="terminal"&&(e.code==="Tab"||(["Enter","Space"].includes(e.code)&&e.target?.closest?.("button[data-digit]"))))return true;
     e.preventDefault();
+    if(this.mode==="homepage"&&e.code==="Escape"&&this.state?.page!=="home"){
+      this.state.page="home";this.status.textContent="WELCOME // VISITOR 000042";this.drawHomepage();return true;
+    }
     if(e.code==="Escape"){this.close(false);return true;}
     if(this.mode==="terminal"){
       const digit=/^(?:Digit|Numpad)([0-9])$/.exec(e.code)?.[1]||(/^[0-9]$/.test(e.key)?e.key:null);
       if(digit!==null)this.pressTerminalDigit(digit);
       return true;
     }
+    if(["dialup","lan","route","bbs","homepage","webback"].includes(this.mode))return this.handleInternetKey(e);
     if(this.state.over){
       if(e.code==="Enter"||e.code==="Space"){
         this.close(this.state.completed!==false);
@@ -233,6 +273,227 @@ export class ArcadePanel{
     c.fillStyle="#00e84a";c.font="14px monospace";c.textAlign="left";c.fillText("LINES "+s.lines,18,52);
     c.fillStyle="#087a2b";c.fillText("G = GLITCH",18,78);
     if(s.glitched){c.strokeStyle="#72ff9a";c.lineWidth=3;c.strokeRect(ox-12,oy-12,10*cell+24,16*cell+24);}
+  }
+  handleInternetKey(e){
+    const s=this.state;
+    if(s.over){
+      if(e.code==="Enter"||e.code==="Space")this.close(s.completed!==false);
+      return true;
+    }
+    if(this.mode==="dialup"){
+      if(e.code==="Enter"){
+        const expected=["ATZ","ATDT0199"][s.step];
+        const value=s.input.toUpperCase().replace(/\s+/g,"");
+        if(value===expected){
+          s.history.push("> "+expected, s.step===0?"OK // MODEM RESET":"CONNECT 57600 // CARRIER");
+          s.step++;s.input="";this.onCue?.("terminal");
+          if(s.step===2)this.finish("CONNECT 57600 // CARRIER DETECTED",true);
+          else{this.status.textContent="OK // DIAL PROVIDER 0199";this.drawDialup();}
+        }else{
+          s.input="";this.status.textContent="ERROR // NO CARRIER";this.onCue?.("glitch");this.drawDialup();
+        }
+      }else if(e.code==="Backspace"){s.input=s.input.slice(0,-1);this.drawDialup();}
+      else if(typeof e.key==="string"&&/^[a-z0-9 ]$/i.test(e.key)&&s.input.length<24){s.input+=e.key;this.drawDialup();}
+      return true;
+    }
+    if(this.mode==="lan"){
+      if(e.code==="ArrowUp")s.cursor.y=Math.max(0,s.cursor.y-1);
+      if(e.code==="ArrowDown")s.cursor.y=Math.min(3,s.cursor.y+1);
+      if(e.code==="ArrowLeft")s.cursor.x=Math.max(0,s.cursor.x-1);
+      if(e.code==="ArrowRight")s.cursor.x=Math.min(3,s.cursor.x+1);
+      if(e.code==="Space"){
+        const tile=s.board[s.cursor.y][s.cursor.x];
+        if(tile&&tile.type!=="start"&&tile.type!=="end"){tile.rot=(tile.rot+1)%4;this.onCue?.("arcade-move");}
+      }
+      if(e.code==="KeyR"){s.board=this.makeLanBoard();this.status.textContent="PATCH PANEL RESET";this.drawLan();return true;}
+      if(e.code==="Enter"){
+        if(this.lanConnected()){this.finish("LINK ESTABLISHED // PC → HUB → SERVER",true);}
+        else{this.status.textContent="LINK DOWN // CHECK PATCH CABLES";this.onCue?.("key");}
+      }
+      this.drawLan();return true;
+    }
+    if(this.mode==="route"){
+      if(e.code==="ArrowUp")s.selected=(s.selected+2)%3;
+      if(e.code==="ArrowDown")s.selected=(s.selected+1)%3;
+      if(e.code==="ArrowLeft")s.network[s.selected]=Math.max(0,s.network[s.selected]-1);
+      if(e.code==="ArrowRight")s.network[s.selected]=Math.min(1,s.network[s.selected]+1);
+      if(e.code==="Enter"){
+        if(s.network.every(v=>v===1))this.finish("ROUTE OK // NETWORK REACHABLE",true);
+        else{this.status.textContent="DESTINATION UNREACHABLE // CHECK SUBNET";this.onCue?.("key");}
+      }
+      this.drawRoute();return true;
+    }
+    if(this.mode==="bbs"){
+      if(!s.opened){
+        if(e.code==="ArrowUp")s.selected=(s.selected+2)%3;
+        if(e.code==="ArrowDown")s.selected=(s.selected+1)%3;
+        if(e.code==="Enter"){
+          if(s.selected===2){s.opened=true;this.status.textContent="CHANNEL OPEN // 4 MESSAGES";this.drawBbs();}
+          else{this.status.textContent="ARCHIVE EMPTY // NO NEW MESSAGES";this.onCue?.("key");}
+        }
+      }else if(e.code==="Enter")this.finish("SESSION ARCHIVED // DISCONNECT",true);
+      this.drawBbs();return true;
+    }
+    if(this.mode==="webback"){
+      if(e.code==="Enter")this.finish("BACK TO THE YARD",true);
+      return true;
+    }
+    if(this.mode==="homepage"){
+      if(s.page==="home"){
+        if(e.code==="ArrowUp")s.selected=(s.selected+3)%4;
+        if(e.code==="ArrowDown")s.selected=(s.selected+1)%4;
+        if(e.code==="Enter"){
+          if(s.selected===2){s.page="guestbook";this.status.textContent="GUESTBOOK // 1 ENTRY · ENTER — CLOSE";}
+          else if(s.selected===3){s.page="404";this.status.textContent="404 // HOST NOT FOUND";}
+          else if(s.selected===1){s.page="about";this.status.textContent="PAGE UNDER CONSTRUCTION";}
+          else{this.status.textContent="WELCOME // VISITOR 000042";}
+        }
+      }else if(e.code==="Enter"){
+        if(s.page==="guestbook")this.finish("GUESTBOOK SAVED // 17.05.2002",true);
+        else{s.page="home";this.status.textContent="WELCOME // VISITOR 000042";}
+      }
+      this.drawHomepage();return true;
+    }
+    return true;
+  }
+  makeLanBoard(){
+    const blank=()=>({type:"empty",rot:0});
+    const b=Array.from({length:4},()=>Array.from({length:4},blank));
+    b[1][0]={type:"start",rot:0};
+    b[1][1]={type:"corner",rot:0};
+    b[2][1]={type:"hub",rot:0};
+    b[3][1]={type:"corner",rot:0};
+    b[3][2]={type:"straight",rot:0};
+    b[3][3]={type:"corner",rot:2};
+    b[2][3]={type:"end",rot:0};
+    return b;
+  }
+  lanPorts(tile){
+    if(!tile||tile.type==="empty")return [];
+    const base=tile.type==="start"?[1]:tile.type==="end"?[2]:tile.type==="corner"?[0,3]:[0,2];
+    return base.map(v=>(v+tile.rot)%4);
+  }
+  lanConnected(){
+    const b=this.state.board,queue=[[0,1]],seen=new Set(["0,1"]),dirs=[[0,-1],[1,0],[0,1],[-1,0]];
+    while(queue.length){
+      const [x,y]=queue.shift(),tile=b[y][x];
+      if(tile.type==="end")return true;
+      for(const dir of this.lanPorts(tile)){
+        const [dx,dy]=dirs[dir],nx=x+dx,ny=y+dy;
+        if(nx<0||nx>3||ny<0||ny>3)continue;
+        const next=b[ny][nx],key=nx+","+ny,opposite=(dir+2)%4;
+        if(next.type!=="empty"&&this.lanPorts(next).includes(opposite)&&!seen.has(key)){seen.add(key);queue.push([nx,ny]);}
+      }
+    }
+    return false;
+  }
+  drawDialup(){
+    const c=this.ctx,w=this.canvas.width,h=this.canvas.height,s=this.state;
+    c.fillStyle="#000";c.fillRect(0,0,w,h);c.strokeStyle="#087a2b";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
+    c.fillStyle="#00e84a";c.font="bold 17px monospace";c.textAlign="left";c.fillText("HAYES COMPATIBLE // COM1",38,56);
+    c.fillStyle="#087a2b";c.font="13px monospace";c.fillText("MODEM INITIALIZATION",38,88);
+    c.fillStyle="#00e84a";c.font="15px monospace";
+    s.history.forEach((line,i)=>c.fillText(line,42,130+i*28,390));
+    c.fillStyle="#72ff9a";c.font="bold 18px monospace";c.fillText("AT> "+s.input+"_",42,300);
+    c.fillStyle="#087a2b";c.font="12px monospace";c.fillText(s.step===0?"WAITING FOR ATZ":"WAITING FOR DIAL COMMAND",42,340);
+    c.fillText("LINE: TELEPHONE // PROVIDER: 0199",42,380);
+  }
+  drawLan(){
+    const c=this.ctx,w=this.canvas.width,h=this.canvas.height,s=this.state,cell=66,ox=108,oy=94;
+    c.fillStyle="#000";c.fillRect(0,0,w,h);c.strokeStyle="#087a2b";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
+    c.fillStyle="#00e84a";c.font="bold 17px monospace";c.textAlign="center";c.fillText("PATCH PANEL // 4×4",w/2,55);
+    c.font="12px monospace";c.fillStyle="#087a2b";c.fillText("PC",65,oy+cell*1.5+4);c.fillText("SERVER",w-60,oy+cell*2.5+4);
+    for(let y=0;y<4;y++)for(let x=0;x<4;x++){
+      const tile=s.board[y][x],cx=ox+x*cell+cell/2,cy=oy+y*cell+cell/2;
+      c.strokeStyle="#075c27";c.lineWidth=1;c.strokeRect(ox+x*cell,oy+y*cell,cell,cell);
+      if(tile.type!=="empty"){
+        const dirs=this.lanPorts(tile);c.strokeStyle="#00e84a";c.lineWidth=7;c.lineCap="square";
+        const ends=[[cx,cy-cell*.43],[cx+cell*.43,cy],[cx,cy+cell*.43],[cx-cell*.43,cy]];
+        for(const d of dirs){c.beginPath();c.moveTo(cx,cy);c.lineTo(...ends[d]);c.stroke();}
+        c.fillStyle="#72ff9a";c.beginPath();c.arc(cx,cy,5,0,Math.PI*2);c.fill();
+        if(tile.type==="start"||tile.type==="hub"||tile.type==="end"){c.fillStyle="#00e84a";c.font="10px monospace";c.fillText(tile.type==="start"?"PC":tile.type==="hub"?"HUB":"SRV",cx,cy+cell*.30);}
+      }else{c.fillStyle="#075c27";c.fillRect(cx-2,cy-2,4,4);}
+    }
+    c.strokeStyle="#72ff9a";c.lineWidth=3;c.strokeRect(ox+s.cursor.x*cell+2,oy+s.cursor.y*cell+2,cell-4,cell-4);
+    c.fillStyle="#00e84a";c.font="12px monospace";c.fillText("ROTATE CONNECTORS TO BUILD A LINK",w/2,oy+4*cell+38);
+    c.textAlign="left";
+  }
+  drawRoute(){
+    const c=this.ctx,w=this.canvas.width,h=this.canvas.height,s=this.state;
+    c.fillStyle="#000";c.fillRect(0,0,w,h);c.strokeStyle="#087a2b";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
+    c.textAlign="left";c.fillStyle="#00e84a";c.font="bold 17px monospace";c.fillText("TCP/IP CONFIGURATION",38,55);
+    c.fillStyle="#087a2b";c.font="13px monospace";
+    c.fillText("ROUTER / GW    192.168.1.1",38,88);
+    c.fillText("TARGET SERVER  192.168.1.10",38,112);
+    c.fillText("SUBNET MASK    255.255.255.0",38,136);
+    const rows=[["HOST",42],["GATEWAY",1],["DNS",1]];
+    rows.forEach(([label,last],i)=>{
+      const y=190+i*64;c.strokeStyle=s.selected===i?"#72ff9a":"#075c27";c.strokeRect(36,y-25,408,48);
+      c.fillStyle=s.selected===i?"#72ff9a":"#00e84a";c.font="bold 15px monospace";
+      c.fillText(label,52,y+4);c.font="15px monospace";c.fillText("192.168."+s.network[i]+"."+last,190,y+4);
+    });
+    c.fillStyle="#087a2b";c.font="12px monospace";c.fillText("HOSTS MUST SHARE THE SAME /24 NETWORK",38,420);
+  }
+  drawBbs(){
+    const c=this.ctx,w=this.canvas.width,h=this.canvas.height,s=this.state;
+    c.fillStyle="#000";c.fillRect(0,0,w,h);c.strokeStyle="#087a2b";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
+    c.textAlign="left";c.fillStyle="#00e84a";c.font="bold 17px monospace";c.fillText("BULLETIN BOARD SYSTEM",38,56);
+    if(!s.opened){
+      const channels=["#general","#help","#afterhours"];
+      channels.forEach((name,i)=>{c.fillStyle=s.selected===i?"#72ff9a":"#00e84a";c.font="16px monospace";c.fillText((s.selected===i?"> ":"  ")+name,64,160+i*56);});
+      c.fillStyle="#087a2b";c.font="12px monospace";c.fillText("REMOTE NODE // 1999-2003",38,410);
+    }else{
+      c.fillStyle="#087a2b";c.font="13px monospace";c.fillText("#afterhours // 17.05.2002",38,95);
+      const lines=["23:14 JACK_D: кто ещё не спит?","23:17 ADA_L: ты. очевидно.","23:18 JACK_D: я работаю.","23:18 ADA_L: конечно. а я тут просто мимо проходила."];
+      c.fillStyle="#00e84a";c.font="13px monospace";lines.forEach((line,i)=>c.fillText(line,38,155+i*44,400));
+      c.fillStyle="#087a2b";c.font="12px monospace";c.fillText("4 MESSAGES // PRESS ENTER TO DISCONNECT",38,410);
+    }
+  }
+  drawWebBack(){
+    const c=this.ctx,w=this.canvas.width,h=this.canvas.height;
+    c.fillStyle="#000";c.fillRect(0,0,w,h);c.strokeStyle="#087a2b";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
+    c.fillStyle="#00e84a";c.font="bold 15px monospace";c.textAlign="left";
+    c.fillText("JACK'S HOMEPAGE",34,48);c.strokeRect(32,60,w-64,28);
+    c.fillStyle="#72ff9a";c.font="12px monospace";c.fillText("http://jack-home.narod.ru/",44,79);
+    c.strokeStyle="#00e84a";c.strokeRect(72,174,w-144,86);
+    c.fillStyle="#72ff9a";c.font="bold 18px monospace";c.textAlign="center";
+    c.fillText("< BACK TO THE YARD >",w/2,224);
+    c.fillStyle="#087a2b";c.font="12px monospace";c.fillText("FOLLOW LINK // RETURN TO PREVIOUS PAGE",w/2,310);
+    c.textAlign="left";
+  }
+  drawHomepage(){
+    const c=this.ctx,w=this.canvas.width,h=this.canvas.height,s=this.state;
+    c.fillStyle="#000";c.fillRect(0,0,w,h);c.strokeStyle="#087a2b";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
+    c.fillStyle="#00e84a";c.font="bold 15px monospace";c.textAlign="left";
+    c.fillText("JACK'S HOMEPAGE",34,48);c.strokeRect(32,60,w-64,28);
+    c.fillStyle="#72ff9a";c.font="12px monospace";c.fillText("http://jack-home.narod.ru/",44,79);
+    if(s.page==="home"){
+      c.fillStyle="#00e84a";c.font="bold 18px monospace";c.fillText("WELCOME TO MY PAGE",42,124);
+      c.fillStyle="#087a2b";c.font="12px monospace";c.fillText("LAST UPDATED: 17.05.2002",42,148);
+      c.fillStyle="#00e84a";c.font="13px monospace";c.fillText("UNDER CONSTRUCTION",42,184);
+      const links=["HOME","ABOUT","GUESTBOOK","LINKS"];
+      links.forEach((name,i)=>{c.fillStyle=s.selected===i?"#72ff9a":"#00e84a";c.font="bold 14px monospace";c.fillText((s.selected===i?"> ":"  ")+name,48,236+i*34);});
+      c.fillStyle="#087a2b";c.font="11px monospace";c.fillText("VISITORS: 000042",300,400);
+      c.strokeStyle="#00e84a";c.strokeRect(300,170,112,38);c.strokeRect(300,218,112,38);
+      c.strokeRect(300,266,112,38);c.fillStyle="#00e84a";c.font="10px monospace";c.fillText("HTML 4.0",310,194);c.fillText("WEBRING",310,242);c.fillText("800x600",310,290);
+    }else if(s.page==="guestbook"){
+      c.fillStyle="#00e84a";c.font="bold 16px monospace";c.fillText("GUESTBOOK // 1 ENTRY",42,132);
+      c.fillStyle="#087a2b";c.font="12px monospace";c.fillText("ADA_L / 17.05.2002 23:41",42,174);
+      c.fillStyle="#72ff9a";c.font="14px monospace";
+      c.fillText("Кнопку «назад» опять забыл.",42,222);
+      c.fillText("Я уже третий раз сюда возвращаюсь.",42,250);
+      c.fillText("Сайт нормальный. Не зазнавайся.",42,306);
+      c.fillStyle="#087a2b";c.font="11px monospace";c.fillText("ENTER — CLOSE GUESTBOOK",42,410);
+    }else if(s.page==="404"){
+      c.fillStyle="#72ff9a";c.font="bold 30px monospace";c.fillText("404",42,190);
+      c.fillStyle="#00e84a";c.font="16px monospace";c.fillText("HOST NOT FOUND",42,232);
+      c.fillStyle="#087a2b";c.font="12px monospace";c.fillText("THE LINK IS NO LONGER AVAILABLE",42,278);
+    }else{
+      c.fillStyle="#00e84a";c.font="bold 18px monospace";c.fillText("ABOUT THIS PAGE",42,150);
+      c.fillStyle="#087a2b";c.font="13px monospace";c.fillText("A SMALL CORNER OF THE WORLD WIDE WEB.",42,190);
+      c.fillText("MORE CONTENT COMING SOON.",42,224);
+      c.fillText("LAST UPDATED: 17.05.2002",42,258);
+    }
   }
   drawTerminal(){
     const c=this.ctx,w=this.canvas.width,h=this.canvas.height;

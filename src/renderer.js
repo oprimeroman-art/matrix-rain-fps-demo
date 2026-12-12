@@ -1,4 +1,4 @@
-import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=polish7";
+import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=oldweb1";
 import { ECHO_VERTEX_COUNT, ECHO_INDEX_COUNT, ECHO_POSITION_SCALE, ECHO_UV_SCALE, ECHO_MESH_DATA } from "./echo-human.js";
 
 // One metric coordinate system, one perspective projection, real depth testing.
@@ -121,9 +121,17 @@ const FS = [
 "   float energy=pulse*edgeGlow;",
 "   gl_FragColor=vec4(0.0,0.76*energy,0.0,1.0);",
 "   return;",
+" }else if(vKind<8.5){",
+"   float scan=step(0.82,fract(vLocal.y*46.0));",
+"   float rows=step(0.78,fract(vLocal.y*8.0))*step(0.08,vLocal.x)*step(vLocal.x,0.92);",
+"   float cursor=step(0.94,fract(uTime*0.42+vLocal.y*0.03))*step(0.68,vLocal.x);",
+"   float phosphor=0.12+0.035*sin(uTime*2.7+vLocal.y*17.0);",
+"   float edge=1.0-smoothstep(0.015,0.08,min(min(vLocal.x,1.0-vLocal.x),min(vLocal.y,1.0-vLocal.y)));",
+"   float energy=max(line*0.16,phosphor+rows*0.43+scan*0.08+cursor*0.22+edge*0.15);",
+"   gl_FragColor=vec4(0.0,energy,0.0,1.0);return;",
 " }else if(vKind>10.5){",
-"   float slot=vKind>11.5?1.0:0.0;",
-"   float ink=texture2D(uLabels,vec2(vLocal.x,(1.0-vLocal.y)*0.5+slot*0.5)).g;",
+"   float slot=floor(vKind-11.0+0.5);",
+"   float ink=texture2D(uLabels,vec2(vLocal.x,(1.0-vLocal.y)/13.0+slot/13.0)).g;",
 "   gl_FragColor=vec4(0.0,ink,0.0,1.0);return;",
 " }else if(vKind>9.5){",
 "   gl_FragColor=vec4(0.0,line*0.18,0.0,1.0);return;",
@@ -207,7 +215,7 @@ function buildEchoMesh(note,player){
 }
 function boxFaces(out,b){
   if(b.visible===false)return;
-  const k=b.kind==="screen"?3:2;
+  const k=b.kind==="screen"?3:b.kind==="crt-screen"?8:2;
   if(b.shape==="cylinder"){
     const n=b.sides||12,r=b.width/2;
     for(let i=0;i<n;i++){
@@ -227,12 +235,14 @@ function boxFaces(out,b){
     face(out,...A,k);face(out,...B,k);return;
   }
   const x=b.minX,X=b.maxX,y=b.minY,Y=b.maxY,z=b.z0,Z=b.z1;
-  if(b.kind==="label-life"||b.kind==="label-stay"){
-    face(out,[X,y,z],[x,y,z],[x,y,Z],[X,y,Z],b.kind==="label-life"?11:12);return;
+  const labelKinds={"label-life":11,"label-stay":12,"label-construction":13,"label-dialup":14,"label-lan":15,"label-route":16,"label-web":17,"label-guestbook":18,"label-404":19,"label-bbs":20,"label-back":21,"label-java":22,"label-flash":23};
+  if(labelKinds[b.kind]){
+    face(out,[X,y,z],[x,y,z],[x,y,Z],[X,y,Z],labelKinds[b.kind]);return;
   }
   const a=[x,y,z],c=[X,Y,z],bb=[X,y,z],d=[x,Y,z];
   const A=[x,y,Z],B=[X,y,Z],C=[X,Y,Z],D=[x,Y,Z];
   const kind=b.kind==="screen"?3:
+    b.kind==="crt-screen"?8:
     b.kind==="portal-green"?6:
     b.kind==="portal-white"?7:
     b.kind==="weather"?9:
@@ -282,10 +292,11 @@ export class MatrixRenderer{
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,this.texture);
     gl.uniform1i(this.uniforms.uRain,0);
-    this.labels=document.createElement("canvas");this.labels.width=1024;this.labels.height=256;
-    const labels=this.labels.getContext("2d");labels.fillStyle="#000";labels.fillRect(0,0,1024,256);
-    labels.font="bold 82px monospace";labels.textAlign="center";labels.textBaseline="middle";labels.fillStyle="#00e84a";
-    labels.fillText("ВЕРНУТЬСЯ К ЖИЗНИ",512,64,960);labels.fillText("ОСТАТЬСЯ С АДОЙ",512,192,960);
+    this.labels=document.createElement("canvas");this.labels.width=1024;this.labels.height=832;
+    const labels=this.labels.getContext("2d");labels.fillStyle="#000";labels.fillRect(0,0,1024,704);
+    labels.font="bold 42px monospace";labels.textAlign="center";labels.textBaseline="middle";labels.fillStyle="#00e84a";
+    const atlas=["ВЕРНУТЬСЯ К ЖИЗНИ","ОСТАТЬСЯ С АДОЙ","UNDER CONSTRUCTION","56K DIAL-UP","LOCAL NETWORK","ROUTE TABLE","PERSONAL HOME","GUESTBOOK","404 NOT FOUND","BBS / IRC","BACK","JAVA APPLET","FLASH PLAYER 6"];
+    atlas.forEach((label,i)=>labels.fillText(label,512,i*64+32,960));
     this.labelTex=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.labelTex);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);

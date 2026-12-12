@@ -1,7 +1,7 @@
 import json,html,math
 from pathlib import Path
 D=json.load(open('docs/level-plan-data.json'));out=Path('docs')
-bounds=[(1,1,9,8),(11,1,20,9),(22,1,32,10),(34,1,45,10),(34,12,47,22),(48,12,64,26),(48,28,61,38),(34,28,46,37),(20,28,31,37),(1,41,31,46),(34,40,45,50),(47,40,56,50),(47,52,62,62)]
+bounds=[(1,1,9,8),(11,1,20,9),(22,1,32,10),(34,1,45,10),(34,12,47,22),(48,12,64,26),(48,28,61,38),(34,28,46,37),(20,28,31,37),(1,41,31,46),(34,40,45,50),(47,40,56,50),(47,52,62,62),(67,12,79,24),(67,27,79,39),(67,42,79,54),(67,57,79,69)]
 gates={tuple(p) for v in D['GATES'].values() for p in v}
 def esc(x):return html.escape(str(x),quote=True)
 def diagram(scene,box,idx):
@@ -46,14 +46,14 @@ for i,(scene,box)in enumerate(zip(D['PLAN'],bounds),1):
  cards.append(f'<section id="room-{i:02}"><h2>{esc(scene["title"])}</h2><p>{esc(scene["intent"])}</p>{svg}<ol>{legend}</ol><a href="room-{i:02}.svg" download>Скачать план помещения</a></section>')
 page='''<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DEAD NODE — план помещений</title><style>
 *{box-sizing:border-box}body{margin:0;padding:40px 5vw;background:#07110c;color:#c6ead1;font:16px/1.6 system-ui,sans-serif}main{max-width:1450px;margin:auto}h1{font-size:clamp(28px,5vw,56px);line-height:1.1}h2{font-size:22px;letter-spacing:.04em}p{max-width:900px}a{color:#74f79a}nav{display:flex;flex-wrap:wrap;gap:12px;margin:32px 0}nav a{border:1px solid #315d40;padding:8px 14px;text-decoration:none}.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}section{border-top:1px solid #315d40;padding:16px 0;scroll-margin-top:15px}section p{min-height:80px;color:#99baa3}svg{width:100%;height:auto;max-height:490px}ol{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;font-size:14px}li b{display:inline-block;width:25px;color:#74f79a}small{opacity:.6}@media(max-width:850px){.rooms{grid-template-columns:1fr}body{padding:24px 5vw}section p{min-height:0}}.legend{padding:20px;border:1px solid #315d40}
-</style><main><h1>DEAD NODE<br>План всех помещений</h1><p>Рабочий план, из которого собрана геометрия игры. Мебель, направление лицевой стороны, проходы и отдельная комната марта. Рисунок генерируется по реальным координатам уровня.</p><p class="legend">Контуры — стены. Пунктир — сюжетные проходы. Стрелка от предмета — его лицевая сторона. Цифры соответствуют списку под планом. Напольная мебель имеет коллизию по фактическому габариту; кабели, рисунки на полу и настенные предметы проход не перекрывают. Круг «А» — первая позиция Ады.</p><nav>'''+''.join(f'<a href="#room-{i:02}">{i:02}</a>'for i in range(1,14))+'''</nav><div class="rooms">'''+''.join(cards)+'''</div><p><a href="../">Открыть игру</a> · <a href="floor-plan.svg" download>Все планы одним рисунком</a></p></main></html>'''
+</style><main><h1>DEAD NODE<br>План всех помещений</h1><p>Рабочий план, из которого собрана геометрия игры. Мебель, направление лицевой стороны, проходы и отдельная комната марта. Рисунок генерируется по реальным координатам уровня.</p><p class="legend">Контуры — стены. Пунктир — сюжетные проходы. Стрелка от предмета — его лицевая сторона. Цифры соответствуют списку под планом. Напольная мебель имеет коллизию по фактическому габариту; кабели, рисунки на полу и настенные предметы проход не перекрывают. Круг «А» — первая позиция Ады.</p><nav>'''+''.join(f'<a href="#room-{i:02}">{i:02}</a>'for i in range(1,18))+'''</nav><div class="rooms">'''+''.join(cards)+'''</div><p><a href="../">Открыть игру</a> · <a href="floor-plan.svg" download>Все планы одним рисунком</a></p></main></html>'''
 (out/'level-plan.html').write_text(page)
 # One exact, downloadable poster, no invented image-generation geometry.
-PW,PH=1600,2200;parts=[f'<svg xmlns="http://www.w3.org/2000/svg" width="{PW}" height="{PH}" viewBox="0 0 {PW} {PH}"><rect width="100%" height="100%" fill="#07110c"/><text x="35" y="50" fill="#c6ead1" font-family="sans-serif" font-size="32">DEAD NODE — ПЛАН ПОМЕЩЕНИЙ</text>']
+PW,PH=1600,2250;parts=[f'<svg xmlns="http://www.w3.org/2000/svg" width="{PW}" height="{PH}" viewBox="0 0 {PW} {PH}"><rect width="100%" height="100%" fill="#07110c"/><text x="35" y="50" fill="#c6ead1" font-family="sans-serif" font-size="32">DEAD NODE — ПЛАН ПОМЕЩЕНИЙ</text>']
 for i,(scene,svg)in enumerate(zip(D['PLAN'],svgs)):
- x=25+(i%3)*525;y=90+(i//3)*420
+ x=25+(i%3)*525;y=90+(i//3)*350
  parts.append(f'<text x="{x}" y="{y}" fill="#c6ead1" font-family="sans-serif" font-size="17">{esc(scene["title"])}</text>')
  svg=svg.replace('<svg xmlns="http://www.w3.org/2000/svg"',f'<svg x="{x}" y="{y+15}" width="495" height="315"')
  parts.append(svg)
 parts.append('</svg>');(out/'floor-plan.svg').write_text(''.join(parts))
-print('13 exact room plans, combined SVG and interactive HTML written')
+print('17 exact room plans, combined SVG and interactive HTML written')

@@ -1,4 +1,4 @@
-import { ANCHORS, PLACEMENTS } from "./world.js?v=polish7";
+import { ANCHORS, PLACEMENTS } from "./world.js?v=oldweb1";
 // Downloaded CC0 recordings; provenance and pack licences: assets/audio/.
 const names={
  key:['natural-typing'],medical:[],ring:['natural-phone'],receiver:['natural-receiver'],
@@ -96,7 +96,11 @@ export class Soundscape{
    {room:'archive',x:36,y:14.3,sample:'fan',volume:.035},
    {room:'server',x:24,y:30.8,sample:'fan',volume:.09},
    {room:'rain',x:14.4,y:43.2,z:2.6,sample:'rain',volume:.20},
-   {room:'kitchen',x:35.5,y:33,sample:'fridge',volume:.07}
+   {room:'kitchen',x:35.5,y:33,sample:'fridge',volume:.07},
+   {room:'dialup',x:73.0,y:14.6,sample:'computer',volume:.055},
+   {room:'lan',x:77.1,y:33.2,sample:'fan',volume:.065},
+   {room:'routing',x:77.1,y:50.7,sample:'fan',volume:.055},
+   {room:'homepage',x:73.0,y:59.4,sample:'computer',volume:.045}
   ];
   const ids={wake:'jack-desk',terminal:'node04-console',office:'office-tower',archive:'archive-rack-a',server:'server-rack-a',kitchen:'kitchen-fridge',hospital:'coma-bed'};
   for(const source of this.sources){const p=PLACEMENTS.find(p=>p.id===ids[source.room]);if(p){source.x=p.x;source.y=p.y;}}
@@ -139,7 +143,7 @@ export class Soundscape{
  interact(type,target){
   if(['phone1','phone2','finalphone'].includes(type)){this.quietUntil=0;this.stopCue('ring');this.spatialCue('receiver',target);}
   else if(['vase','mug'].includes(type))this.spatialCue('glass',target);
-  else if(['thought1','terminal4','snake','tetris','serverlog','integrity'].includes(type))this.spatialCue('key',target);
+  else if(['thought1','terminal4','snake','tetris','serverlog','integrity','modemManual','dialup','lan','route','bbs','homepage','webback'].includes(type))this.spatialCue('key',target);
  }
  recallPhone(delay=2){this.stopCue('ring');this.nextRing=(this.ctx?.currentTime||0)+delay;}
  quietFor(seconds){this.quietUntil=(this.ctx?.currentTime||0)+seconds;this.stopCue('ring');}

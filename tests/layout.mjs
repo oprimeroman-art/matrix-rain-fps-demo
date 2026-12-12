@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
-import {PLAN,MAP,GATES,PLACEMENTS,PLAYER_COLLISIONS,INTERACTABLES} from '../src/world.js?v=polish7';
-const nonSolid=new Set(['frame','wallClock','arcadeWall','emptyWall','speaker','lifePortal','stayPortal','inlay','crosswalk']);
+import {PLAN,MAP,GATES,PLACEMENTS,PLAYER_COLLISIONS,INTERACTABLES} from '../src/world.js?v=oldweb1';
+const nonSolid=new Set(['frame','wallClock','arcadeWall','emptyWall','speaker','lifePortal','stayPortal','inlay','crosswalk','constructionPortal','patchPanel','webBanner','bbsPanel','webBadges','webBackPanel']);
 const gated=new Set(Object.values(GATES).flat().map(([x,y])=>x+','+y));
+assert.equal(PLAN.length,17,'13 original rooms plus four Old Internet rooms');
+assert.equal(MAP.length,72);assert.equal(MAP[0].length,80);
+for(const gate of ['yardDialup','dialupLan','lanRouting','routingHomepage'])assert(GATES[gate]?.length,'Missing branch gate '+gate);
+for(const gate of ['yardDialup','dialupLan','lanRouting','routingHomepage'])for(const [x,y] of GATES[gate])assert.equal(MAP[y][x],'#','Branch gate must start closed: '+gate);
 for(const p of PLACEMENTS){
  if(nonSolid.has(p.type))continue;
  assert(PLAYER_COLLISIONS.some(c=>c.owner===p.id),'Missing collision: '+p.id);
@@ -14,7 +18,7 @@ const phone1=INTERACTABLES.find(t=>t.type==='phone1'),phone2=INTERACTABLES.find(
 assert.deepEqual([phone1.x,phone1.y],[phone2.x,phone2.y]);
 assert.equal(PLAN.find(p=>p.room==='apartment').objects.filter(p=>p[1]==='phoneTable').length,1);
 assert(PLACEMENTS.filter(p=>p.room==='apartment'&&p.x>56).every(p=>p.type==='emptyWall'),'March room must stay empty');
-console.log('PASS authored floor plan: 13 locations, one apartment phone, empty March room, solid props clear of walls and gates');
+console.log('PASS authored floor plan: 17 locations, one apartment phone, empty March room, solid props clear of walls and gates');
 
 const floor=PLACEMENTS.filter(p=>!nonSolid.has(p.type));
 for(let i=0;i<floor.length;i++)for(let j=i+1;j<floor.length;j++){

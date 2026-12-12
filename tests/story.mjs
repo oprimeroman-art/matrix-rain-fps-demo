@@ -16,16 +16,18 @@ globalThis.window={innerWidth:1280,innerHeight:720,devicePixelRatio:1,addEventLi
 globalThis.requestAnimationFrame=fn=>(frames.push(fn),frames.length);
 globalThis.cancelAnimationFrame=noop;
 globalThis.fetch=async()=>({ok:true,json:async()=>({}),arrayBuffer:async()=>new ArrayBuffer(16)});
-const game=await import('../src/main.js?v=polish7');
-const world=await import('../src/world.js?v=polish7');
-const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=polish7');
-const {updatePlayer}=await import('../src/player.js?v=polish7');
+const game=await import('../src/main.js?v=oldweb1');
+const world=await import('../src/world.js?v=oldweb1');
+const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=oldweb1');
+const {updatePlayer}=await import('../src/player.js?v=oldweb1');
 const {player,progress,reader,arcade,available,openInteraction,updateStoryTriggers}=game;
 let traversed=0;const visited=new Set();
-function key(code){events.keydown({code,key:code==='Digit4'?'4':'',preventDefault:noop,repeat:false});events.keyup({code});}
+function key(code,keyValue){const value=keyValue??(code==='Digit4'?'4':code.startsWith('Key')?code.slice(3).toLowerCase():'');events.keydown({code,key:value,preventDefault:noop,repeat:false});events.keyup({code});}
+function typeText(value){for(const ch of value){const code=/[A-Z]/.test(ch)?'Key'+ch:/[0-9]/.test(ch)?'Digit'+ch:'Space';key(code,ch);}}
+function finishArcade(){assert(arcade.isOpen,'Expected arcade panel');key('Enter');advance(600);}
 function close(){assert(reader.isOpen,'Expected text screen');key('Enter');key('Enter');advance(600);}
 // A continuous 20cm navigation lattice, checked with the actual player radius.
-const STEP=.2,N=320;
+const STEP=.2,N=400;
 function free(x,y){const r=.191;return [[-r,-r],[-r,r],[r,-r],[r,r]].every(([dx,dy])=>!world.isSolid(x+dx,y+dy));}
 function walkTo(target){
  const sx=Math.round((player.x-.05)/STEP),sy=Math.round((player.y-.15)/STEP);
@@ -74,6 +76,26 @@ key('Digit4');advance(4000);close();
 interact('vase');close();interact('backup');close();interact('tetris');
 key('Space');key('ArrowUp');key('KeyG');advance(700);key('Enter');advance(600);
 interact('ada');close();interact('ada');close();
+// The old-web portal appears with the childhood yard. The optional branch
+// is fully playable but does not gate the original Sunday-phone route.
+assert(progress.internetUnlocked,'Old Internet branch unlocks with the yard');
+const yardTarget=world.INTERACTABLES.find(t=>t.type==='yard');walkTo(yardTarget);
+assert(game.available(yardTarget),'Original yard memory remains available beside the optional branch');
+assert(world.FURNITURE.find(x=>x.id.startsWith('internet-portal')).visible,'Portal appears with the yard');
+assert(world.FURNITURE.find(x=>x.id.startsWith('internet-sign')).visible,'Construction sign appears with the yard');
+interact('modemManual');assert.equal(reader.activeNote.id,'modem-manual');close();
+interact('dialup');typeText('ATZ');key('Enter');typeText('ATDT0199');key('Enter');assert(arcade.state.over&&arcade.state.completed);finishArcade();assert.equal(reader.activeNote.id,'jack-note-16');close();
+interact('lan');
+for(let i=0;i<3;i++)key('Space');
+key('ArrowDown');key('ArrowDown');key('Space');
+key('ArrowRight');key('Space');key('ArrowRight');key('Space');key('Space');
+assert(arcade.lanConnected(),'Patch board should connect PC to server');
+key('Enter');assert(arcade.state.over&&arcade.state.completed);finishArcade();assert.equal(reader.activeNote.id,'jack-note-17');close();
+interact('route');key('ArrowRight');key('ArrowDown');key('ArrowRight');key('ArrowDown');key('ArrowRight');
+key('Enter');assert(arcade.state.over&&arcade.state.completed);finishArcade();assert.equal(reader.activeNote.id,'jack-note-18');close();
+interact('bbs');key('ArrowDown');key('ArrowDown');key('Enter');assert(arcade.state.opened);key('Enter');assert(arcade.state.over&&arcade.state.completed);finishArcade();assert.equal(reader.activeNote.id,'jack-note-19');close();
+interact('homepage');key('ArrowDown');key('ArrowDown');key('Enter');assert.equal(arcade.state.page,'guestbook');key('Enter');assert(arcade.state.over&&arcade.state.completed);finishArcade();assert.equal(reader.activeNote.id,'jack-note-20');close();
+interact('webback');assert.equal(arcade.mode,'webback');key('Enter');finishArcade();advance(600);assert.equal(world.locationAt(player.x,player.y),'yard','Browser BACK returns to the yard');
 interact('yard');close();interact('phone1');close();interact('chair');close();interact('phone2');close();
 interact('ada');close();interact('mug');close();interact('ada');close();
 interact('serverlog');assert.equal(reader.activeNote.id,'terminal-ada-03-log');close();assert.equal(reader.activeNote.id,'ada-terminal-dialogue');close();interact('serverlog');close();
@@ -101,8 +123,10 @@ for(const choice of ['life','stay']){
  assert.equal(progress.ending,choice);assert(node('endingOverlay').hidden===false);assert(node('endingText').textContent.length>300);
  progress.ending=null;
 }
-assert.equal(visited.size,14); // 13 rooms and connecting passages
+assert.equal(visited.size,18); // 17 rooms and connecting passages
 // STORY 6 dialogue fixture includes the previously requested empty-wall correction.
 const original=readFileSync('tests/story6-text.json','utf8');
 assert.equal(JSON.stringify(game.notes),original.trim());
+assert.equal(Object.values(game.webNotes).filter(n=>n.id.startsWith('jack-note-')).length,5);
+for(const n of Object.values(game.webNotes))assert(!n.cue,"Jack optional memories and historical records must remain silent");
 console.log(JSON.stringify({result:'PASS',endings:2,locations:[...visited],walkedMetres:Math.round(traversed),props:world.FURNITURE.length,dialogueFixtureMatches:true}));

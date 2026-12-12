@@ -1,11 +1,11 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=polish7";
-import { createPlayer, updatePlayer } from "./player.js?v=polish7";
-import { MatrixRenderer } from "./renderer.js?v=polish7";
-import { NoteReader } from "./interaction.js?v=polish7";
-import { ArcadePanel } from "./arcade.js?v=keypad1";
-import { Soundscape } from "./audio.js?v=phonefix1";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=oldweb1";
+import { createPlayer, updatePlayer } from "./player.js?v=oldweb1";
+import { MatrixRenderer } from "./renderer.js?v=oldweb1";
+import { NoteReader } from "./interaction.js?v=oldweb1";
+import { ArcadePanel } from "./arcade.js?v=oldweb1";
+import { Soundscape } from "./audio.js?v=oldweb1";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=polish7";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=oldweb1";
 
 const canvas=document.getElementById("world");
 const player=createPlayer();
@@ -30,8 +30,11 @@ const progress={
  terminal2LogRead:false,adaTerminalClosed:false,terminal2Used:false,note11Read:false,
  note12Read:false,echoSeen:false,noDoorEntered:false,noDoorResolved:false,noDoorAdaDone:false,
  optionalNoteRevealed:false,note14Read:false,note13Read:false,terminal3Read:false,note15Read:false,
- finalSpeechClosed:false,endingSpeechClosed:false,ending:null,repeatCount:0,lastRepeatIndex:-1
+ finalSpeechClosed:false,endingSpeechClosed:false,ending:null,repeatCount:0,lastRepeatIndex:-1,
+ internetUnlocked:false,dialupDone:false,lanDone:false,routeDone:false,bbsDone:false,homepageDone:false
 };
+setMemoryVisible("internet-portal",false);
+setMemoryVisible("internet-sign",false);
 
 const notes={
  adaFirst:{id:"ada-first-dialogue",title:"АДА",cue:"whisper",body:txt(
@@ -171,6 +174,48 @@ const notes={
 
 progress.adaDialogue=notes.adaFirst;
 
+// Optional Old Internet chapter. These are Jack's silent memories, separate
+// from Alice's approved main-story fixture and never sent to the voice player.
+const webNotes={
+ modemManual:{id:"modem-manual",title:"ISP // QUICK START",style:"typed",body:txt(
+  "COM PORT: COM1",
+  "MODEM RESET: ATZ",
+  "DIAL PROVIDER: ATDT0199",
+  "WAIT FOR: CONNECT 57600",
+  "IF THE LINE FAILS: HANG UP AND TRY AGAIN."
+ )},
+ note16:{id:"jack-note-16",title:"ДЖЕК // 56K",style:"typed",body:txt(
+  "1999. Шестнадцать лет.",
+  "Первый модем я подключал к телефонной линии сам. Ночью, чтобы никому не мешать.",
+  "Он сначала молчал, потом начинал кричать так, будто два устройства спорили, кто из них главный.",
+  "Я сидел рядом и ждал слова CONNECT.",
+  "В тот момент мне казалось, что за этим звуком находится весь мир."
+ )},
+ note17:{id:"jack-note-17",title:"ДЖЕК // ЛОКАЛЬНАЯ СЕТЬ",style:"typed",body:txt(
+  "2001. Три компьютера, один хаб и кабель вдоль плинтуса.",
+  "Сеть работала, пока каждый контакт был на месте. Один плохой обжим — и все переставали видеть друг друга.",
+  "Мне нравилось, что у поломки было место. Провод, порт, конкретная причина.",
+  "С людьми так не получалось."
+ )},
+ note18:{id:"jack-note-18",title:"ДЖЕК // МАРШРУТ",style:"typed",body:txt(
+  "2002. IP, маска, шлюз, DNS.",
+  "Я мог объяснить машине, куда идти, четырьмя числами. Если она не доходила — проверял маршрут.",
+  "Тогда мне казалось, что у любой проблемы есть адрес. Нужно только правильно его прописать."
+ )},
+ note19:{id:"jack-note-19",title:"ДЖЕК // AFTERHOURS",style:"typed",body:txt(
+  "Я помню, как ждал знакомые имена в списке канала.",
+  "Открывал соединение, проверял статус, обновлял список. Делал вид, что просто проверяю связь.",
+  "В раннем интернете приходили в конкретное место, потому что рассчитывали встретить там конкретных людей."
+ )},
+ note20:{id:"jack-note-20",title:"ДЖЕК // ГОСТЕВАЯ КНИГА",style:"typed",body:txt(
+  "Я сверстал страницу из таблиц, ссылок и счётчика. Хотел, чтобы то, что я сделал, существовало не только на моём компьютере.",
+  "Ада нашла её в тот же вечер. Оставила запись:",
+  "«Кнопку «назад» опять забыл. Я уже третий раз сюда возвращаюсь. Сайт нормальный. Не зазнавайся.»",
+  "Я не удалял эту страницу несколько лет. Не потому, что она была хорошей.",
+  "Просто там было её сообщение."
+ )}
+};
+
 const lastWords=txt(
  "ада.",
  "я молчал тридцать лет. не потому что не было слов — потому что думал, мы оба поймём без слов. это была моя самая старая ошибка. я повторял её годами.",
@@ -245,7 +290,15 @@ function openTerminal4Route(){openGate("startTerminal");}
 function unlockTerminal4(){openGate("terminalMother");}
 function openMotherOffice(){openGate("motherOffice");}
 function openArchive(){openGate("officeArchive");}
-function openChildhood(){openGate("archiveYard");}
+function openChildhood(){
+ progress.internetUnlocked=true;
+ changeSpace(()=>{
+  for(const [x,y] of GATES.archiveYard)setTile(x,y,true);
+  for(const [x,y] of GATES.yardDialup)setTile(x,y,true);
+  setMemoryVisible("internet-portal",true);
+  setMemoryVisible("internet-sign",true);
+ },"door-open");
+}
 function openAdult(){openGate("yardApartment");}
 function openKitchen(){openGate("apartmentKitchen");}
 function openServer(){openGate("kitchenServer");}
@@ -253,6 +306,9 @@ function openRain(){openGate("serverRain");}
 function openDoorless(){openGate("rainDoorless");}
 function openHospital(){openGate("doorlessHospital");}
 function openFinal(){openGate("hospitalFinal");}
+function returnFromInternet(){
+ changeSpace(()=>{player.x=58.5;player.y=18.5;player.angle=Math.atan2(13.4-18.5,55.5-58.5);},"shift");
+}
 
 function endGame(choice){
  if(progress.ending)return;
@@ -291,6 +347,13 @@ function available(target){
   case "integrity":return progress.note13Read&&!progress.terminal3Read;
   case "finalphone":return progress.terminal3Read&&!progress.note15Read;
   case "endingdoor":return progress.note15Read;
+  case "modemManual":return progress.internetUnlocked&&!progress.dialupDone;
+  case "dialup":return progress.internetUnlocked&&!progress.dialupDone;
+  case "lan":return progress.dialupDone&&!progress.lanDone;
+  case "route":return progress.lanDone&&!progress.routeDone;
+  case "bbs":return progress.routeDone&&!progress.bbsDone;
+  case "homepage":return progress.bbsDone&&!progress.homepageDone;
+  case "webback":return progress.homepageDone;
   default:return false;
  }
 }
@@ -407,6 +470,35 @@ function openInteraction(target){
   case "monitor":showThought(notes.note13);break;
   case "integrity":showNote(notes.terminal3);break;
   case "finalphone":showThought(notes.note15);break;
+  case "modemManual":showNote(webNotes.modemManual);break;
+  case "dialup":
+   arcade.open("dialup",completed=>{
+    if(completed&&!progress.dialupDone){progress.dialupDone=true;openGate("dialupLan");showThought(webNotes.note16);}
+   });
+   break;
+  case "lan":
+   arcade.open("lan",completed=>{
+    if(completed&&!progress.lanDone){progress.lanDone=true;openGate("lanRouting");showThought(webNotes.note17);}
+   });
+   break;
+  case "route":
+   arcade.open("route",completed=>{
+    if(completed&&!progress.routeDone){progress.routeDone=true;showThought(webNotes.note18);}
+   });
+   break;
+  case "bbs":
+   arcade.open("bbs",completed=>{
+    if(completed&&!progress.bbsDone){progress.bbsDone=true;openGate("routingHomepage");showThought(webNotes.note19);}
+   });
+   break;
+  case "homepage":
+   arcade.open("homepage",completed=>{
+    if(completed&&!progress.homepageDone){progress.homepageDone=true;showThought(webNotes.note20);}
+   });
+   break;
+  case "webback":
+   arcade.open("webback",completed=>{if(completed)returnFromInternet();});
+   break;
   case "endingdoor":
    if(!progress.endingSpeechClosed)showNote(notes.terminal4);
    else endGame(target.choice);
@@ -541,4 +633,4 @@ function frame(now){
 requestAnimationFrame(frame);
 
 // Module exports for the offline traversal regression; no browser debug globals.
-export { player, progress, notes, reader, arcade, available, openInteraction, updateStoryTriggers, findNearbyTarget };
+export { player, progress, notes, webNotes, reader, arcade, available, openInteraction, updateStoryTriggers, findNearbyTarget };
