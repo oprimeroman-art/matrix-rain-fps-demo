@@ -15,6 +15,17 @@
     "ada-doorless-dialogue": "./assets/audio/ada/a9.mp3",
     "ada-final-dialogue": "./assets/audio/ada/a10.mp3",
     "ada-ending-dialogue": "./assets/audio/ada/a11.mp3",
-    "ada-old-internet-dialup-help": "./assets/audio/ada/aold1.mp3"
+    "ada-old-internet-dialup-help": "./assets/audio/ada/aold1.mp3",
+    "ada-old-internet-lan-help": "./assets/audio/ada/aold2.mp3",
+    "ada-old-internet-route-help": "./assets/audio/ada/aold3.mp3",
+    "ada-old-internet-bbs-help": "./assets/audio/ada/aold4.mp3",
+    "ada-old-internet-homepage-help": "./assets/audio/ada/aold5.mp3"
+  },
+  "voiceDurations": {
+    "ada-old-internet-dialup-help": 9.936,
+    "ada-old-internet-lan-help": 9.288,
+    "ada-old-internet-route-help": 10.416,
+    "ada-old-internet-bbs-help": 11.304,
+    "ada-old-internet-homepage-help": 13.824
   }
 }

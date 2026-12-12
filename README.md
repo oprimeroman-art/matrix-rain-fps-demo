@@ -116,4 +116,4 @@ Two wrong nonempty modem submissions leave the terminal and stage the approved
 Ada mesh beside the player, with the author's aold1 voice and world subtitles.
 After her line, E resumes the same computer; any input can connect. There are
 no initial 1/2 shortcuts or inline solutions. Other Internet help also appears
-in the room through Ada; only the modem help currently has an author recording.
+in the room through Ada; all five help scenes use the author’s aold1–aold5 recordings.

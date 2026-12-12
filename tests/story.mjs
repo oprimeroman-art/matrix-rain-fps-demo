@@ -18,8 +18,8 @@ const savedSettings={};globalThis.localStorage={getItem:key=>savedSettings[key]?
 globalThis.Audio=class{constructor(src){this.src=src;this.volume=1;this.loop=false;this.paused=true;this.currentTime=0;}play(){this.paused=false;return Promise.resolve();}pause(){this.paused=true;}addEventListener(){}};
 globalThis.requestAnimationFrame=fn=>(frames.push(fn),frames.length);
 globalThis.cancelAnimationFrame=noop;
-globalThis.fetch=async()=>({ok:true,json:async()=>({}),arrayBuffer:async()=>new ArrayBuffer(16)});
-const game=await import('../src/main.js?v=stagehelp1');
+globalThis.fetch=async()=>({ok:true,json:async()=>JSON.parse(readFileSync(new URL('../media.json',import.meta.url),'utf8')),arrayBuffer:async()=>new ArrayBuffer(16)});
+const game=await import('../src/main.js?v=oldvoices2');
 const world=await import('../src/world.js?v=stagehelp1');
 const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=stagehelp1');
 const {updatePlayer,MOVE_SPEED}=await import('../src/player.js?v=stagehelp1');
@@ -33,7 +33,7 @@ if(process.argv.includes('--modem-start')){
  assert.equal(node('worldSpeechText').textContent,'Забыл?\nБывает. Тем более для тебя сейчас...\nУдивительно что ты помнишь как ходить...\nВведи что угодно — я помогу.');
  for(const c of world.PLAYER_COLLISIONS.filter(c=>c.visible!==false))assert(world.NOTES[0].x+.34<c.minX||world.NOTES[0].x-.34>c.maxX||world.NOTES[0].y+.34<c.minY||world.NOTES[0].y-.34>c.maxY,'Ada is clear of furniture');
  assert(clearInteractionRay(player,{...world.NOTES[0],z:1.5}),'Ada is visibly in front of the player');assert(!node('worldSpeech').hidden);assert(node('arcadeAside').hidden);
- for(let i=0;i<210;i++){advance(50);updateStoryTriggers(.05,clock);}
+ for(let i=0;i<400&&game.modemHelp.active;i++){advance(50);updateStoryTriggers(.05,clock);}
  assert(!game.modemHelp.active);player.angle=0;player.pitch=0;key('KeyE');assert(arcade.isOpen,'Return to the same waiting computer');
  typeText('1234');key('Enter');key('Enter');assert(progress.dialupDone);assert.equal(reader.activeNote.id,'jack-note-16');
  console.log('PASS direct modem test start: no intro, two failed digits, visible Ada in the room, authored captions, speech, resume and arbitrary input');process.exit(0);
@@ -119,7 +119,7 @@ if(process.argv.includes('--assisted')){
  typeText('не знаю');key('Enter');advance(600);
  assert(!arcade.isOpen,'The computer view closes for Ada');assert(game.modemHelp.active);assert(world.NOTES[0].visible,'The approved Ada mesh is physically present');assert(!node('worldSpeech').hidden);assert(node('arcadeAside').hidden);
  assert(!available(world.INTERACTABLES.find(t=>t.type==='dialup')),'Do not skip the help scene by reopening the terminal');
- for(let i=0;i<210;i++){advance(50);updateStoryTriggers(.05,clock);}
+ for(let i=0;i<400&&game.modemHelp.active;i++){advance(50);updateStoryTriggers(.05,clock);}
  assert(!game.modemHelp.active);interact('dialup');typeText('1234');key('Enter');
 }else{typeText('ATZ');key('Enter');typeText('ATDT0199');key('Enter');}
 finishArcade();
@@ -129,14 +129,14 @@ interact('terminal4');for(const n of ['1','2','3','5','6','7','8','9','0']){arca
 key('Digit4');advance(4000);close();interact('vase');close();interact('backup');close();
 assert(gateOpen('officeLan'));assert(gateClosed('lanArchive'),'LAN is on the only onward route');
 interact('lan');key('Enter');assert(!progress.lanDone);
-if(process.argv.includes('--assisted')){key('Enter');advance(600);for(let i=0;i<120;i++){advance(50);updateStoryTriggers(.05,clock);}interact(arcade.mode);key('Digit1','1');}
+if(process.argv.includes('--assisted')){key('Enter');advance(600);for(let i=0;i<400&&game.modemHelp.active;i++){advance(50);updateStoryTriggers(.05,clock);}interact(arcade.mode);key('Digit1','1');}
 else{for(let i=0;i<3;i++)key('Space');key('ArrowDown');key('ArrowDown');key('Space');key('ArrowRight');key('Space');key('ArrowRight');key('Space');key('Space');assert(arcade.lanConnected());key('Enter');}
 finishArcade();assert.equal(reader.activeNote.id,'jack-note-17');close();
 assert(gateOpen('lanArchive'));interact('tetris');key('Space');key('ArrowUp');key('KeyG');advance(700);key('Enter');advance(600);
 interact('ada');close();interact('ada');close();assert(gateOpen('archiveYard'));
 interact('yard');close();assert(gateOpen('yardRouting'));assert(gateClosed('routingHomepage'));
 interact('route');key('Enter');assert(!progress.routeDone);
-if(process.argv.includes('--assisted')){key('Enter');advance(600);for(let i=0;i<120;i++){advance(50);updateStoryTriggers(.05,clock);}interact(arcade.mode);key('Digit1','1');}
+if(process.argv.includes('--assisted')){key('Enter');advance(600);for(let i=0;i<400&&game.modemHelp.active;i++){advance(50);updateStoryTriggers(.05,clock);}interact(arcade.mode);key('Digit1','1');}
 else{key('ArrowRight');key('ArrowDown');key('ArrowRight');key('ArrowDown');key('ArrowRight');key('Enter');}
 finishArcade();assert.equal(reader.activeNote.id,'jack-note-18');close();
 assert(gateClosed('routingHomepage'),'Routing is followed by the chat in the same room');

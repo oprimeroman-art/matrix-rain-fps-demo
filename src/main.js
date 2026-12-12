@@ -17,12 +17,12 @@ catch(error){const isWebGL=/webgl/i.test(error.message);const message=STORY_TEXT
 const reader=new NoteReader();
 const arcade=new ArcadePanel();
 const sound=new Soundscape();
-sound.loadMedia("./media.json?v=stagehelp1");
+sound.loadMedia("./media.json?v=oldvoices2");
 reader.onClose=()=>sound.stopVoice();
 arcade.onTerminalPress=()=>sound.cue("terminal");
 arcade.onCue=name=>sound.cue(name);
 arcade.onAssistance=mode=>{if(["dialup","lan","route","bbs","homepage"].includes(mode))stageModemHelp(mode);};
-arcade.onClose=mode=>{if(mode==="dialup")sound.stopVoice();};
+arcade.onClose=mode=>{if(["dialup","lan","route","bbs","homepage"].includes(mode))sound.stopVoice();};
 const txt=(...lines)=>lines.join("\n");
 
 const progress={
@@ -294,11 +294,12 @@ const modemHelp={active:false,present:false,elapsed:0,mode:"dialup"};
 const worldSpeech=document.getElementById("worldSpeech");
 const worldSpeechText=document.getElementById("worldSpeechText");
 const modemHelpText="Забыл?\nБывает. Тем более для тебя сейчас...\nУдивительно что ты помнишь как ходить...\nВведи что угодно — я помогу.";
+const internetHelpVoices={dialup:"ada-old-internet-dialup-help",lan:"ada-old-internet-lan-help",route:"ada-old-internet-route-help",bbs:"ada-old-internet-bbs-help",homepage:"ada-old-internet-homepage-help"};
 function speakModemHelp(){
  modemHelp.active=true;modemHelp.elapsed=0;
- const lines={dialup:modemHelpText,lan:"Где-то контакт отошёл. Давай я. Нажми 1 — соединю.",route:"Адрес не вспоминается? Нажми 1. Я поправлю.",bbs:"Здесь уже никого нет. Попробуй 3 — afterhours. Мы там сидели.",homepage:"Загляни в гостевую книгу. Третья ссылка. Я кое-что там оставила."};
+ const lines={dialup:modemHelpText,lan:"Дай сюда. Ты сейчас эти провода в узел завяжешь.\nНажми один — я соединю.\nПомню ещё, куда какой.",route:"Раньше ты эти цифры наизусть помнил.\nЯ ещё злилась: их помнишь, а мой день рождения — нет.\nЛадно. Нажми один, я поправлю.",bbs:"Здесь уже никого нет, Джек.\nПопробуй afterhours. Третий в списке, нажми три.\nМы там ночами сидели. Ты всё говорил, что работаешь.",homepage:"Сайт свой узнаёшь?\nЯ тебе говорила: сделай нормальные ссылки. Сам теперь найти ничего не можешь.\nНажми три. Это гостевая книга.\nЯ тебе там кое-что оставила."};
  worldSpeechText.textContent=lines[modemHelp.mode];worldSpeech.hidden=false;
- if(modemHelp.mode==="dialup")sound.playVoice("ada-old-internet-dialup-help");
+ sound.playVoice(internetHelpVoices[modemHelp.mode]);
 }
 function stageModemHelp(mode){
  modemHelp.mode=mode;
@@ -611,7 +612,9 @@ function updateStoryTriggers(dt,now){
  if(!gameStarted||menuOpen||reader.isOpen||arcade.isOpen||progress.ending||now<shiftingUntil)return;
  if(modemHelp.active){
   modemHelp.elapsed+=dt;
-  if((modemHelp.mode==="dialup"&&sound.voice?.ended)||modemHelp.elapsed>=(modemHelp.mode==="dialup"?10.15:5.5)){modemHelp.active=false;worldSpeech.hidden=true;}
+  const voiceId=internetHelpVoices[modemHelp.mode];
+  const duration=Number.isFinite(sound.voice?.duration)?sound.voice.duration:(sound.media.voiceDurations?.[voiceId]||15);
+  if(sound.voice?.ended||modemHelp.elapsed>=duration+.25){modemHelp.active=false;worldSpeech.hidden=true;}
  }
  if(pendingAda){const next=pendingAda;pendingAda=null;setAdaNearPlayer(next);}
  updateCorridorEcho(dt);

@@ -21,3 +21,8 @@ ada-repeat-1 и ada-repeat-3 остаются текстовыми реплик�
 `aold1.mp3` — supplied by the author for the modem-help episode. It plays once
 after the second invalid nonempty command, via ada-old-internet-dialup-help.
 The existing a1–a11 order is unchanged.
+
+aold2.mp3 — LAN help; aold3.mp3 — routing help; aold4.mp3 — BBS help;
+aold5.mp3 — homepage help. All supplied by the author. All five Internet-help
+recordings use the Voice mixer and the physical Ada staging. Durations are
+recorded in media.json so captions and input gating follow each actual clip.
