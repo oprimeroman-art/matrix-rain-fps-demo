@@ -1,1 +1,1 @@
-{"name":"dead-node","private":true,"type":"module","scripts":{"test":"node tests/story.mjs && node tests/story.mjs --main-only && node tests/audio.mjs && node tests/workstations.mjs && node tests/layout.mjs && node tests/signs.mjs"}}
+{"name":"dead-node","private":true,"type":"module","scripts":{"test":"node tests/story.mjs && node tests/audio.mjs && node tests/workstations.mjs && node tests/layout.mjs && node tests/signs.mjs"}}

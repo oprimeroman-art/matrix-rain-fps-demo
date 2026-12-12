@@ -1,11 +1,11 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=oldweb3";
-import { createPlayer, updatePlayer } from "./player.js?v=oldweb3";
-import { MatrixRenderer } from "./renderer.js?v=oldweb3";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=linear1";
+import { createPlayer, updatePlayer } from "./player.js?v=linear1";
+import { MatrixRenderer } from "./renderer.js?v=linear1";
 import { NoteReader } from "./interaction.js?v=menu1";
-import { ArcadePanel } from "./arcade.js?v=oldweb3";
-import { Soundscape } from "./audio.js?v=oldweb3";
+import { ArcadePanel } from "./arcade.js?v=linear1";
+import { Soundscape } from "./audio.js?v=linear1";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=oldweb3";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=linear1";
 import { STORY_TEXT } from "./story-text.js?v=menu1";
 
 const canvas=document.getElementById("world");
@@ -35,10 +35,6 @@ const progress={
  finalSpeechClosed:false,endingSpeechClosed:false,ending:null,repeatCount:0,lastRepeatIndex:-1,
  internetUnlocked:false,dialupDone:false,lanDone:false,routeDone:false,bbsDone:false,homepageDone:false
 };
-setMemoryVisible("internet-portal",false);
-setMemoryVisible("internet-sign",false);
-setMemoryVisible("internet-entry-login",false);
-setMemoryVisible("internet-entry-header",false);
 
 const notes={
  adaFirst:{id:"ada-first-dialogue",title:"АДА",cue:"whisper",body:txt(
@@ -221,7 +217,7 @@ for(const key of Object.keys(volumeControls)){
 }
 paintVolumeControls();
 
-// Optional Old Internet chapter. These are Jack's silent memories, separate
+// Interleaved Old Internet episodes. These are Jack's silent memories, separate
 // from Alice's approved main-story fixture and never sent to the voice player.
 const webNotes={
  modemManual:{id:"modem-manual",title:"ISP // QUICK START",style:"typed",body:txt(
@@ -346,30 +342,18 @@ function flicker(){
  void document.body.offsetWidth;
  document.body.classList.add("system-flicker");
 }
-function openTerminal4Route(){openGate("startTerminal");}
+function openTerminal4Route(){progress.internetUnlocked=true;openGate("wakeDialup");}
 function unlockTerminal4(){openGate("terminalMother");}
 function openMotherOffice(){openGate("motherOffice");}
-function openArchive(){openGate("officeArchive");}
-function openChildhood(){
- progress.internetUnlocked=true;
- changeSpace(()=>{
-  for(const [x,y] of GATES.archiveYard)setTile(x,y,true);
-  for(const [x,y] of GATES.yardDialup)setTile(x,y,true);
-  setMemoryVisible("internet-portal",true);
-  setMemoryVisible("internet-sign",true);
-  setMemoryVisible("internet-entry",true);
- },"door-open");
-}
-function openAdult(){openGate("yardApartment");}
+function openArchive(){openGate("officeLan");}
+function openChildhood(){openGate("archiveYard");}
+function openAdult(){openGate("yardRouting");}
 function openKitchen(){openGate("apartmentKitchen");}
 function openServer(){openGate("kitchenServer");}
 function openRain(){openGate("serverRain");}
 function openDoorless(){openGate("rainDoorless");}
 function openHospital(){openGate("doorlessHospital");}
 function openFinal(){openGate("hospitalFinal");}
-function returnFromInternet(){
- changeSpace(()=>{player.x=49.1;player.y=17.5;player.angle=Math.atan2(13.4-17.5,55.5-49.1);player.pitch=0;},"shift");
-}
 
 function endGame(choice){
  if(progress.ending)return;
@@ -392,12 +376,12 @@ function available(target){
   case "ada":return NOTES[0].visible!==false&&!echoPhase&&(progress.adaAvailable||progress.metAda);
   case "thought1":return progress.metAda&&!progress.note1Read;
   case "snake":return progress.note1Read&&!progress.snakeDone;
-  case "terminal4":return progress.snakeLineRead&&!progress.terminal4Used;
+  case "terminal4":return progress.dialupDone&&progress.snakeLineRead&&!progress.terminal4Used;
   case "vase":return progress.note3Read&&!progress.vaseRead;
   case "backup":return progress.vaseRead&&!progress.note5Read;
-  case "tetris":return progress.note5Read&&!progress.tetrisDone;
+  case "tetris":return progress.lanDone&&progress.note5Read&&!progress.tetrisDone;
   case "yard":return progress.tetrisDone&&!progress.note6Read;
-  case "phone1":return progress.note6Read&&!progress.note7Read;
+  case "phone1":return progress.homepageDone&&progress.note6Read&&!progress.note7Read;
   case "chair":return progress.note7Read&&!progress.note8Read;
   case "phone2":return progress.note8Read&&!progress.note9Read;
   case "mug":return progress.adaFebClosed&&!progress.note10Read;
@@ -409,15 +393,12 @@ function available(target){
   case "integrity":return progress.note13Read&&!progress.terminal3Read;
   case "finalphone":return progress.terminal3Read&&!progress.note15Read;
   case "endingdoor":return progress.note15Read;
-  case "internetEntry":return progress.internetUnlocked;
-  case "internetReturn":return progress.internetUnlocked;
-  case "modemManual":return progress.internetUnlocked&&!progress.dialupDone;
-  case "dialup":return progress.internetUnlocked&&!progress.dialupDone;
-  case "lan":return progress.dialupDone&&!progress.lanDone;
-  case "route":return progress.lanDone&&!progress.routeDone;
+  case "modemManual":return progress.snakeLineRead&&!progress.dialupDone;
+  case "dialup":return progress.snakeLineRead&&!progress.dialupDone;
+  case "lan":return progress.note5Read&&!progress.lanDone;
+  case "route":return progress.note6Read&&!progress.routeDone;
   case "bbs":return progress.routeDone&&!progress.bbsDone;
   case "homepage":return progress.bbsDone&&!progress.homepageDone;
-  case "webback":return progress.homepageDone;
   default:return false;
  }
 }
@@ -477,6 +458,10 @@ reader.onClose=note=>{
    progress.note13Read=true;break;
   case "terminal-final-integrity":
    progress.terminal3Read=true;openFinal();break;
+  case "jack-note-16":setMemoryVisible("internet-live-dialupDone",true);openGate("dialupTerminal");break;
+  case "jack-note-17":setMemoryVisible("internet-live-lanDone",true);openGate("lanArchive");break;
+  case "jack-note-19":setMemoryVisible("internet-live-bbsDone",true);openGate("routingHomepage");break;
+  case "jack-note-20":setMemoryVisible("internet-live-homepageDone",true);openGate("homepageApartment");break;
   case "jack-note-15":
    progress.note15Read=true;setAdaNearPlayer(notes.adaFinal);break;
   case "ada-final-dialogue":
@@ -534,19 +519,15 @@ function openInteraction(target){
   case "monitor":showThought(notes.note13);break;
   case "integrity":showNote(notes.terminal3);break;
   case "finalphone":showThought(notes.note15);break;
-  case "internetEntry":
-   changeSpace(()=>{player.x=73;player.y=19.3;player.angle=-Math.PI/2;player.pitch=0;},"receiver");
-   break;
-  case "internetReturn":returnFromInternet();break;
   case "modemManual":showNote(webNotes.modemManual);break;
   case "dialup":
    arcade.open("dialup",completed=>{
-    if(completed&&!progress.dialupDone){progress.dialupDone=true;setMemoryVisible("internet-live-dialupDone",true);openGate("dialupLan");showThought(webNotes.note16);}
+    if(completed&&!progress.dialupDone){progress.dialupDone=true;showThought(webNotes.note16);}
    });
    break;
   case "lan":
    arcade.open("lan",completed=>{
-    if(completed&&!progress.lanDone){progress.lanDone=true;setMemoryVisible("internet-live-lanDone",true);openGate("lanRouting");showThought(webNotes.note17);}
+    if(completed&&!progress.lanDone){progress.lanDone=true;showThought(webNotes.note17);}
    });
    break;
   case "route":
@@ -556,16 +537,13 @@ function openInteraction(target){
    break;
   case "bbs":
    arcade.open("bbs",completed=>{
-    if(completed&&!progress.bbsDone){progress.bbsDone=true;setMemoryVisible("internet-live-bbsDone",true);openGate("routingHomepage");showThought(webNotes.note19);}
+    if(completed&&!progress.bbsDone){progress.bbsDone=true;showThought(webNotes.note19);}
    });
    break;
   case "homepage":
    arcade.open("homepage",completed=>{
     if(completed&&!progress.homepageDone){progress.homepageDone=true;showThought(webNotes.note20);}
    });
-   break;
-  case "webback":
-   arcade.open("webback",completed=>{if(completed)returnFromInternet();});
    break;
   case "endingdoor":
    if(!progress.endingSpeechClosed)showNote(notes.terminal4);
@@ -578,7 +556,8 @@ function openInteraction(target){
 let echoPhase=0,echoElapsed=0,echoVisibleTime=0;
 function startCorridorEcho(){
  echoPhase=1;echoElapsed=0;echoVisibleTime=0;
- const x=player.x<16?27.5:4.8,y=43.4;
+ const mark=player.x<(MARKS.rainWest.x+MARKS.rainEast.x)/2?MARKS.rainEast:MARKS.rainWest;
+ const {x,y}=mark;
  placeAda(x,y,x-player.x,y-player.y); // Her back is toward Jack.
  progress.adaAvailable=false;flicker();
 }
@@ -603,14 +582,14 @@ function updateStoryTriggers(dt,now){
  if(pendingAda){const next=pendingAda;pendingAda=null;setAdaNearPlayer(next);}
  updateCorridorEcho(dt);
  if(reader.isOpen||now<shiftingUntil)return;
- if(progress.echoSeen&&!progress.noDoorEntered&&player.x>34.2&&player.x<45&&player.y>40&&player.y<50){
+ if(progress.echoSeen&&!progress.noDoorEntered&&locationAt(player.x,player.y)==="doorless"){
   progress.noDoorEntered=true;noDoorEnteredAt=now;noDoorWait=0;
   lastNoDoorX=player.x;lastNoDoorY=player.y;
   setDoor(GATES.rainDoorless,false);
-  setAdaScene(notes.adaDoorless,40.8,45.0,player.x-40.8,player.y-45.0);
+  setAdaScene(notes.adaDoorless,MARKS.doorlessAda.x,MARKS.doorlessAda.y,player.x-MARKS.doorlessAda.x,player.y-MARKS.doorlessAda.y);
  }
  if(progress.noDoorEntered&&progress.noDoorAdaDone&&!progress.noDoorResolved){
-  const centred=Math.hypot(player.x-39.5,player.y-45.0)<.90;
+  const centred=Math.hypot(player.x-MARKS.centre.x,player.y-MARKS.centre.y)<.90;
   const still=lastNoDoorX!==null&&Math.hypot(player.x-lastNoDoorX,player.y-lastNoDoorY)<.012;
   noDoorWait=centred&&still?noDoorWait+dt:0;
   lastNoDoorX=player.x;lastNoDoorY=player.y;
@@ -619,7 +598,7 @@ function updateStoryTriggers(dt,now){
    openHospital();setDoor(GATES.rainDoorless,true);
   }
  }
- if(progress.noDoorEntered&&!progress.optionalNoteRevealed&&now-noDoorEnteredAt>18000&&player.x>34&&player.x<45&&player.y>40&&player.y<50){
+ if(progress.noDoorEntered&&!progress.optionalNoteRevealed&&now-noDoorEnteredAt>18000&&locationAt(player.x,player.y)==="doorless"){
   progress.optionalNoteRevealed=true;sound.cue("screen-on");
  }
 }

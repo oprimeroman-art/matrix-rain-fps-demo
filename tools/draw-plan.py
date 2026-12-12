@@ -1,7 +1,7 @@
 import json,html,math
 from pathlib import Path
 D=json.load(open('docs/level-plan-data.json'));out=Path('docs')
-bounds=[(1,1,9,8),(11,1,20,9),(22,1,32,10),(34,1,45,10),(34,12,47,22),(48,12,64,26),(48,28,61,38),(34,28,46,37),(20,28,31,37),(1,41,31,46),(34,40,45,50),(47,40,56,50),(47,52,62,62),(67,12,79,24),(67,27,79,39),(67,42,79,54),(67,57,79,69)]
+bounds=[D['ROOM_FRAMES'][scene['room']]['bounds'] for scene in D['PLAN']]
 gates={tuple(p) for v in D['GATES'].values() for p in v}
 def esc(x):return html.escape(str(x),quote=True)
 def diagram(scene,box,idx):
@@ -31,9 +31,9 @@ def diagram(scene,box,idx):
   tx=a+min(pw,10);ty=b+min(ph,10)
   v.append(f'<circle cx="{tx}" cy="{ty}" r="8" fill="#c6ead1"/><text x="{tx}" y="{ty+3.1}" text-anchor="middle" fill="#07110c" font-family="sans-serif" font-size="9" font-weight="700">{n}</text>')
  if scene['room']=='wake':
-  a,b=point(6.15,4.35);v.append(f'<circle cx="{a}" cy="{b}" r="10" fill="none" stroke="#74f79a"/><text x="{a}" y="{b+4}" text-anchor="middle" fill="#74f79a" font-family="sans-serif" font-size="11">А</text>')
+  a,b=point(6.15+D['ROOM_FRAMES']['wake']['dx'],4.35+D['ROOM_FRAMES']['wake']['dy']);v.append(f'<circle cx="{a}" cy="{b}" r="10" fill="none" stroke="#74f79a"/><text x="{a}" y="{b+4}" text-anchor="middle" fill="#74f79a" font-family="sans-serif" font-size="11">А</text>')
  if scene['room']=='apartment':
-  a,b=point(58.5,31.0);v.append(f'<text x="{a}" y="{b}" text-anchor="middle" fill="#c6ead1" font-family="sans-serif" font-size="11">МАРТ</text>')
+  a,b=point(58.5+D['ROOM_FRAMES']['apartment']['dx'],31.0+D['ROOM_FRAMES']['apartment']['dy']);v.append(f'<text x="{a}" y="{b}" text-anchor="middle" fill="#c6ead1" font-family="sans-serif" font-size="11">МАРТ</text>')
  v.append(f'<text x="{w-35}" y="18" fill="#c6ead1" font-family="sans-serif" text-anchor="end" font-size="11">СЕВЕР ↑ · {x1-x0} × {y1-y0} м</text></svg>')
  return ''.join(v),ps
 cards=[];svgs=[]
@@ -46,7 +46,7 @@ for i,(scene,box)in enumerate(zip(D['PLAN'],bounds),1):
  cards.append(f'<section id="room-{i:02}"><h2>{esc(scene["title"])}</h2><p>{esc(scene["intent"])}</p>{svg}<ol>{legend}</ol><a href="room-{i:02}.svg" download>Скачать план помещения</a></section>')
 page='''<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DEAD NODE — план помещений</title><style>
 *{box-sizing:border-box}body{margin:0;padding:40px 5vw;background:#07110c;color:#c6ead1;font:16px/1.6 system-ui,sans-serif}main{max-width:1450px;margin:auto}h1{font-size:clamp(28px,5vw,56px);line-height:1.1}h2{font-size:22px;letter-spacing:.04em}p{max-width:900px}a{color:#74f79a}nav{display:flex;flex-wrap:wrap;gap:12px;margin:32px 0}nav a{border:1px solid #315d40;padding:8px 14px;text-decoration:none}.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}section{border-top:1px solid #315d40;padding:16px 0;scroll-margin-top:15px}section p{min-height:80px;color:#99baa3}svg{width:100%;height:auto;max-height:490px}ol{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;font-size:14px}li b{display:inline-block;width:25px;color:#74f79a}small{opacity:.6}@media(max-width:850px){.rooms{grid-template-columns:1fr}body{padding:24px 5vw}section p{min-height:0}}.legend{padding:20px;border:1px solid #315d40}
-</style><main><h1>DEAD NODE<br>План всех помещений</h1><p>Рабочий план, из которого собрана геометрия игры. Мебель, направление лицевой стороны, проходы и отдельная комната марта. Рисунок генерируется по реальным координатам уровня.</p><p class="legend">Контуры — стены. Пунктир — сюжетные проходы. Стрелка от предмета — его лицевая сторона. Цифры соответствуют списку под планом. Напольная мебель имеет коллизию по фактическому габариту; кабели, рисунки на полу и настенные предметы проход не перекрывают. Круг «А» — первая позиция Ады.</p><nav>'''+''.join(f'<a href="#room-{i:02}">{i:02}</a>'for i in range(1,18))+'''</nav><div class="rooms">'''+''.join(cards)+'''</div><p><a href="../">Открыть игру</a> · <a href="floor-plan.svg" download>Все планы одним рисунком</a></p></main></html>'''
+</style><main><h1>DEAD NODE<br>План всех помещений</h1><p>Рабочий план, из которого собрана геометрия игры. Мебель, направление лицевой стороны, проходы и отдельная комната марта. Рисунок генерируется по реальным координатам уровня.</p><p class="legend">Контуры — стены. Пунктир — сюжетные проходы. Стрелка от предмета — его лицевая сторона. Цифры соответствуют списку под планом. Напольная мебель имеет коллизию по фактическому габариту; кабели, рисунки на полу и настенные предметы проход не перекрывают. Круг «А» — первая позиция Ады.</p><p><a href="route-plan.svg">Единый маршрут всех 17 помещений</a></p><nav>'''+''.join(f'<a href="#room-{i:02}">{i:02}</a>'for i in range(1,18))+'''</nav><div class="rooms">'''+''.join(cards)+'''</div><p><a href="../">Открыть игру</a> · <a href="floor-plan.svg" download>Все планы одним рисунком</a></p></main></html>'''
 (out/'level-plan.html').write_text(page)
 # One exact, downloadable poster, no invented image-generation geometry.
 PW,PH=1600,2250;parts=[f'<svg xmlns="http://www.w3.org/2000/svg" width="{PW}" height="{PH}" viewBox="0 0 {PW} {PH}"><rect width="100%" height="100%" fill="#07110c"/><text x="35" y="50" fill="#c6ead1" font-family="sans-serif" font-size="32">DEAD NODE — ПЛАН ПОМЕЩЕНИЙ</text>']
@@ -57,3 +57,16 @@ for i,(scene,svg)in enumerate(zip(D['PLAN'],svgs)):
  parts.append(svg)
 parts.append('</svg>');(out/'floor-plan.svg').write_text(''.join(parts))
 print('17 exact room plans, combined SVG and interactive HTML written')
+
+# Exact global route: same coordinates, rooms, furniture and door cells as the game.
+W=len(D['MAP'][0]);H=len(D['MAP']);S=24
+svg=[f'<svg xmlns="http://www.w3.org/2000/svg" width="{W*S}" height="{(H+5)*S}" viewBox="0 0 {W*S} {(H+5)*S}"><rect width="100%" height="100%" fill="#000"/><g transform="translate(0 72)">']
+for scene in D['PLAN']:
+ x,y,X,Y=D['ROOM_FRAMES'][scene['room']]['bounds']
+ svg.append(f'<rect x="{x*S}" y="{y*S}" width="{(X-x)*S}" height="{(Y-y)*S}" fill="#061b0e" stroke="#00e84a" stroke-width="2"/>')
+ svg.append(f'<text x="{(x+X)/2*S}" y="{(y-.7)*S}" text-anchor="middle" fill="#00e84a" font-family="monospace" font-size="14">{esc(scene["title"])}</text>')
+for cells in D['GATES'].values():
+ for x,y in cells:svg.append(f'<rect x="{x*S}" y="{y*S}" width="{S}" height="{S}" fill="#00e84a" opacity=".35"/>')
+for p in D['PLACEMENTS']:
+ svg.append(f'<rect x="{p["minX"]*S}" y="{p["minY"]*S}" width="{max(1,(p["maxX"]-p["minX"])*S)}" height="{max(1,(p["maxY"]-p["minY"])*S)}" fill="none" stroke="#00e84a"/>')
+svg.append('</g></svg>');(out/'route-plan.svg').write_text(''.join(svg))

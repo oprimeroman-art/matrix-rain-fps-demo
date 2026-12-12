@@ -1,91 +1,43 @@
-import { PLAN } from "./layout.js?v=oldweb3";
-export { PLAN };
-// DEAD NODE — authored scene layout. Coordinates are metres.
+import { PLAN, ROUTE, ROOM_FRAMES, roomPoint } from "./layout.js?v=linear1";
+export { PLAN, ROUTE, ROOM_FRAMES, roomPoint };
 export const ROOM_HEIGHT=2.8;
 export const EYE_HEIGHT=1.68;
-const WIDTH=80,HEIGHT=72;
-const grid=Array.from({length:HEIGHT},()=>Array(WIDTH).fill("#"));
-function room(x,y,w,h,kind="."){
-  for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)grid[j][i]=kind;
+const WIDTH=ROOM_FRAMES.final.bounds[2]+2,HEIGHT=20;
+const grid=Array.from({length:HEIGHT},()=>Array(WIDTH).fill('#'));
+for(const id of ROUTE){
+ const [x,y,X,Y]=ROOM_FRAMES[id].bounds;
+ for(let j=y;j<Y;j++)for(let i=x;i<X;i++)grid[j][i]=id==='yard'?'o':'.';
 }
-
-// 01 — waking room; 02 — terminal; 03 — mother's room; 04 — Jack's office.
-room(1,1,8,7);
-room(11,1,9,8);
-room(22,1,10,9);
-room(34,1,11,9);
-// 05 — archive and Tetris.
-room(34,12,13,10);
-// 06 — childhood yard: floor only, no enclosing walls or ceiling.
-room(48,12,16,14,"o");
-// 07 — adult apartment; 08 — Ada's kitchen; 09 — server room.
-room(48,28,13,10);
-room(34,28,12,9);
-room(20,28,11,9);
-// 10 — long rain/crosswalk corridor.
-room(1,41,30,5);
-// 11 — doorless chamber; 12 — hospital/realisation room; 13 — final room.
-room(34,40,11,10);
-room(47,40,9,10);
-room(47,52,15,10);
-// 14–17 — optional Old Internet branch, reached from the eastern edge of the void yard.
-room(67,12,12,12);
-room(72,24,2,2);
-room(67,27,12,12);
-room(72,39,2,2);
-room(67,42,12,12);
-room(72,54,2,2);
-room(67,57,12,12);
-
-// Small recesses and clipped corners break the repeated box silhouette without
-// changing any story boundary or the positions of connecting passages.
-for(const [x,y] of [[1,1],[8,1],[11,1],[19,8],[22,9],[31,1],[34,1],
- [44,9],[34,21],[46,12],[48,28],[60,37],[34,28],[45,36],
- [20,28],[30,36],[34,40],[44,49],[47,40],[55,49],[47,61],[61,52]])grid[y][x]="#";
-// A separate, undecorated March room; its door opens after the Sunday memory.
-for(let y=28;y<38;y++)grid[y][55]="#";
-export const LOCATIONS=[
- {id:"wake",bounds:[1,1,9,8]}, {id:"terminal",bounds:[11,1,20,9]},
- {id:"mother",bounds:[22,1,32,10]}, {id:"office",bounds:[34,1,45,10]},
- {id:"archive",bounds:[34,12,47,22]}, {id:"yard",bounds:[48,12,64,26]},
- {id:"apartment",bounds:[48,28,61,38]}, {id:"kitchen",bounds:[34,28,46,37]},
- {id:"server",bounds:[20,28,31,37]}, {id:"rain",bounds:[1,41,31,46]},
- {id:"doorless",bounds:[34,40,45,50]}, {id:"hospital",bounds:[47,40,56,50]},
- {id:"final",bounds:[47,52,62,62]},
- {id:"dialup",bounds:[67,12,79,24]},
- {id:"lan",bounds:[67,27,79,39]},
- {id:"routing",bounds:[67,42,79,54]},
- {id:"homepage",bounds:[67,57,79,69]}
-];
-export function locationAt(x,y){return LOCATIONS.find(r=>x>=r.bounds[0]&&y>=r.bounds[1]&&x<r.bounds[2]&&y<r.bounds[3])?.id||"passage";}
-
-// Every connection is initially closed. The story opens these passages.
-export const GATES={
-  startTerminal:[[9,4],[10,4]],
-  terminalMother:[[20,4],[21,4]],
-  motherOffice:[[32,5],[33,5]],
-  officeArchive:[[39,10],[39,11]],
-  archiveYard:[[47,16],[47,17]],
-  yardApartment:[[54,26],[54,27]],
-  apartmentKitchen:[[46,33],[47,33]],
-  apartmentMemory:[[55,34],[55,35]],
-  kitchenServer:[[31,33],[32,33],[33,33]],
-  serverRain:[[25,37],[25,38],[25,39],[25,40]],
-  rainDoorless:[[31,43],[32,43],[33,43]],
-  doorlessHospital:[[45,44],[46,44]],
-  hospitalFinal:[[51,50],[52,50],[51,51],[52,51]],
-  yardDialup:[[64,18],[65,18],[66,18]],
-  dialupLan:[[72,26],[73,26]],
-  lanRouting:[[72,41],[73,41]],
-  routingHomepage:[[72,56],[73,56]]
-};
+// Keep the shaped corners of the accepted rooms.
+for(const [id,x,y] of [['wake',1,1],['wake',8,1],['terminal',11,1],['terminal',19,8],['mother',22,9],['mother',31,1],['office',34,1],['office',44,9],['archive',34,21],['archive',46,12],['apartment',48,28],['apartment',60,37],['kitchen',34,28],['kitchen',45,36],['server',20,28],['server',30,36],['doorless',34,40],['doorless',44,49],['hospital',47,40],['hospital',55,49],['final',47,61],['final',61,52]]){
+ const p=roomPoint(id,x,y);grid[p.y][p.x]='#';
+}
+// Cut service alcoves into the empty upper corners of the Internet rooms;
+// keep the authored desks, wall panels and floor path completely clear.
+for(const id of ['dialup','lan','routing','homepage']){
+ const [x,y]=ROOM_FRAMES[id].bounds;
+ for(const [dx,dy] of [[0,0],[1,0],[2,0],[0,1],[1,1],[0,2]])grid[y+dy][x+dx]='#';
+}
+// March remains a separate empty room with its own original story door.
+const marchWall=roomPoint('apartment',55,28);
+for(let y=marchWall.y;y<marchWall.y+10;y++)grid[y][marchWall.x]='#';
+export const LOCATIONS=ROUTE.map(id=>({id,bounds:ROOM_FRAMES[id].bounds}));
+export function locationAt(x,y){return LOCATIONS.find(r=>x>=r.bounds[0]&&y>=r.bounds[1]&&x<r.bounds[2]&&y<r.bounds[3])?.id||'passage';}
+export const GATES={};
+export const LINKS=['wakeDialup','dialupTerminal','terminalMother','motherOffice','officeLan','lanArchive','archiveYard','yardRouting','routingHomepage','homepageApartment','apartmentKitchen','kitchenServer','serverRain','rainDoorless','doorlessHospital','hospitalFinal'];
+for(const [i,name] of LINKS.entries()){
+ const end=ROOM_FRAMES[ROUTE[i]].bounds[2],start=ROOM_FRAMES[ROUTE[i+1]].bounds[0];
+ GATES[name]=[];
+ for(let x=end;x<start;x++)for(const y of [9,10])GATES[name].push([x,y]);
+}
+GATES.apartmentMemory=[34,35].map(y=>{const p=roomPoint('apartment',55,y);return [p.x,p.y];});
 export function setTile(x,y,open){
   if(!grid[y]||x<0||x>=WIDTH)return;
   grid[y][x]=open?".":"#";
   MAP[y]=grid[y].join("");
 }
 export const MAP=grid.map(row=>row.join(""));
-export const PLAYER_START={x:2.55,y:4.35,angle:0};
+export const PLAYER_START={...roomPoint('wake',2.55,4.35),angle:0};
 
 const furniture=[];
 const collisionAreas=[];
@@ -424,7 +376,7 @@ function construct(id,type,w,d){
    addBox(id+"-date",0,.062,w*.7,.026,1.82,2.05,"label-1999");
    break;
   case "chapterHeader":
-   addBox(id+"-face",0,.06,w,.025,2.06,2.55,id.includes("dialup")?"label-dialup":id.includes("lan")?"label-lan":id.includes("route")?"label-route":"label-web");break;
+   addBox(id+"-face",0,.06,w,.025,2.06,2.55,id.includes("dialup")?"label-dialup":id.includes("lan")?"label-lan":id.includes("route")?"label-route":id.includes("snake")?"label-java":id.includes("tetris")?"label-flash":"label-web");break;
   case "webSign":addWebSign(id,0,0,w,d);break;
   case "printerTable":
   addTable(id,0,0,w,d);addBox(id+"-printer",0,0,.65,.48,.77,1.10);
@@ -549,21 +501,16 @@ for(const scene of PLAN)for(const [id,type,label,x,y,facing,w,d] of scene.object
   addCollision((bounds.minX+bounds.maxX)/2,(bounds.minY+bounds.maxY)/2,bounds.maxX-bounds.minX,bounds.maxY-bounds.minY);collisionAreas.at(-1).owner=id;
  }
 }
-// A physical line leads from each completed machine to the next doorway.
-const networkLines=[
- ['dialupDone',[[73,15.2],[76.5,15.2],[76.5,23.5],[73,23.5],[73,26.8]]],
- ['lanDone',[[75.3,27.3],[76.5,28],[76.5,38.5],[73,38.5],[73,41.8]]],
- ['bbsDone',[[77.7,45.1],[76.5,45.1],[76.5,53.5],[73,53.5],[73,56.8]]]
-];
-for(const [stage,points] of networkLines){
- for(let i=1;i<points.length;i++)beam('internet-cable-'+stage+'-'+i,[...points[i-1],.035],[...points[i],.035],.018);
- const [x,y]=points.at(-1);
- addBox('internet-live-'+stage,x,y,.55,.18,.12,.20,'crt-screen');
- furniture.at(-1).visible=false;
+// Connections are visible floor cables from the equipment to the next gate.
+for(const [room,stage] of [['dialup','dialupDone'],['lan','lanDone'],['routing','bbsDone'],['homepage','homepageDone']]){
+ const [x,y,X,Y]=ROOM_FRAMES[room].bounds;
+ beam('internet-cable-'+stage+'-a',[X-1.1,y+4,.035],[X-1.1,10,.035],.018);
+ beam('internet-cable-'+stage+'-b',[X-1.1,10,.035],[X+2.8,10,.035],.018);
+ addBox('internet-live-'+stage,X-.35,10,.16,.55,.12,.20,'crt-screen');furniture.at(-1).visible=false;
 }
 // Weather and cables are scene dressing, never invisible floor obstacles.
 for(let i=0;i<88;i++){
- const x=2+(i*7.31)%28,y=41.4+(i*1.73)%4.1,z=(i*.417)%2.6;
+ const p=roomPoint('rain',2+(i*7.31)%28,41.4+(i*1.73)%4.1),x=p.x,y=p.y,z=(i*.417)%2.6;
  addBox("road-rain-"+i,x,y,.007,.007,z,z+.13,"weather");
 }
 export function setMemoryVisible(prefix,visible){
@@ -581,13 +528,9 @@ export const ANCHORS={
  yard:physical("yard-chalk","-face"),phone:physical("adult-phone-table","-phone-handset"),
  march:physical("march-empty-wall","-plane"),mug:physical("ada-kitchen-table","-mug-body"),
  speaker:physical("server-speaker",""),serverlog:physical("server-console","-display-0-screen"),
- crosswalk:{x:14.4,y:43.2,z:.04},memory:physical("doorless-bench","-token"),
+ crosswalk:{...roomPoint('rain',14.4,43.2),z:.04},memory:physical("doorless-bench","-token"),
  monitor:physical("coma-monitor-cart","-display-screen"),integrity:physical("integrity-trolley","-console"),
  finalphone:physical("final-phone-table","-phone-handset"),
- internetEntry:physical("tetris-station","-display-0-screen"),
- internetEntryHeader:physical("internet-entry-header","-face"),
- internetEntryKeys:physical("tetris-station-keyboard","-tray"),
- internetReturn:physical("internet-return","-face"),
  dialup:physical("dialup-station","-display-0-screen"),
  modemCard:physical("dialup-station","-quickstart-card"),
  lan:physical("lan-patch-panel","-face"),
@@ -596,18 +539,17 @@ export const ANCHORS={
  homepage:physical("web-workstation","-display-0-screen")
 };
 
-// After Tetris the *same* CRT becomes a dial-in gateway. No extra desk, no
-// competing keyboard, and no new solid prop materialises beside the player.
-{const screen=furniture.find(b=>b.id==='tetris-station-display-0-screen');
- const login=addBox('internet-entry-login',screen.x-.025,screen.y,.012,.44,screen.z0+.08,screen.z1-.08,'label-connect');
- login.facing='west';
+// Final choices retain their accepted positions within the final room.
+for(const [id,x,kind] of [['life-door-label',50.5,'label-life'],['stay-door-label',58.2,'label-stay']]){
+ const p=roomPoint('final',x,61.68);addBox(id,p.x,p.y,3.6,.025,2.50,2.78,kind);
 }
-// Diegetic labels are on the lintels; their words match the final action hints.
-addBox("life-door-label",50.5,61.68,3.6,.025,2.50,2.78,"label-life");
-addBox("stay-door-label",58.2,61.68,3.6,.025,2.50,2.78,"label-stay");
-
+export const MARKS={
+ centre:{...roomPoint('doorless',39.5,45),z:.025},
+ doorlessAda:roomPoint('doorless',40.8,45),
+ rainWest:roomPoint('rain',4.8,43.4),rainEast:roomPoint('rain',27.5,43.4)
+};
 // Ada is one persistent mesh moved between authored scene marks.
-const ada={id:"ada-echo",visual:"echo",x:6.15,y:4.35,facing:[-1,0],title:"АДА",body:"",visible:true};
+const ada={id:"ada-echo",visual:"echo",...roomPoint('wake',6.15,4.35),facing:[-1,0],title:"АДА",body:"",visible:true};
 let adaCollision={x:ada.x,y:ada.y};
 export function moveAda(x,y){
   adaCollision={x,y};ada.x=x;ada.y=y;ada.visible=true;
@@ -628,19 +570,14 @@ export const INTERACTABLES=[
  interaction("server-journal","serverlog",ANCHORS.serverlog),interaction("rain-crosswalk","crosswalk",ANCHORS.crosswalk),
  interaction("doorless-memory","note14",ANCHORS.memory),interaction("coma-monitor","monitor",ANCHORS.monitor),
  interaction("integrity-console","integrity",ANCHORS.integrity),interaction("final-phone","finalphone",ANCHORS.finalphone),
- {...interaction("door-return","endingdoor",{x:50.5,y:61.78,z:1.35}),choice:"life"},
- {...interaction("door-stay","endingdoor",{x:58.2,y:61.78,z:1.35}),choice:"stay"},
- interaction("internet-entry-console","internetEntry",ANCHORS.internetEntry),
- interaction("internet-entry-sign","internetEntry",ANCHORS.internetEntryHeader),
- interaction("internet-entry-keys","internetEntry",ANCHORS.internetEntryKeys),
- interaction("internet-return-console","internetReturn",ANCHORS.internetReturn),
+ {...interaction("door-return","endingdoor",{...roomPoint('final',50.5,61.78),z:1.35}),choice:"life"},
+ {...interaction("door-stay","endingdoor",{...roomPoint('final',58.2,61.78),z:1.35}),choice:"stay"},
  interaction("modem-terminal","dialup",ANCHORS.dialup),
  interaction("modem-quickstart","modemManual",ANCHORS.modemCard),
  interaction("lan-patch-panel","lan",ANCHORS.lan),
  interaction("route-console","route",ANCHORS.route),
  interaction("bbs-terminal","bbs",ANCHORS.bbs),
  interaction("homepage-screen","homepage",ANCHORS.homepage),
- interaction("homepage-back","webback",ANCHORS.homepage)
 ];
 export const FURNITURE=furniture;
 export const PLAYER_COLLISIONS=collisionAreas;

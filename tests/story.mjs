@@ -18,10 +18,10 @@ globalThis.Audio=class{constructor(src){this.src=src;this.volume=1;this.loop=fal
 globalThis.requestAnimationFrame=fn=>(frames.push(fn),frames.length);
 globalThis.cancelAnimationFrame=noop;
 globalThis.fetch=async()=>({ok:true,json:async()=>({}),arrayBuffer:async()=>new ArrayBuffer(16)});
-const game=await import('../src/main.js?v=oldweb3');
-const world=await import('../src/world.js?v=oldweb3');
-const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=oldweb3');
-const {updatePlayer,MOVE_SPEED}=await import('../src/player.js?v=oldweb3');
+const game=await import('../src/main.js?v=linear1');
+const world=await import('../src/world.js?v=linear1');
+const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=linear1');
+const {updatePlayer,MOVE_SPEED}=await import('../src/player.js?v=linear1');
 const {player,progress,reader,arcade,available,openInteraction,updateStoryTriggers}=game;
 assert.equal(MOVE_SPEED,2.16,'Walking speed is increased by 20%');
 const speedProbe={x:0,y:0,angle:0,pitch:0};updatePlayer(speedProbe,{forward:1,strafe:0,turn:0,mouseDelta:0,mouseDeltaY:0},.04,()=>false);assert(Math.abs(speedProbe.x-.0864)<1e-10,'Forward speed uses the 2.16 units/s constant');
@@ -46,7 +46,7 @@ function typeText(value){for(const ch of value){const code=/[A-Z]/.test(ch)?'Key
 function finishArcade(){assert(arcade.isOpen,'Expected arcade panel');key('Enter');advance(600);}
 function close(){assert(reader.isOpen,'Expected text screen');key('Enter');key('Enter');advance(600);}
 // A continuous 20cm navigation lattice, checked with the actual player radius.
-const STEP=.2,N=400;
+const STEP=.2,N=Math.ceil(world.MAP[0].length/.2)+2,M=Math.ceil(world.MAP.length/.2)+2;
 function free(x,y){const r=.191;return [[-r,-r],[-r,r],[r,-r],[r,r]].every(([dx,dy])=>!world.isSolid(x+dx,y+dy));}
 function walkTo(target){
  const sx=Math.round((player.x-.05)/STEP),sy=Math.round((player.y-.15)/STEP);
@@ -58,7 +58,7 @@ function walkTo(target){
   if(d>.6&&d<2.45&&clearInteractionRay(p,target)){found=id;break;}
   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
    const X=x+dx,Y=y+dy,id2=Y*N+X;
-   if(X<0||Y<0||X>=N||Y>=N||prev.has(id2)||!free(px(X),py(Y)))continue;
+   if(X<0||Y<0||X>=N||Y>=M||prev.has(id2)||!free(px(X),py(Y)))continue;
    prev.set(id2,id);queue.push(id2);
   }
  }
@@ -85,81 +85,49 @@ function interact(type){
  key("KeyE");
 }
 assert(!available(world.INTERACTABLES.find(t=>t.type==='endingdoor')),'Final is locked at the start');
-assert(!clearInteractionRay({x:8.5,y:4.5,z:1.68},{x:11.5,y:4.5,z:1.2}),'Closed passage blocks interaction');
+const seenText=[];const openReader=reader.open.bind(reader);reader.open=note=>{seenText.push(note.id);openReader(note);};
+const gateClosed=name=>world.GATES[name].every(([x,y])=>world.MAP[y][x]==='#');
+const gateOpen=name=>world.GATES[name].every(([x,y])=>world.MAP[y][x]==='.');
+assert(gateClosed('wakeDialup'));
 interact('ada');close();interact('ada');assert(reader.activeNote.id.startsWith('ada-repeat-'));close();interact('thought1');close();interact('snake');
 key('Escape');assert(!progress.snakeDone,'Cancelling snake must not advance story');interact('snake');
 key('ArrowRight');advance(13000);key('Enter');close();
-assert.equal(reader.activeNote?.id,'ada-snake-dialogue','Snake reply comes from offscreen');close();interact('terminal4');
-for(const n of ['1','2','3','5','6','7','8','9','0']){arcade.pressTerminalDigit(n);assert.equal(arcade.state.fired,false);assert.equal(progress.terminal4Used,false);}
-key('Digit4');advance(4000);close();
-interact('vase');close();interact('backup');close();interact('tetris');
-key('Space');key('ArrowUp');key('KeyG');advance(700);key('Enter');advance(600);
-interact('ada');close();interact('ada');close();
-if(!process.argv.includes('--main-only')){
-// The old-web portal appears with the childhood yard. The optional branch
-// is fully playable but does not gate the original Sunday-phone route.
-assert(progress.internetUnlocked,'Old Internet branch unlocks with the yard');
-assert(world.FURNITURE.find(b=>b.id==='internet-entry-login').visible,'Login lights after the Tetris conversation');
-const nameplate=world.FURNITURE.find(b=>b.id==='internet-entry-header-face');
-assert.equal(nameplate.facing,'west');
-const exitView={x:44.2,y:18.2,z:1.68};
-assert(clearInteractionRay(exitView,{x:nameplate.x-.02,y:nameplate.y,z:2.3}),'Entry name is visible from the natural archive exit approach');
-assert(Math.abs(Math.atan2(nameplate.y-exitView.y,nameplate.x-exitView.x))<.75,'Entry is inside the forward view toward the yard');
-const yardTarget=world.INTERACTABLES.find(t=>t.type==='yard');walkTo(yardTarget);
-assert(game.available(yardTarget),'Original yard memory remains available beside the optional branch');
-assert(world.FURNITURE.find(x=>x.id.startsWith('internet-portal')).visible,'Portal appears with the yard');
-assert(world.FURNITURE.find(x=>x.id.startsWith('internet-sign')).visible,'Construction sign appears with the yard');
-// Real E presses, including the reproduced close-up / upward-looking failure.
-// This must work without the navigator auto-aiming at one exact screen pixel.
-for(const pose of [
- {x:44.3,y:19.1,angle:0,pitch:0},
- {x:45.75,y:19.1,angle:0,pitch:.25},
- {x:45.75,y:19.1,angle:0,pitch:.5},
- {x:45.5,y:19.1,angle:0,pitch:-.6}
-]){
- Object.assign(player,pose);
- const hit=game.findNearbyTarget();
- assert.equal(hit?.type,'internetEntry','Gateway must respond to its screen, header and keyboard: '+JSON.stringify(pose));
- key('KeyE');advance(600);
- assert.equal(world.locationAt(player.x,player.y),'dialup','Real E enters the chapter');
- interact('internetReturn');advance(600);
- assert.equal(world.locationAt(player.x,player.y),'yard','Real E returns to the main route');
-}
-// The visible archive console is a genuine entrance, not a locked decoration.
-interact('internetEntry');advance(600);
-assert.equal(world.locationAt(player.x,player.y),'dialup','Archive console enters the first room');
-interact('internetReturn');advance(600);
-assert.equal(world.locationAt(player.x,player.y),'yard','Leaving immediately is always possible');
-assert.equal(progress.dialupDone,false,'Entry and return never solve a puzzle');
-interact('internetEntry');advance(600);
-interact('modemManual');assert.equal(reader.activeNote.id,'modem-manual');close();
-interact('dialup');typeText('NOPE');key('Enter');assert(!progress.dialupDone&&!arcade.state.completed,'Bad modem command does not advance');typeText('ATZ');key('Enter');typeText('ATDT0199');key('Enter');assert(arcade.state.over&&arcade.state.completed);finishArcade();assert.equal(reader.activeNote.id,'jack-note-16');close();
-assert(world.FURNITURE.find(b=>b.id==='internet-live-dialupDone').visible,'Carrier lights the next doorway');
-interact('lan');key('Enter');assert(!progress.lanDone&&!arcade.state.completed,'Broken LAN does not advance');
-for(let i=0;i<3;i++)key('Space');
-key('ArrowDown');key('ArrowDown');key('Space');
-key('ArrowRight');key('Space');key('ArrowRight');key('Space');key('Space');
-assert(arcade.lanConnected(),'Patch board should connect PC to server');
-key('Enter');assert(arcade.state.over&&arcade.state.completed);finishArcade();assert.equal(reader.activeNote.id,'jack-note-17');close();
-interact('route');key('Enter');assert(!progress.routeDone&&!arcade.state.completed,'Wrong subnet does not advance');key('ArrowRight');key('ArrowDown');key('ArrowRight');key('ArrowDown');key('ArrowRight');
-key('Enter');assert(arcade.state.over&&arcade.state.completed);finishArcade();assert.equal(reader.activeNote.id,'jack-note-18');close();
-interact('bbs');key('ArrowDown');key('ArrowDown');key('Enter');assert(arcade.state.opened);key('Enter');assert(arcade.state.over&&arcade.state.completed);finishArcade();assert.equal(reader.activeNote.id,'jack-note-19');close();
-interact('homepage');key('ArrowDown');key('ArrowDown');key('Enter');assert.equal(arcade.state.page,'guestbook');key('Enter');assert(arcade.state.over&&arcade.state.completed);finishArcade();assert.equal(reader.activeNote.id,'jack-note-20');close();
-interact('webback');assert.equal(arcade.mode,'webback');key('Enter');finishArcade();advance(600);assert.equal(world.locationAt(player.x,player.y),'yard','Browser BACK returns to the yard');
-}
-interact('yard');close();interact('phone1');close();interact('chair');close();interact('phone2');close();
+assert.equal(reader.activeNote?.id,'ada-snake-dialogue');close();
+assert(gateOpen('wakeDialup'));assert(gateClosed('dialupTerminal'),'No bypass of the modem room');
+interact('modemManual');close();interact('dialup');
+key('Escape');assert(!progress.dialupDone);interact('dialup');
+typeText('NOPE');key('Enter');assert(!progress.dialupDone&&!arcade.state.completed);
+typeText('ATZ');key('Enter');typeText('ATDT0199');key('Enter');finishArcade();
+assert.equal(reader.activeNote.id,'jack-note-16');assert(gateClosed('dialupTerminal'),'Thought is read before the next exit opens');close();
+assert(gateOpen('dialupTerminal'));
+interact('terminal4');for(const n of ['1','2','3','5','6','7','8','9','0']){arcade.pressTerminalDigit(n);assert(!progress.terminal4Used);}
+key('Digit4');advance(4000);close();interact('vase');close();interact('backup');close();
+assert(gateOpen('officeLan'));assert(gateClosed('lanArchive'),'LAN is on the only onward route');
+interact('lan');key('Enter');assert(!progress.lanDone);
+for(let i=0;i<3;i++)key('Space');key('ArrowDown');key('ArrowDown');key('Space');key('ArrowRight');key('Space');key('ArrowRight');key('Space');key('Space');
+assert(arcade.lanConnected());key('Enter');finishArcade();assert.equal(reader.activeNote.id,'jack-note-17');close();
+assert(gateOpen('lanArchive'));interact('tetris');key('Space');key('ArrowUp');key('KeyG');advance(700);key('Enter');advance(600);
+interact('ada');close();interact('ada');close();assert(gateOpen('archiveYard'));
+interact('yard');close();assert(gateOpen('yardRouting'));assert(gateClosed('routingHomepage'));
+interact('route');key('Enter');assert(!progress.routeDone);key('ArrowRight');key('ArrowDown');key('ArrowRight');key('ArrowDown');key('ArrowRight');key('Enter');finishArcade();assert.equal(reader.activeNote.id,'jack-note-18');close();
+assert(gateClosed('routingHomepage'),'Routing is followed by the chat in the same room');
+interact('bbs');key('ArrowDown');key('ArrowDown');key('Enter');key('Enter');finishArcade();assert.equal(reader.activeNote.id,'jack-note-19');close();assert(gateOpen('routingHomepage'));
+assert(gateClosed('homepageApartment'),'The guestbook comes before the Sunday phone');
+interact('homepage');key('ArrowDown');key('ArrowDown');key('Enter');assert.equal(arcade.state.page,'guestbook');key('Enter');finishArcade();assert.equal(reader.activeNote.id,'jack-note-20');close();assert(gateOpen('homepageApartment'));
+assert(!world.INTERACTABLES.some(t=>['internetEntry','internetReturn','webback'].includes(t.type)),'No hidden re-entry or teleport interaction');
+interact('phone1');close();interact('chair');close();interact('phone2');close();
 interact('ada');close();interact('mug');close();interact('ada');close();
 interact('serverlog');assert.equal(reader.activeNote.id,'terminal-ada-03-log');close();assert.equal(reader.activeNote.id,'ada-terminal-dialogue');close();interact('serverlog');close();
 interact('crosswalk');close();
 for(let i=0;i<180&&!reader.isOpen;i++){advance(50);updateStoryTriggers(.05,clock);}
 assert.equal(reader.activeNote?.id,'ada-corridor-echo','Echo speaks automatically after reappearing');close();
 // Ada appears on entry, before the quiet centre puzzle.
-walkTo({id:'doorless-entry',x:39.5,y:45,z:.025});
+walkTo({id:'doorless-entry',...world.MARKS.centre});
 interact('ada');close();assert(!progress.noDoorResolved,'Speaking to Ada does not open the exit');
-walkTo({id:'centre',x:39.5,y:45,z:.025});
+walkTo({id:'centre',...world.MARKS.centre});
 // walkTo stops at interaction distance: finish moving into the centre itself.
-for(let i=0;i<200&&Math.hypot(player.x-39.5,player.y-45)>.3;i++){
- player.angle=Math.atan2(45-player.y,39.5-player.x);
+for(let i=0;i<200&&Math.hypot(player.x-world.MARKS.centre.x,player.y-world.MARKS.centre.y)>.3;i++){
+ player.angle=Math.atan2(world.MARKS.centre.y-player.y,world.MARKS.centre.x-player.x);
  updatePlayer(player,{forward:1,strafe:0,turn:0,mouseDelta:0,mouseDeltaY:0},.025,world.isSolid);clock+=25;updateStoryTriggers(.025,clock);advance(0);
 }
 for(let i=0;i<230;i++){clock+=25;updateStoryTriggers(.025,clock);advance(0);}advance(600);
@@ -174,7 +142,9 @@ for(const choice of ['life','stay']){
  assert.equal(progress.ending,choice);assert(node('endingOverlay').hidden===false);assert(node('endingText').textContent.length>300);
  progress.ending=null;
 }
-assert.equal(visited.size,process.argv.includes('--main-only')?14:18); // 17 rooms and connecting passages
+assert.equal(visited.size,18);
+for(const [before,after] of [['jack-note-2','jack-note-16'],['jack-note-16','jack-note-3'],['jack-note-5','jack-note-17'],['jack-note-17','ada-cheat-dialogue'],['jack-note-6','jack-note-18'],['jack-note-18','jack-note-19'],['jack-note-19','jack-note-20'],['jack-note-20','jack-note-7']])assert(seenText.indexOf(before)<seenText.indexOf(after),'Linear story order: '+before+' before '+after);
+const actualRooms=[...visited].filter(id=>id!=='passage');assert.deepEqual(actualRooms,world.ROUTE,'Continuous walking follows the authored room sequence'); // 17 rooms and connecting passages
 // STORY 6 dialogue fixture includes the previously requested empty-wall correction.
 const {STORY_TEXT}=await import('../src/story-text.js?v=menu1');
 const sourceById=new Map(STORY_TEXT.map(block=>[block.id,block]));
@@ -191,5 +161,5 @@ function verifyText(value){
 verifyText(game.notes);verifyText(game.webNotes);
 assert.equal(STORY_TEXT.filter(x=>x.role==='Ада'&&!x.id.startsWith('ada-repeat-')).length,11);
 assert.equal(Object.values(game.webNotes).filter(n=>n.id.startsWith('jack-note-')).length,5);
-for(const n of Object.values(game.webNotes))assert(!n.cue,"Jack optional memories and historical records must remain silent");
+for(const n of Object.values(game.webNotes))assert(!n.cue,"Jack Internet memories and historical records must remain silent");
 console.log(JSON.stringify({result:'PASS',endings:2,locations:[...visited],walkedMetres:Math.round(traversed),props:world.FURNITURE.length,correctedTextBlocks:STORY_TEXT.length,adaVoiceBlocks:11}));

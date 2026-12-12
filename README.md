@@ -1,10 +1,10 @@
 # DEAD NODE — Джек и Ада
 
-STORY 6 + OLD INTERNET branch. First-person mystery in a black-and-green world.
+STORY 6 + OLD INTERNET, integrated linear route. First-person mystery in a black-and-green world.
 
 Play: https://oprimeroman-art.github.io/matrix-rain-fps-demo/
 
-Starts directly in the world. Click the world to capture the mouse.
+Start from the title screen, then click the world to capture the mouse.
 WASD moves; mouse looks; arrows move/turn without mouse capture.
 E interacts. Enter reveals/closes text; Esc closes it. Snake uses arrows;
 Tetris uses arrows, Space and G. The existing Snake and Tetris stations are explicitly presented as a Java Applet and Flash Player 6 browser games; their mechanics are unchanged. The terminal accepts 4.
@@ -26,18 +26,18 @@ interaction sounds. Music is ducked while Ada speaks.
 the childhood yard, the Sunday phone, Ada's kitchen, the server room, the
 rain corridor, the doorless chamber, the hospital and the final choice.
 
-After the Tetris/Ada scene, an optional Old Internet branch appears at the
-edge of the void yard. It adds four rooms:
+Old Internet is part of the only physical story route:
 
-1. DIAL-UP / 56K — a CRT workstation, telephone line and Hayes AT commands.
-2. LOCAL NETWORK — a hub, patch panel and a rotatable cable-routing puzzle.
-3. ROUTING TABLE / BBS — TCP/IP subnet setup and a silent IRC archive.
-4. PERSONAL HOMEPAGE — an old table-based site, visitor counter, dead links
-   and a guestbook.
+Wake / Java Snake → **56K modem** → Terminal 04 → Mother's room → Office →
+**LAN** → Archive / Flash Tetris → Childhood yard → **Routing and BBS** →
+**Homepage and guestbook** → Sunday apartment → Ada's kitchen → Server room →
+Rain → Doorless chamber → Hospital → Final choice.
 
-The branch is not required to finish the main story. Its final BACK link
-returns to the yard. Five additional Jack memories are silent. The historical
-IRC and guestbook records are text only. Ada remains the only voiced character.
+The computer and network episodes are encountered before the next main-story
+interaction. All movement between rooms is physical. There are no hidden
+re-entry triggers, teleport links or optional side portals. The five additional
+Jack memories and historical Ada messages are silent; Ada's eleven main
+voice recordings and all main-story text are unchanged.
 
 ## Visual rules
 
@@ -55,7 +55,7 @@ Native WebGL and Web Audio. No runtime dependencies or build step. Serve the
 repository as static files; keep relative paths. package.json is only for the
 offline test runner (npm test, Node 18+); it is not required for the game.
 
-17 authored locations, 13 main-story rooms and four optional Internet rooms,
+17 authored locations, 13 main-story rooms and four integrated Internet rooms,
 plus their connecting passages and the separate March-room door. One metric
 coordinate system: 1 unit = 1 metre, eye height 1.68m. Interaction rays check
 walls and the actual height of furniture. Ada's approved mesh is unchanged;
@@ -68,17 +68,17 @@ narrative overlays pause movement.
 media.json accepts music (relative file URL, looped), musicVolume (0..1),
 and voices (dialogue ID → relative recording URL). Null/empty values are valid:
 no placeholder song or synthetic voices are used. Only Ada's dialogue receives
-voice recordings; Jack's thoughts and the optional Old Internet memories stay
+voice recordings; Jack's thoughts and the Old Internet memories stay
 silent. Technical effects and ambience are local CC0 audio samples; see
 assets/audio/SOURCES.json and AUDIO_CREDITS.md. Audio begins after user
 input, ducks room ambience during reading, and suspends in a hidden tab.
 
 ## Regression
 
-node tests/run.mjs checks the menu and mixer, walks the real collision geometry through all 17 rooms, opens the
-optional Internet branch, operates the modem/LAN/IP/BBS/homepage interactions,
-returns to the yard, then completes the original story and checks both final
-doors. It also verifies every implemented narrative block against the supplied corrected Russian text and checks the eleven Ada voice IDs.
+node tests/run.mjs checks the menu and mixer, walks all 17 rooms in route order,
+uses real E key handlers, solves modem/LAN/IP/BBS/homepage interactions and
+checks both final doors. It verifies the interleaved narrative order, compares
+all supplied Russian text and preserves all eleven Ada voice IDs.
 DOM/WebGL stand-ins make that test portable; real rendering/audio still require
 a browser check.
 
@@ -102,7 +102,7 @@ two original endings are unchanged.
 ## Staging and natural sound pass
 
 docs/STAGING.md records the scene sequencing aligned with Alice's working
-log. docs/OLD-INTERNET.md records the optional side chapter. Final door names
+log. docs/OLD-INTERNET.md records the integrated Internet episodes. Final door names
 are rendered on the physical lintels and repeated in the E hint. The sound mix
 uses recorded phone, receiver, keyboard, cup, computer and fridge sounds,
 quiet door/cloth foley and surface footsteps. Reading and Ada have no generic

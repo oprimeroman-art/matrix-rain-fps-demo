@@ -1,4 +1,4 @@
-import { ANCHORS, PLACEMENTS } from "./world.js?v=oldweb3";
+import { ANCHORS, PLACEMENTS, roomPoint } from "./world.js?v=linear1";
 const DEFAULT_MUSIC_URL="https://github.com/oprimeroman-art/matrix-rain-fps-demo/releases/download/dead-node-audio-2026-12-12/mainthem.mp3";
 const names={
  key:['natural-typing'],medical:[],ring:['natural-phone'],receiver:['natural-receiver'],
@@ -165,7 +165,7 @@ export class Soundscape{
    {room:'homepage',x:73.0,y:59.4,sample:'computer',volume:.045}
   ];
   const ids={wake:'jack-desk',terminal:'node04-console',office:'office-tower',archive:'archive-rack-a',server:'server-rack-a',kitchen:'kitchen-fridge',hospital:'coma-bed'};
-  for(const source of this.sources){const p=PLACEMENTS.find(p=>p.id===ids[source.room]);if(p){source.x=p.x;source.y=p.y;}}
+  for(const source of this.sources){const translated=roomPoint(source.room,source.x,source.y);source.x=translated.x;source.y=translated.y;const p=PLACEMENTS.find(p=>p.id===ids[source.room]);if(p){source.x=p.x;source.y=p.y;}}
  }
  update(player,travel,dt,inWorld,progress,room){
   this.listener=player;if(!this.ctx||this.ctx.state!=='running')return;

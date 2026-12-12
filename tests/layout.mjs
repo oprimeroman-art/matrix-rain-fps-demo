@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import {PLAN,MAP,GATES,PLACEMENTS,PLAYER_COLLISIONS,INTERACTABLES} from '../src/world.js?v=oldweb3';
+import {PLAN,MAP,GATES,PLACEMENTS,PLAYER_COLLISIONS,INTERACTABLES,ROOM_FRAMES,LINKS,ROUTE} from '../src/world.js?v=linear1';
 const nonSolid=new Set(['frame','wallClock','arcadeWall','emptyWall','speaker','lifePortal','stayPortal','inlay','crosswalk','constructionPortal','patchPanel','webBanner','bbsPanel','webBadges','webBackPanel','internetHeader','chapterHeader']);
 const gated=new Set(Object.values(GATES).flat().map(([x,y])=>x+','+y));
 assert.equal(PLAN.length,17,'13 original rooms plus four Old Internet rooms');
-assert.equal(MAP.length,72);assert.equal(MAP[0].length,80);
-for(const gate of ['yardDialup','dialupLan','lanRouting','routingHomepage'])assert(GATES[gate]?.length,'Missing branch gate '+gate);
-for(const gate of ['yardDialup','dialupLan','lanRouting','routingHomepage'])for(const [x,y] of GATES[gate])assert.equal(MAP[y][x],'#','Branch gate must start closed: '+gate);
+assert.equal(MAP.length,20);assert(MAP[0].length>200);
+for(const gate of LINKS)assert(GATES[gate]?.length,'Missing branch gate '+gate);
+for(const gate of LINKS)for(const [x,y] of GATES[gate])assert.equal(MAP[y][x],'#','Branch gate must start closed: '+gate);
 for(const p of PLACEMENTS){
  if(nonSolid.has(p.type))continue;
  assert(PLAYER_COLLISIONS.some(c=>c.owner===p.id),'Missing collision: '+p.id);
@@ -17,7 +17,7 @@ for(const p of PLACEMENTS){
 const phone1=INTERACTABLES.find(t=>t.type==='phone1'),phone2=INTERACTABLES.find(t=>t.type==='phone2');
 assert.deepEqual([phone1.x,phone1.y],[phone2.x,phone2.y]);
 assert.equal(PLAN.find(p=>p.room==='apartment').objects.filter(p=>p[1]==='phoneTable').length,1);
-assert(PLACEMENTS.filter(p=>p.room==='apartment'&&p.x>56).every(p=>p.type==='emptyWall'),'March room must stay empty');
+assert(PLACEMENTS.filter(p=>p.room==='apartment'&&p.x>ROOM_FRAMES.apartment.bounds[0]+8).every(p=>p.type==='emptyWall'),'March room must stay empty');
 console.log('PASS authored floor plan: 17 locations, one apartment phone, empty March room, solid props clear of walls and gates');
 
 const floor=PLACEMENTS.filter(p=>!nonSolid.has(p.type));
@@ -35,4 +35,12 @@ for(const [id,target] of Object.entries(pairs)){
 console.log('PASS room assemblies: no independent furniture overlaps, chairs face their tables');
 
 const entrance=PLACEMENTS.find(p=>p.id==='archive-shelf-a');
-assert(entrance.maxX<=38.5,'Archive shelf intrudes on entrance approach');
+assert(entrance.maxX<=ROOM_FRAMES.archive.bounds[0]+4.5,'Archive shelf intrudes on entrance approach');
+
+assert.equal(LINKS.length,ROUTE.length-1,'The room graph is a single chain');
+const index=new Map(ROUTE.map((id,i)=>[id,i]));
+assert(index.get('wake')+1===index.get('dialup'));
+assert(index.get('office')+1===index.get('lan'));
+assert(index.get('yard')+1===index.get('routing'));
+assert(index.get('routing')+1===index.get('homepage'));
+console.log('PASS single route: all four Internet rooms are physical, consecutive story locations');
