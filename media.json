@@ -23,7 +23,8 @@
     "ada-modem-intro-1": "./assets/audio/ada/modem-intro-2.mp3",
     "ada-modem-intro-2": "./assets/audio/ada/modem-intro-1.mp3",
     "ada-snake-invitation": "./assets/audio/ada/snake-invitation.mp3",
-    "ada-terminal-four-guidance": "./assets/audio/ada/terminal4-guidance.mp3"
+    "ada-terminal-four-guidance": "./assets/audio/ada/terminal4-guidance.mp3",
+    "ada-lan-success": "./assets/audio/ada/lan-success.mp3"
   },
   "voiceDurations": {
     "ada-old-internet-dialup-help": 9.936,

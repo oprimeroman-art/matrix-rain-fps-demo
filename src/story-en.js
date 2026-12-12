@@ -1,5 +1,7 @@
 // Literary English subtitles. Russian authored recordings remain unchanged.
 export const EN={
+"ada-lan-success":`I remember those cables under the carpet too... No matter how hard you tried to hide them.
+I still tripped over them.`,
 "ada-terminal-four-guidance":`This terminal has no 4 key...
 
 But you do, Jack.

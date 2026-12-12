@@ -1,16 +1,16 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=continuouswalls1";
-import { createPlayer, updatePlayer, hasClearedGate } from "./player.js?v=continuouswalls1";
-import { MenuBackdrop } from "./menu-backdrop.js?v=continuouswalls1";
-import { MatrixRenderer } from "./renderer.js?v=continuouswalls1";
-import { NoteReader } from "./interaction.js?v=continuouswalls1";
-import { ArcadePanel } from "./arcade.js?v=continuouswalls1";
-import { Soundscape } from "./audio.js?v=continuouswalls1";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=lansuccess1";
+import { createPlayer, updatePlayer, hasClearedGate } from "./player.js?v=lansuccess1";
+import { MenuBackdrop } from "./menu-backdrop.js?v=lansuccess1";
+import { MatrixRenderer } from "./renderer.js?v=lansuccess1";
+import { NoteReader } from "./interaction.js?v=lansuccess1";
+import { ArcadePanel } from "./arcade.js?v=lansuccess1";
+import { Soundscape } from "./audio.js?v=lansuccess1";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=continuouswalls1";
-import { STORY_TEXT } from "./story-text.js?v=continuouswalls1";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=lansuccess1";
+import { STORY_TEXT } from "./story-text.js?v=lansuccess1";
 
-import {EN} from './story-en.js?v=continuouswalls1';
-import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=continuouswalls1';
+import {EN} from './story-en.js?v=lansuccess1';
+import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=lansuccess1';
 const canvas=document.getElementById("world");
 const player=createPlayer();
 let renderer;
@@ -20,7 +20,7 @@ catch(error){const isWebGL=/webgl/i.test(error.message);const message=translated
 const reader=new NoteReader();
 const arcade=new ArcadePanel();
 const sound=new Soundscape();
-sound.loadMedia("./media.json?v=continuouswalls1");
+sound.loadMedia("./media.json?v=lansuccess1");
 reader.onClose=()=>sound.stopVoice();
 arcade.onTerminalPress=()=>sound.cue("terminal");
 arcade.onCue=name=>sound.cue(name);
@@ -49,6 +49,7 @@ const notes={
  "Здесь тихо. Здесь нет окон, но есть свет. Свет без источника — это неправильно. Фиксирую, чтобы потом разобраться.",
  "Если я это записываю — значит, я считаю, что потом разберусь.",
  "Хорошо.")},
+ adaLanSuccess:{id:"ada-lan-success",title:"АДА",body:"Я тоже помню эти провода под ковром.. Как бы ты не старался их спрятать.\nЯ об них всё равно спотыкалась."},
  adaFourGuidance:{id:"ada-terminal-four-guidance",title:"АДА",body:"На этом терминале нет кнопки 4...\n\nНо у тебя она есть, Джек.\n\nПросто нажми."},
  adaSnakeInvite:{id:"ada-snake-invitation",title:"АДА",body:"Помнишь мы играли в змейку? В девяносто четвертом. На «Спектруме» у соседа.\n\nОна на стене. Поиграй."},
  snakeAda:{id:"ada-snake-dialogue",title:"АДА // ПОСЛЕ СБОЯ",cue:"whisper",body:txt(
@@ -551,7 +552,7 @@ reader.onClose=note=>{
   case "terminal-final-integrity":
    progress.terminal3Read=true;openFinal();break;
   case "jack-note-16":setMemoryVisible("internet-live-dialupDone",true);openGate("dialupTerminal");stageTerminal4Ada();break;
-  case "jack-note-17":setMemoryVisible("internet-live-lanDone",true);openGate("lanArchive");break;
+  case "jack-note-17":setMemoryVisible("internet-live-lanDone",true);openGate("lanArchive");modemHelp.present=false;worldSpeech.hidden=true;setAdaNearPlayer(notes.adaLanSuccess);break;
   case "jack-note-19":setMemoryVisible("internet-live-bbsDone",true);openGate("routingHomepage");break;
   case "jack-note-20":setMemoryVisible("internet-live-homepageDone",true);openGate("homepageApartment");break;
   case "jack-note-15":
