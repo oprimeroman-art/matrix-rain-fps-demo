@@ -1,16 +1,16 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=adalimb1";
-import { createPlayer, updatePlayer } from "./player.js?v=adalimb1";
-import { MenuBackdrop } from "./menu-backdrop.js?v=adalimb1";
-import { MatrixRenderer } from "./renderer.js?v=adalimb1";
-import { NoteReader } from "./interaction.js?v=adalimb1";
-import { ArcadePanel } from "./arcade.js?v=adalimb1";
-import { Soundscape } from "./audio.js?v=adalimb1";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=adalimb2";
+import { createPlayer, updatePlayer } from "./player.js?v=adalimb2";
+import { MenuBackdrop } from "./menu-backdrop.js?v=adalimb2";
+import { MatrixRenderer } from "./renderer.js?v=adalimb2";
+import { NoteReader } from "./interaction.js?v=adalimb2";
+import { ArcadePanel } from "./arcade.js?v=adalimb2";
+import { Soundscape } from "./audio.js?v=adalimb2";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=adalimb1";
-import { STORY_TEXT } from "./story-text.js?v=adalimb1";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=adalimb2";
+import { STORY_TEXT } from "./story-text.js?v=adalimb2";
 
-import {EN} from './story-en.js?v=adalimb1';
-import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=adalimb1';
+import {EN} from './story-en.js?v=adalimb2';
+import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=adalimb2';
 const canvas=document.getElementById("world");
 const player=createPlayer();
 let renderer;
@@ -230,6 +230,11 @@ const volumeControls={music:document.getElementById("musicVolume"),ambience:docu
 const volumeOutputs={music:document.getElementById("musicVolumeValue"),ambience:document.getElementById("ambienceVolumeValue"),voice:document.getElementById("voiceVolumeValue")};
 let gameStarted=false,menuOpen=true;
 const menuBackdrop=new MenuBackdrop(document.getElementById("menuRain"),document.getElementById("menuAda"));
+function requestMenuMusic(){
+ if(menuOpen&&!document.hidden&&(!sound.music||sound.music.paused))sound.startMusic();
+}
+// Autoplay when permitted; otherwise the first menu gesture unlocks the theme.
+menuOverlay.addEventListener("pointerdown",requestMenuMusic,{capture:true});
 function paintVolumeControls(){
  const values=sound.getVolumes();
  for(const key of Object.keys(volumeControls)){
@@ -240,7 +245,8 @@ function paintVolumeControls(){
 function showMenu(){
  if(gameStarted&&!progress.ending)saveGame();
  menuOpen=true;menuOverlay.hidden=false;menuMainScreen.hidden=false;menuSettingsScreen.hidden=true;
- sound.focus(false);
+ sound.focus(false,{keepMusic:true});
+ sound.ended=false;requestMenuMusic();
  if(progress.ending)gameStarted=false;
  menuStartButton.hidden=!gameStarted&&!savedProgress;
  menuStartButton.textContent=t("ПРОДОЛЖИТЬ");
@@ -708,6 +714,7 @@ window.addEventListener("resize",()=>renderer.resize());
 window.addEventListener("keydown",event=>{
  if(event.repeat&&(event.code==="KeyE"||event.code==="Enter"||event.code==="Space"||event.code==="Escape"))return;
  if(menuOpen){
+  requestMenuMusic();
   if(event.code==="Escape"&&gameStarted){
    if(!menuSettingsScreen.hidden){menuSettingsScreen.hidden=true;menuMainScreen.hidden=false;}
    else resumeGame();
@@ -737,7 +744,7 @@ window.addEventListener("keydown",event=>{
 window.addEventListener("keyup",event=>pressed.delete(event.code));
 window.addEventListener("blur",()=>{pressed.clear();mouseDelta=0;mouseDeltaY=0;});
 window.addEventListener("pagehide",saveGame);
-document.addEventListener("visibilitychange",()=>{if(document.hidden)saveGame();pressed.clear();mouseDelta=0;mouseDeltaY=0;sound.focus(!document.hidden);});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)saveGame();pressed.clear();mouseDelta=0;mouseDeltaY=0;if(!document.hidden&&menuOpen){sound.focus(false,{keepMusic:true});requestMenuMusic();}else sound.focus(!document.hidden);});
 document.addEventListener("pointerlockchange",()=>{pressed.clear();mouseDelta=0;mouseDeltaY=0;});
 canvas.addEventListener("click",()=>{
  if(gameStarted&&!menuOpen&&!progress.ending){sound.startAmbient();if(!sound.musicStarted)sound.startMusic();}
@@ -807,6 +814,7 @@ document.getElementById("languageEn").addEventListener("click",()=>setLanguage("
 document.getElementById("languageRu").addEventListener("click",()=>setLanguage("ru"));
 onLanguageChange(refreshLanguage);refreshLanguage();
 initialState=captureState();
+requestMenuMusic();
 requestAnimationFrame(frame);
 
 // Module exports for the offline traversal regression; no browser debug globals.

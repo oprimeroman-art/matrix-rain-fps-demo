@@ -1,4 +1,4 @@
-import {ui,t,onLanguageChange,localizedElement,localizedCanvas} from './i18n.js?v=adalimb1';
+import {ui,t,onLanguageChange,localizedElement,localizedCanvas} from './i18n.js?v=adalimb2';
 const GLYPHS="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ:;+=<>[]{}";
 const SHAPES=[
   [[1,1,1,1]],

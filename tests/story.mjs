@@ -19,10 +19,10 @@ globalThis.Audio=class{constructor(src){this.src=src;this.volume=1;this.loop=fal
 globalThis.requestAnimationFrame=fn=>(frames.push(fn),frames.length);
 globalThis.cancelAnimationFrame=noop;
 globalThis.fetch=async()=>({ok:true,json:async()=>JSON.parse(readFileSync(new URL('../media.json',import.meta.url),'utf8')),arrayBuffer:async()=>new ArrayBuffer(16)});
-const game=await import('../src/main.js?v=adalimb1');
-const world=await import('../src/world.js?v=adalimb1');
-const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=adalimb1');
-const {updatePlayer,MOVE_SPEED}=await import('../src/player.js?v=adalimb1');
+const game=await import('../src/main.js?v=adalimb2');
+const world=await import('../src/world.js?v=adalimb2');
+const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=adalimb2');
+const {updatePlayer,MOVE_SPEED}=await import('../src/player.js?v=adalimb2');
 const {player,progress,reader,arcade,available,openInteraction,updateStoryTriggers}=game;
 assert.equal(MOVE_SPEED,2.16,'Walking speed is increased by 20%');
 const speedProbe={x:0,y:0,angle:0,pitch:0};updatePlayer(speedProbe,{forward:1,strafe:0,turn:0,mouseDelta:0,mouseDeltaY:0},.04,()=>false);assert(Math.abs(speedProbe.x-.0864)<1e-10,'Forward speed uses the 2.16 units/s constant');
@@ -162,7 +162,7 @@ assert.equal(spokenIds.filter(id=>id==='ada-old-internet-dialup-help').length,pr
 for(const [before,after] of [['jack-note-2','jack-note-16'],['jack-note-16','jack-note-3'],['jack-note-5','jack-note-17'],['jack-note-17','ada-cheat-dialogue'],['jack-note-6','jack-note-18'],['jack-note-18','jack-note-19'],['jack-note-19','jack-note-20'],['jack-note-20','jack-note-7']])assert(seenText.indexOf(before)<seenText.indexOf(after),'Linear story order: '+before+' before '+after);
 const actualRooms=[...visited].filter(id=>id!=='passage');assert.deepEqual(actualRooms,world.ROUTE,'Continuous walking follows the authored room sequence'); // 17 rooms and connecting passages
 // STORY 6 dialogue fixture includes the previously requested empty-wall correction.
-const {STORY_TEXT}=await import('../src/story-text.js?v=adalimb1');
+const {STORY_TEXT}=await import('../src/story-text.js?v=adalimb2');
 const sourceById=new Map(STORY_TEXT.map(block=>[block.id,block]));
 function verifyText(value){
  if(!value||typeof value!=='object')return;

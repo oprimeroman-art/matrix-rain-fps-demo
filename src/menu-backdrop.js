@@ -1,4 +1,4 @@
-import {MatrixRenderer} from './renderer.js?v=adalimb1';
+import {MatrixRenderer} from './renderer.js?v=adalimb2';
 
 // A separate portrait stage: the real approved Ada mesh, never a story actor.
 // Opening the menu cannot move Ada, open gates, or change a saved game.
@@ -34,8 +34,13 @@ export class MenuBackdrop{
     c.fillText(GLYPHS[(col*17+j*11+Math.floor(time*2))%GLYPHS.length],x,y);
    }
   }
-  // Portrait framing shifts rather than cropping Ada on narrow screens.
-  this.viewer.angle=this.width<700?-.18:-.43;
+  // Match the authored frame: head at roughly one third of the picture,
+  // Ada on the right, with the waist continuing beyond the lower edge.
+  const narrow=this.width<700,aspect=this.adaCanvas.width/this.adaCanvas.height;
+  const projectionY=1/Math.tan(65*Math.PI/360);
+  this.viewer.angle=-Math.atan((narrow?.36:.58)*aspect/projectionY);
+  this.viewer.pitch=narrow?-.16:-.10;
+  this.ada.x=(narrow?1.35:.90)/Math.cos(this.viewer.angle);
   if(this.renderer)this.renderer.render(this.viewer,[this.ada],[],time,null,.8);
  }
 }

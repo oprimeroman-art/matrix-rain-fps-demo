@@ -1,4 +1,4 @@
-import { ANCHORS, PLACEMENTS, roomPoint } from "./world.js?v=adalimb1";
+import { ANCHORS, PLACEMENTS, roomPoint } from "./world.js?v=adalimb2";
 const DEFAULT_MUSIC_URL="https://github.com/oprimeroman-art/matrix-rain-fps-demo/releases/download/dead-node-audio-2026-12-12/mainthem.mp3";
 const names={
  key:['natural-typing'],medical:[],ring:['natural-phone'],receiver:['natural-receiver'],
@@ -224,10 +224,11 @@ export class Soundscape{
  stopVoice(){
   if(this.voice){this.voice.pause();this.voice.currentTime=0;this.voice=null;this.applyMusicVolume();}
  }
- focus(active){
-  if(!this.ctx)return;
-  if(!active){this.ctx.suspend();this.music?.pause();this.voice?.pause();}
-  else{this.ctx.resume().catch(()=>{});if(!this.ended&&this.musicStarted)this.music?.play().catch(()=>{});this.voice?.play().catch(()=>{});}
+ focus(active,{keepMusic=false}={}){
+  // Music is an HTML audio element and can run before the environment context.
+  // Pause the world and voice in menus without interrupting the main theme.
+  if(!active){this.ctx?.suspend();if(!keepMusic)this.music?.pause();this.voice?.pause();}
+  else{this.ctx?.resume().catch(()=>{});if(!this.ended&&this.musicStarted)this.music?.play().catch(()=>{});this.voice?.play().catch(()=>{});}
  }
  silence(){
   if(!this.ctx)return;
