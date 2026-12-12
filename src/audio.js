@@ -1,4 +1,5 @@
 import { ANCHORS, PLACEMENTS } from "./world.js?v=menu1";
+const DEFAULT_MUSIC_URL="https://github.com/oprimeroman-art/matrix-rain-fps-demo/releases/download/dead-node-audio-2026-12-12/mainthem.mp3";
 const names={
  key:['natural-typing'],medical:[],ring:['natural-phone'],receiver:['natural-receiver'],
  'arcade-move':['natural-typing'],'arcade-lock':['natural-typing'],'arcade-line':[],
@@ -20,7 +21,7 @@ export class Soundscape{
   this.encoded=new Map();this.lastPlayed=new Map();this.variants=new Map();this.active=new Set();
   this.sources=null;this.media={};this.mood='neutral';this.ended=false;this.footDistance=0;
   this.listener={x:0,y:0,angle:0};this.nextRing=0;this.nextPulse=0;this.quietUntil=0;
-  this.volumes={music:.32,ambience:.65,voice:.85};this.hasSavedVolumes=false;this.musicStarted=false;
+  this.volumes={music:.32,ambience:.65,voice:.85};this.hasSavedVolumes=false;this.musicStarted=false;this.musicSource=null;
   try{
    const saved=JSON.parse(localStorage.getItem('dead-node-audio-v1')||'null');
    if(saved&&typeof saved==='object'){this.volumes={...this.volumes,...this.clampVolumes(saved)};this.hasSavedVolumes=true;}
@@ -46,22 +47,47 @@ export class Soundscape{
   if(this.music)this.music.volume=this.volumes.music*duck;
  }
  async loadMedia(url){
-  try{const r=await fetch(url);if(r.ok)this.media=await r.json();}catch(_){this.media={};}
+  try{
+   const r=await fetch(url);
+   if(!r.ok)throw Error('Media manifest HTTP '+r.status);
+   const media=await r.json();
+   this.media=media&&typeof media==='object'?media:{};
+  }catch(error){
+   console.warn('Audio manifest could not load:',error.message);
+   this.media={};
+  }
+  if(typeof this.media.music!=='string')this.media.music=DEFAULT_MUSIC_URL;
   if(!this.hasSavedVolumes)this.setVolumes({
    music:this.media.musicVolume??.32,ambience:this.media.ambienceVolume??.65,voice:this.media.voiceVolume??.85
   },{persist:false});
-  if(this.musicStarted&&!this.music)this.startMusic();
+  this.syncMusicSource();
   for(const name of SAMPLE_FILES)this.fetchSample(name);
   return this.media;
+ }
+ syncMusicSource(){
+  if(!this.music)return;
+  const src=this.media.music||DEFAULT_MUSIC_URL;
+  if(this.musicSource===src)return;
+  this.musicSource=src;
+  this.music.src=src;
+  this.music.load?.();
+  if(this.musicStarted)this.playMusic();
+ }
+ playMusic(){
+  if(!this.music)return null;
+  this.applyMusicVolume();
+  const started=this.music.play();
+  if(started&&typeof started.catch==='function')started.catch(error=>console.warn('Background music could not start:',error.message));
+  return started;
  }
  startMusic(){
   this.musicStarted=true;
   if(!this.music){
-   const src=typeof this.media.music==='string'?this.media.music:'./assets/audio/mainthem.mp3';
-   this.music=new Audio(src);this.music.loop=true;this.music.preload='auto';
-  }
-  this.applyMusicVolume();
-  this.music.play().catch(error=>console.warn('Background music could not start:',error.message));
+   const src=this.media.music||DEFAULT_MUSIC_URL;
+   this.music=new Audio(src);this.musicSource=src;this.music.loop=true;this.music.preload='auto';this.music.playsInline=true;
+   this.music.addEventListener?.('error',()=>console.warn('Background music failed to load:',this.music?.error?.code||'unknown',src));
+  }else this.syncMusicSource();
+  return this.playMusic();
  }
  fetchSample(name){
   if(!this.encoded.has(name)){
