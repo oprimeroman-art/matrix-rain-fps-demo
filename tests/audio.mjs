@@ -29,7 +29,7 @@ assert.deepEqual(Object.keys(mediaConfig.voices).slice(0,11),adaVoiceOrder);
 assert.ok(mediaConfig.music.endsWith('/mainthem.mp3'));
 assert.ok(Object.values(mediaConfig.voices).every(url=>url.startsWith('./assets/audio/ada/')));
 assert.deepEqual(Object.values(mediaConfig.voices).slice(0,11).map(url=>url.split('/').pop()),Array.from({length:11},(_,i)=>'a'+(i+1)+'.mp3'));
-const {Soundscape,SAMPLE_FILES}=await import('../src/audio.js?v=linear1');
+const {Soundscape,SAMPLE_FILES}=await import('../src/audio.js?v=stagehelp1');
 const s=new Soundscape();
 const manifestLoading=s.loadMedia('./media.json?v=audio5');
 s.startAmbient();

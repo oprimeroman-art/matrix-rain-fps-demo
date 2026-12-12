@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 const noop=()=>{},ctx=new Proxy({measureText:t=>({width:t.length*8})},{get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)}),nodes=new Map();
 globalThis.document={getElementById(id){if(!nodes.has(id))nodes.set(id,{hidden:true,textContent:'',width:480,height:480,addEventListener:noop,getContext:()=>ctx});return nodes.get(id);}};
-const {ArcadePanel}=await import('../src/arcade.js?v=helpvoice1');
+const {ArcadePanel}=await import('../src/arcade.js?v=stagehelp1');
 const panel=new ArcadePanel();let spoken=[];panel.onAssistance=mode=>spoken.push(mode);
 const key=(code,key='')=>panel.handleKey({code,key,preventDefault:noop});
 const type=text=>{for(const keyValue of text)key('KeyX',keyValue);};
@@ -9,12 +9,15 @@ let completions=[];
 const open=mode=>panel.open(mode,done=>completions.push(done));
 open('dialup');key('Enter');assert(!panel.assistanceReady(),'Blank submits do not spend attempts');
 type('ошибка');key('Enter');assert(!panel.assistanceReady());key('Escape');assert.equal(completions.pop(),false);
-open('dialup');type('???');key('Enter');assert(panel.assistanceReady());assert(!nodes.get('arcadeAside').hidden);assert.equal(nodes.get('arcadeAsideText').textContent,'Забыл?\nБывает. Тем более для тебя сейчас...\nУдивительно что ты помнишь как ходить...\nВведи что угодно — я помогу.');assert.deepEqual(spoken,['dialup']);
-key('Escape');open('dialup');assert(!nodes.get('arcadeAside').hidden,'Assistance survives leaving the computer');assert.deepEqual(spoken,['dialup'],'Reopening does not restart the recording');
+open('dialup');type('???');key('Enter');assert(panel.assistanceReady());assert(nodes.get('arcadeAside').hidden,'No inline modem help');assert.deepEqual(spoken,['dialup']);
+key('Escape');open('dialup');assert(nodes.get('arcadeAside').hidden,'The room, not the terminal, presents the help');assert.deepEqual(spoken,['dialup'],'Reopening does not restart the recording');
 type('1234');key('Enter');assert(panel.state.completed);key('Enter');assert.equal(completions.pop(),true);
-for(const command of ['ATDT0199','2']){
+for(const command of ['ATDT0199']){
  const fresh=new ArcadePanel();fresh.open('dialup',noop);for(const char of command)fresh.handleKey({code:'KeyX',key:char,preventDefault:noop});fresh.handleKey({code:'Enter',preventDefault:noop});assert(fresh.state.completed,'First-attempt connection: '+command);fresh.close();
 }
+const noShortcut=new ArcadePanel();noShortcut.open('dialup',noop);
+for(const digit of ['1','2']){noShortcut.handleKey({code:'Digit'+digit,key:digit,preventDefault:noop});noShortcut.handleKey({code:'Enter',preventDefault:noop});assert(!noShortcut.state.completed,'Digits are invalid before Ada speaks');}
+noShortcut.close();
 open('lan');key('Enter');assert(!panel.assistanceReady());key('Enter');assert(panel.assistanceReady());key('Digit1','1');assert(panel.lanConnected(),'Ada really joins the connectors');assert(panel.state.completed);key('Enter');
 open('route');key('Enter');key('Enter');assert(panel.assistanceReady());key('Numpad1','1');assert.deepEqual(panel.state.network,[1,1,1]);assert(panel.state.completed);key('Enter');
 open('bbs');key('Enter');key('Enter');assert(panel.assistanceReady());key('Digit3','3');assert(panel.state.opened&&!panel.state.over,'Shortcut opens the historical messages instead of skipping them');key('Enter');key('Enter');

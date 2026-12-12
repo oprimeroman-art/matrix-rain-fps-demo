@@ -1,11 +1,11 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=linear1";
-import { createPlayer, updatePlayer } from "./player.js?v=linear1";
-import { MatrixRenderer } from "./renderer.js?v=linear1";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=stagehelp1";
+import { createPlayer, updatePlayer } from "./player.js?v=stagehelp1";
+import { MatrixRenderer } from "./renderer.js?v=stagehelp1";
 import { NoteReader } from "./interaction.js?v=menu1";
-import { ArcadePanel } from "./arcade.js?v=helpvoice1";
-import { Soundscape } from "./audio.js?v=linear1";
+import { ArcadePanel } from "./arcade.js?v=stagehelp1";
+import { Soundscape } from "./audio.js?v=stagehelp1";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=linear1";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=stagehelp1";
 import { STORY_TEXT } from "./story-text.js?v=menu1";
 
 const canvas=document.getElementById("world");
@@ -17,11 +17,11 @@ catch(error){const isWebGL=/webgl/i.test(error.message);const message=STORY_TEXT
 const reader=new NoteReader();
 const arcade=new ArcadePanel();
 const sound=new Soundscape();
-sound.loadMedia("./media.json?v=helpvoice1");
+sound.loadMedia("./media.json?v=stagehelp1");
 reader.onClose=()=>sound.stopVoice();
 arcade.onTerminalPress=()=>sound.cue("terminal");
 arcade.onCue=name=>sound.cue(name);
-arcade.onAssistance=mode=>{if(mode==="dialup")sound.playVoice("ada-old-internet-dialup-help");};
+arcade.onAssistance=mode=>{if(["dialup","lan","route","bbs","homepage"].includes(mode))stageModemHelp(mode);};
 arcade.onClose=mode=>{if(mode==="dialup")sound.stopVoice();};
 const txt=(...lines)=>lines.join("\n");
 
@@ -204,7 +204,7 @@ function showMenu(){
 function resumeGame(playAudio=true){
  if(!gameStarted)return;
  menuOpen=false;menuOverlay.hidden=true;document.body.classList.remove("menu-open");
- if(playAudio){sound.startAmbient();sound.startMusic();}
+ if(playAudio){sound.startAmbient();sound.focus(true);sound.startMusic();}
  canvas.requestPointerLock?.();
 }
 function beginGame(playAudio=true){gameStarted=true;resumeGame(playAudio);}
@@ -290,6 +290,28 @@ const endingWords={
   "Здесь тихо. Но впервые за тридцать лет мне есть кого позвать, и я зову.")
 };
 
+const modemHelp={active:false,present:false,elapsed:0,mode:"dialup"};
+const worldSpeech=document.getElementById("worldSpeech");
+const worldSpeechText=document.getElementById("worldSpeechText");
+const modemHelpText="Забыл?\nБывает. Тем более для тебя сейчас...\nУдивительно что ты помнишь как ходить...\nВведи что угодно — я помогу.";
+function speakModemHelp(){
+ modemHelp.active=true;modemHelp.elapsed=0;
+ const lines={dialup:modemHelpText,lan:"Где-то контакт отошёл. Давай я. Нажми 1 — соединю.",route:"Адрес не вспоминается? Нажми 1. Я поправлю.",bbs:"Здесь уже никого нет. Попробуй 3 — afterhours. Мы там сидели.",homepage:"Загляни в гостевую книгу. Третья ссылка. Я кое-что там оставила."};
+ worldSpeechText.textContent=lines[modemHelp.mode];worldSpeech.hidden=false;
+ if(modemHelp.mode==="dialup")sound.playVoice("ada-old-internet-dialup-help");
+}
+function stageModemHelp(mode){
+ modemHelp.mode=mode;
+ arcade.suspend();pressed.clear();mouseDelta=0;mouseDeltaY=0;
+ const lock=canvas.requestPointerLock?.();lock?.catch?.(()=>{});
+ changeSpace(()=>{
+  const {x,y}=MARKS.internetAda[mode];
+  placeAda(x,y,player.x-x,player.y-y);
+  modemHelp.present=true;progress.adaAvailable=false;
+  player.angle=Math.atan2(y-player.y,x-player.x);player.pitch=0;
+  speakModemHelp();
+ },"ada-appear");
+}
 let shiftingUntil=0;
 function showNote(note){
  pressed.clear();mouseDelta=0;mouseDeltaY=0;
@@ -373,9 +395,9 @@ function endGame(choice){
 }
 
 function available(target){
- if(!gameStarted||menuOpen||progress.ending||performance.now()<shiftingUntil)return false;
+ if(!gameStarted||menuOpen||progress.ending||performance.now()<shiftingUntil||modemHelp.active)return false;
  switch(target.type){
-  case "ada":return NOTES[0].visible!==false&&!echoPhase&&(progress.adaAvailable||progress.metAda);
+  case "ada":if(modemHelp.present&&!progress[modemHelp.mode+"Done"])return !modemHelp.active;return NOTES[0].visible!==false&&!echoPhase&&(progress.adaAvailable||progress.metAda);
   case "thought1":return progress.metAda&&!progress.note1Read;
   case "snake":return progress.note1Read&&!progress.snakeDone;
   case "terminal4":return progress.dialupDone&&progress.snakeLineRead&&!progress.terminal4Used;
@@ -395,8 +417,8 @@ function available(target){
   case "integrity":return progress.note13Read&&!progress.terminal3Read;
   case "finalphone":return progress.terminal3Read&&!progress.note15Read;
   case "endingdoor":return progress.note15Read;
-  case "modemManual":return progress.snakeLineRead&&!progress.dialupDone;
-  case "dialup":return progress.snakeLineRead&&!progress.dialupDone;
+  case "modemManual":return false;
+  case "dialup":return !modemHelp.active&&progress.snakeLineRead&&!progress.dialupDone;
   case "lan":return progress.note5Read&&!progress.lanDone;
   case "route":return progress.note6Read&&!progress.routeDone;
   case "bbs":return progress.routeDone&&!progress.bbsDone;
@@ -478,6 +500,7 @@ function openInteraction(target){
  sound.interact(target.type,target);
  switch(target.type){
   case "ada":
+   if(modemHelp.present&&!progress[modemHelp.mode+"Done"]){speakModemHelp();break;}
    if(progress.adaAvailable&&progress.adaDialogue)showNote(progress.adaDialogue);
    else{
     const variants=notes.repeatAda.map((n,i)=>i).filter(i=>i!==progress.lastRepeatIndex);
@@ -523,26 +546,31 @@ function openInteraction(target){
   case "finalphone":showThought(notes.note15);break;
   case "modemManual":showNote(webNotes.modemManual);break;
   case "dialup":
+   if(arcade.mode==="dialup"&&arcade.state&&!arcade.isOpen){arcade.resume();break;}
    arcade.open("dialup",completed=>{
-    if(completed&&!progress.dialupDone){progress.dialupDone=true;showThought(webNotes.note16);}
+    if(completed&&!progress.dialupDone){progress.dialupDone=true;modemHelp.present=false;worldSpeech.hidden=true;showThought(webNotes.note16);}
    });
    break;
   case "lan":
+   if(arcade.mode==="lan"&&arcade.state&&!arcade.isOpen){arcade.resume();break;}
    arcade.open("lan",completed=>{
     if(completed&&!progress.lanDone){progress.lanDone=true;showThought(webNotes.note17);}
    });
    break;
   case "route":
+   if(arcade.mode==="route"&&arcade.state&&!arcade.isOpen){arcade.resume();break;}
    arcade.open("route",completed=>{
     if(completed&&!progress.routeDone){progress.routeDone=true;showThought(webNotes.note18);}
    });
    break;
   case "bbs":
+   if(arcade.mode==="bbs"&&arcade.state&&!arcade.isOpen){arcade.resume();break;}
    arcade.open("bbs",completed=>{
     if(completed&&!progress.bbsDone){progress.bbsDone=true;showThought(webNotes.note19);}
    });
    break;
   case "homepage":
+   if(arcade.mode==="homepage"&&arcade.state&&!arcade.isOpen){arcade.resume();break;}
    arcade.open("homepage",completed=>{
     if(completed&&!progress.homepageDone){progress.homepageDone=true;showThought(webNotes.note20);}
    });
@@ -581,6 +609,10 @@ function updateCorridorEcho(dt){
 let noDoorEnteredAt=0,noDoorWait=0,lastNoDoorX=null,lastNoDoorY=null;
 function updateStoryTriggers(dt,now){
  if(!gameStarted||menuOpen||reader.isOpen||arcade.isOpen||progress.ending||now<shiftingUntil)return;
+ if(modemHelp.active){
+  modemHelp.elapsed+=dt;
+  if((modemHelp.mode==="dialup"&&sound.voice?.ended)||modemHelp.elapsed>=(modemHelp.mode==="dialup"?10.15:5.5)){modemHelp.active=false;worldSpeech.hidden=true;}
+ }
  if(pendingAda){const next=pendingAda;pendingAda=null;setAdaNearPlayer(next);}
  updateCorridorEcho(dt);
  if(reader.isOpen||now<shiftingUntil)return;
@@ -628,7 +660,7 @@ window.addEventListener("keydown",event=>{
  }
  if(arcade.handleKey(event))return;
  if(event.code==="Escape"&&gameStarted&&!progress.ending){event.preventDefault();showMenu();return;}
- if(!progress.ending&&gameStarted)sound.startAmbient();
+ if(!progress.ending&&gameStarted){sound.startAmbient();if(!sound.musicStarted)sound.startMusic();}
  if(performance.now()<shiftingUntil&&!reader.isOpen&&!arcade.isOpen){event.preventDefault();return;}
  if(movementKeys.has(event.code))event.preventDefault();
  if(event.code==="KeyE"){
@@ -643,7 +675,7 @@ window.addEventListener("blur",()=>{pressed.clear();mouseDelta=0;mouseDeltaY=0;}
 document.addEventListener("visibilitychange",()=>{pressed.clear();mouseDelta=0;mouseDeltaY=0;sound.focus(!document.hidden);});
 document.addEventListener("pointerlockchange",()=>{pressed.clear();mouseDelta=0;mouseDeltaY=0;});
 canvas.addEventListener("click",()=>{
- if(gameStarted&&!menuOpen&&!progress.ending)sound.startAmbient();
+ if(gameStarted&&!menuOpen&&!progress.ending){sound.startAmbient();if(!sound.musicStarted)sound.startMusic();}
  if(gameStarted&&!menuOpen&&!reader.isOpen&&!arcade.isOpen&&!progress.ending&&document.pointerLockElement!==canvas)canvas.requestPointerLock?.();
 });
 document.addEventListener("mousemove",event=>{
@@ -690,7 +722,15 @@ function frame(now){
  renderer.render(player,NOTES,FURNITURE,now/1000,nearbyTarget,echoProgress);
  requestAnimationFrame(frame);
 }
+// Direct, isolated tester entry. The normal URL retains the complete opening.
+if(new URLSearchParams(window.location?.search||"").get("test")==="modem"){
+ Object.assign(progress,{metAda:true,note1Read:true,snakeDone:true,snakeLineRead:true,note2Read:true,internetUnlocked:true,adaAvailable:false});
+ for(const [x,y] of GATES.wakeDialup)setTile(x,y,true);
+ hideAda();Object.assign(player,MARKS.modemTestStart,{angle:0,pitch:0});
+ gameStarted=true;menuOpen=false;menuOverlay.hidden=true;document.body.classList.remove("menu-open");
+ rebuild();
+}
 requestAnimationFrame(frame);
 
 // Module exports for the offline traversal regression; no browser debug globals.
-export { player, progress, notes, webNotes, reader, arcade, available, openInteraction, updateStoryTriggers, findNearbyTarget, sound, beginGame, showMenu };
+export { player, progress, notes, webNotes, reader, arcade, available, openInteraction, updateStoryTriggers, findNearbyTarget, sound, beginGame, showMenu, modemHelp };

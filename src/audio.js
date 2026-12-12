@@ -1,4 +1,4 @@
-import { ANCHORS, PLACEMENTS, roomPoint } from "./world.js?v=linear1";
+import { ANCHORS, PLACEMENTS, roomPoint } from "./world.js?v=stagehelp1";
 const DEFAULT_MUSIC_URL="https://github.com/oprimeroman-art/matrix-rain-fps-demo/releases/download/dead-node-audio-2026-12-12/mainthem.mp3";
 const names={
  key:['natural-typing'],medical:[],ring:['natural-phone'],receiver:['natural-receiver'],

@@ -1,7 +1,7 @@
 import { STORY_TEXT } from "./story-text.js?v=menu1";
 const UI_TEXT=new Map(STORY_TEXT.map(x=>[x.id,x.body]));
 const ui=id=>UI_TEXT.get(id)||"";
-import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=linear1";
+import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=stagehelp1";
 import { ECHO_VERTEX_COUNT, ECHO_INDEX_COUNT, ECHO_POSITION_SCALE, ECHO_UV_SCALE, ECHO_MESH_DATA } from "./echo-human.js";
 
 // One metric coordinate system, one perspective projection, real depth testing.

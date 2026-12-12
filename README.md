@@ -107,3 +107,13 @@ are rendered on the physical lintels and repeated in the E hint. The sound mix
 uses recorded phone, receiver, keyboard, cup, computer and fridge sounds,
 quiet door/cloth foley and surface footsteps. Reading and Ada have no generic
 UI cue. A short digital glitch is reserved for the arcade.
+
+## Direct modem test
+
+Open `?test=modem` to start at the second-room workstation without the opening
+scenes or title screen. This is isolated to that URL; the normal start is unchanged.
+Two wrong nonempty modem submissions leave the terminal and stage the approved
+Ada mesh beside the player, with the author's aold1 voice and world subtitles.
+After her line, E resumes the same computer; any input can connect. There are
+no initial 1/2 shortcuts or inline solutions. Other Internet help also appears
+in the room through Ada; only the modem help currently has an author recording.

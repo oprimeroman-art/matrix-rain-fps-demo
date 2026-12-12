@@ -49,7 +49,7 @@ export class ArcadePanel{
       this.drawTetris();this.timer=setInterval(()=>this.tickTetris(),90);
     }else if(mode==="dialup"){
       this.title.textContent="MODEM // COM1 // 56K";
-      this.help.textContent="ВВЕДИТЕ ЦИФРУ ИЛИ КОМАНДУ · ENTER — ОТПРАВИТЬ";
+      this.help.textContent="ENTER — ОТПРАВИТЬ · ESC — ОТОЙТИ";
       this.state={step:0,input:"",history:[],over:false,completed:false};
       this.status.textContent="NO CARRIER";
       this.drawDialup();
@@ -146,6 +146,14 @@ export class ArcadePanel{
     if(this.onTerminalPress)this.onTerminalPress();
     this.status.textContent=ui("ui-010");this.drawTerminalResult();
     this.pendingTimeout=setTimeout(()=>this.close(true),3800);
+  }
+  suspend(){
+    this.isOpen=false;this.overlay.hidden=true;this.keypad.hidden=true;this.aside.hidden=true;
+  }
+  resume(){
+    if(!this.state||!this.callback)return false;
+    this.isOpen=true;this.overlay.hidden=false;this.keypad.hidden=this.mode!=="terminal";
+    this.restoreAssistance();return true;
   }
   close(success=false){
     clearInterval(this.timer);this.timer=0;
@@ -296,11 +304,11 @@ export class ArcadePanel{
         const entered=s.input.trim(),value=entered.toUpperCase().replace(/\s+/g,"");
         if(!value){this.status.textContent="СНАЧАЛА ВВЕДИТЕ ЧТО-НИБУДЬ";return true;}
         s.history.push("> "+entered);s.input="";
-        if(this.assistanceReady()||value==="ATDT0199"||value==="2"){
+        if(this.assistanceReady()||value==="ATDT0199"){
           s.step=2;s.history.push("CONNECT 57600");this.finish("CONNECT 57600 // СВЯЗЬ УСТАНОВЛЕНА",true);
-        }else if(value==="ATZ"||value==="1"){
+        }else if(value==="ATZ"){
           s.step=1;s.history.push("OK // МОДЕМ ГОТОВ");
-          this.status.textContent="МОДЕМ ГОТОВ · 2 — ПОЗВОНИТЬ";this.drawDialup();
+          this.status.textContent="OK // MODEM READY";this.drawDialup();
         }else{
           s.history.push("ERROR // NO CARRIER");
           this.status.textContent="КОМАНДА НЕ ПРИНЯТА";this.failedAttempt();this.drawDialup();
@@ -390,19 +398,8 @@ export class ArcadePanel{
     if(previous===1)this.onAssistance?.(this.mode);
   }
   restoreAssistance(){
-    const lines={
-      dialup:"Забыл?\nБывает. Тем более для тебя сейчас...\nУдивительно что ты помнишь как ходить...\nВведи что угодно — я помогу.",
-      lan:"Где-то контакт отошёл. Давай я. Нажми 1 — соединю.",
-      route:"Адрес не вспоминается? Нажми 1. Я поправлю.",
-      bbs:"Здесь уже никого нет. Попробуй 3 — afterhours. Мы там сидели.",
-      homepage:"Загляни в гостевую книгу. Третья ссылка. Я кое-что там оставила."
-    };
-    const ready=this.assistanceReady()&&lines[this.mode];
-    this.aside.hidden=!ready;
-    if(!ready)return;
-    this.asideText.textContent=lines[this.mode];
-    if(this.mode==="dialup")this.help.textContent="ЛЮБОЙ ТЕКСТ ИЛИ ЦИФРЫ · ENTER — ОТПРАВИТЬ";
-    else if(["lan","route"].includes(this.mode))this.help.textContent="1 — ДОВЕРИТЬ АДЕ · МОЖНО ПРОДОЛЖИТЬ САМОМУ";
+    // All narrative guidance belongs to the physical Ada scene, not the terminal.
+    this.aside.hidden=true;
   }
   makeLanBoard(){
     const blank=()=>({type:"empty",rot:0});
@@ -443,8 +440,8 @@ export class ArcadePanel{
     c.fillStyle="#00e84a";c.font="15px monospace";
     s.history.slice(-5).forEach((line,i)=>c.fillText(line,42,130+i*28,390));
     c.fillStyle="#72ff9a";c.font="bold 18px monospace";c.fillText("AT> "+s.input+"_",42,300);
-    c.fillStyle="#087a2b";c.font="12px monospace";c.fillText(this.assistanceReady()?"АДА ПОМОЖЕТ С ПОДКЛЮЧЕНИЕМ":s.step===0?"1 — ПОДГОТОВИТЬ МОДЕМ":"МОДЕМ ГОТОВ",42,340);
-    c.fillText("2 — ПОЗВОНИТЬ",42,380);
+    c.fillStyle="#087a2b";c.font="12px monospace";c.fillText(s.step===0?"NO CARRIER":"MODEM READY",42,340);
+    c.fillText("COM1 // 57600 // 8-N-1",42,380);
   }
   drawLan(){
     const c=this.ctx,w=this.canvas.width,h=this.canvas.height,s=this.state,cell=66,ox=108,oy=94;

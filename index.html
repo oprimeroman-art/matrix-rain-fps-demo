@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#000000">
   <meta name="description" content="A first-person Matrix-style mystery about Jack, Ada, memory, and limbo.">
   <title>DEAD NODE — Джек и Ада</title>
-  <link rel="stylesheet" href="./style.css?v=helpvoice1">
+  <link rel="stylesheet" href="./style.css?v=stagehelp1">
 </head>
 <body>
   <canvas id="world" aria-label="Игровой мир"></canvas>
@@ -48,6 +48,7 @@
       <div class="noteFooter">ENTER   ДОЧИТАТЬ / ЗАКРЫТЬ&nbsp;&nbsp; ESC   ЗАКРЫТЬ</div>
     </div>
   </section>
+  <aside id="worldSpeech" hidden aria-live="polite"><strong>АДА</strong><p id="worldSpeechText"></p></aside>
   <section id="arcadeOverlay" hidden aria-modal="true" role="dialog">
     <div class="arcadeFrame">
       <div class="arcadeHead"><div id="arcadeTitle">АРКАДА</div><div id="arcadeStatus"></div></div>
@@ -64,6 +65,6 @@
       <div class="endingFooter" id="endingFooter">КОНЕЦ</div>
     </div>
   </section>
-  <script type="module" src="./src/main.js?v=helpvoice1"></script>
+  <script type="module" src="./src/main.js?v=stagehelp1"></script>
 </body>
 </html>

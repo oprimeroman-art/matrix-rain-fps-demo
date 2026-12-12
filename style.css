@@ -209,3 +209,8 @@ body.space-change::after{opacity:1;transition:none}
 #arcadeAside p{margin:6px 0 0;white-space:pre-line}
 .arcadeFrame{max-height:96vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#087a2b #000}
 #arcadeHelp{color:#54c777}
+
+#worldSpeech[hidden]{display:none}
+#worldSpeech{position:fixed;left:6vw;bottom:7vh;z-index:6;max-width:min(620px,88vw);color:#72ff9a;font:clamp(15px,2vw,20px)/1.55 Consolas,monospace;pointer-events:none;text-shadow:0 2px 4px #000,0 0 14px #000}
+#worldSpeech strong{font-size:12px;letter-spacing:3px;color:#00e84a}
+#worldSpeech p{white-space:pre-line;margin:8px 0 0}
