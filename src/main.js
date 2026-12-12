@@ -1,16 +1,16 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=terminalada1";
-import { createPlayer, updatePlayer, hasClearedGate } from "./player.js?v=terminalada1";
-import { MenuBackdrop } from "./menu-backdrop.js?v=terminalada1";
-import { MatrixRenderer } from "./renderer.js?v=terminalada1";
-import { NoteReader } from "./interaction.js?v=terminalada1";
-import { ArcadePanel } from "./arcade.js?v=terminalada1";
-import { Soundscape } from "./audio.js?v=terminalada1";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=adafourvoice1";
+import { createPlayer, updatePlayer, hasClearedGate } from "./player.js?v=adafourvoice1";
+import { MenuBackdrop } from "./menu-backdrop.js?v=adafourvoice1";
+import { MatrixRenderer } from "./renderer.js?v=adafourvoice1";
+import { NoteReader } from "./interaction.js?v=adafourvoice1";
+import { ArcadePanel } from "./arcade.js?v=adafourvoice1";
+import { Soundscape } from "./audio.js?v=adafourvoice1";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=terminalada1";
-import { STORY_TEXT } from "./story-text.js?v=terminalada1";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=adafourvoice1";
+import { STORY_TEXT } from "./story-text.js?v=adafourvoice1";
 
-import {EN} from './story-en.js?v=terminalada1';
-import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=terminalada1';
+import {EN} from './story-en.js?v=adafourvoice1';
+import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=adafourvoice1';
 const canvas=document.getElementById("world");
 const player=createPlayer();
 let renderer;
@@ -20,7 +20,7 @@ catch(error){const isWebGL=/webgl/i.test(error.message);const message=translated
 const reader=new NoteReader();
 const arcade=new ArcadePanel();
 const sound=new Soundscape();
-sound.loadMedia("./media.json?v=terminalada1");
+sound.loadMedia("./media.json?v=adafourvoice1");
 reader.onClose=()=>sound.stopVoice();
 arcade.onTerminalPress=()=>sound.cue("terminal");
 arcade.onCue=name=>sound.cue(name);
@@ -49,6 +49,7 @@ const notes={
  "Здесь тихо. Здесь нет окон, но есть свет. Свет без источника — это неправильно. Фиксирую, чтобы потом разобраться.",
  "Если я это записываю — значит, я считаю, что потом разберусь.",
  "Хорошо.")},
+ adaFourGuidance:{id:"ada-terminal-four-guidance",title:"АДА",body:"На этом терминале нет кнопки 4...\n\nНо у тебя она есть, Джек.\n\nПросто нажми."},
  adaSnakeInvite:{id:"ada-snake-invitation",title:"АДА",body:"Помнишь мы играли в змейку? В девяносто четвертом. На «Спектруме» у соседа.\n\nОна на стене. Поиграй."},
  snakeAda:{id:"ada-snake-dialogue",title:"АДА // ПОСЛЕ СБОЯ",cue:"whisper",body:txt(
  "— Ты играл по правилам. Тут правила существуют, чтобы их соблюдали.",
@@ -408,8 +409,7 @@ function stageTerminal4Ada(){
  const {x,y}=MARKS.terminal4Ada;
  placeAda(x,y,-1,.35);
  modemHelp.present=false;modemHelp.active=false;worldSpeech.hidden=true;
- // The author is recording this scene next. Do not substitute repeat dialogue.
- progress.adaDialogue=null;progress.adaAvailable=false;
+ progress.adaDialogue=notes.adaFourGuidance;progress.adaAvailable=true;
 }
 function setAdaScene(dialogue,x,y,fx,fy){
  changeSpace(()=>{
@@ -465,7 +465,7 @@ function endGame(choice){
 function available(target){
  if(!gameStarted||menuOpen||progress.ending||performance.now()<shiftingUntil||modemHelp.active)return false;
  switch(target.type){
-  case "ada":if(progress.dialupDone&&locationAt(NOTES[0].x,NOTES[0].y)==="terminal")return false;if(modemHelp.present&&!progress[modemHelp.mode+"Done"])return !modemHelp.active;return NOTES[0].visible!==false&&!echoPhase&&(progress.adaAvailable||progress.metAda);
+  case "ada":if(progress.dialupDone&&locationAt(NOTES[0].x,NOTES[0].y)==="terminal")return NOTES[0].visible!==false&&!progress.terminal4Used;if(modemHelp.present&&!progress[modemHelp.mode+"Done"])return !modemHelp.active;return NOTES[0].visible!==false&&!echoPhase&&(progress.adaAvailable||progress.metAda);
   case "thought1":return progress.metAda&&!progress.note1Read;
   case "snake":return progress.note1Read&&!progress.snakeDone;
   case "terminal4":return progress.dialupDone&&progress.snakeLineRead&&!progress.terminal4Used;
@@ -569,6 +569,7 @@ function openInteraction(target){
  sound.interact(target.type,target);
  switch(target.type){
   case "ada":
+   if(progress.dialupDone&&locationAt(NOTES[0].x,NOTES[0].y)==="terminal"){showNote(notes.adaFourGuidance);break;}
    if(modemHelp.present&&!progress[modemHelp.mode+"Done"]){speakModemHelp();break;}
    if(progress.note1Read&&!progress.snakeDone){showNote(notes.adaSnakeInvite);break;}
    if(progress.adaAvailable&&progress.adaDialogue)showNote(progress.adaDialogue);

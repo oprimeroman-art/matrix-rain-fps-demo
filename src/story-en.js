@@ -1,5 +1,10 @@
 // Literary English subtitles. Russian authored recordings remain unchanged.
 export const EN={
+"ada-terminal-four-guidance":`This terminal has no 4 key...
+
+But you do, Jack.
+
+Just press it.`,
 "ada-snake-invitation":`Remember playing Snake? In '94. On the neighbour's Spectrum.
 
 It's on the wall. Go on, play.`,
