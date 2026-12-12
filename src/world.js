@@ -144,7 +144,8 @@ function addPlant(id,x,y){
 }
 function addWallFrame(id,x,y,w=.9,h=.65){
   addBox(id+"-frame",x,y,w,.07,1.0,1.0+h);
-  addBox(id+"-image",x,y-.045,w*.78,.025,1.08,1.0+h*.82,"screen");
+  const side=grid[Math.floor(y-.6)]?.[Math.floor(x)]==="#"?1:-1;
+  addBox(id+"-image",x,y+side*.05,w*.78,.025,1.08,1.0+h*.82,"screen");
 }
 function addMonitor(id,x,y,w=.42,h=.30){
   addBox(id+"-screen",x,y,w,.10,.92,.92+h,"screen");
@@ -271,7 +272,7 @@ addChair("mother-chair-b",29.1,4.85,.88);
 addCabinet("mother-buffet",24.0,2.25,1.45,.58,1.8);
 addShelf("mother-display-shelf",29.8,2.2,1.0,.34,1.7);
 addPlant("mother-window-flowers",23.4,7.3);
-addWallFrame("mother-family-photo",28.8,8.82,.95,.65);
+addWallFrame("mother-family-photo",28.8,9.88,.95,.65);
 addLamp("mother-floor-lamp",30.3,6.7);
 addBox("mother-rug",27.0,4.85,3.5,2.35,.012,.022,"screen");
 
@@ -409,7 +410,7 @@ addBox("oxygen-cylinder",54.2,47.4,.32,.32,.0,1.2);
 addTable("coma-bedside-table",53.7,46.4,.72,.58);
 addTable("integrity-trolley",53.6,48.0,.86,.48);
 addBox("integrity-console",53.6,48.0,.72,.28,.77,1.12,"screen");
-addWallFrame("coma-room-clock",48.6,41.1,.48,.48);
+addWallFrame("coma-room-clock",48.6,40.12,.48,.48);
 addBox("coma-curtain-rail",51.0,41.0,3.2,.06,2.35,2.42);
 addBox("coma-curtain",51.0,41.1,2.4,.035,.0,2.3,"screen");
 
@@ -417,7 +418,7 @@ addBox("coma-curtain",51.0,41.1,2.4,.035,.0,2.3,"screen");
 addTable("final-phone-table",51.3,55.2,.92,.62);
 addPhone("final-phone",51.3,55.2);
 addChair("final-chair",53.0,55.5,.9);
-addWallFrame("final-clock",58.7,53.1,.48,.48);
+addWallFrame("final-clock",58.7,52.12,.48,.48);
 addPortal("door-return",50.5,61.72,"portal-white");
 addPortal("door-stay",58.2,61.72,"portal-green");
 addBox("final-floor-inlay",54.4,57.8,4.8,3.2,.012,.022,"screen");
@@ -505,6 +506,16 @@ cylinder("oxygen-valve",54.2,47.4,.065,1.2,1.36);
 beam("oxygen-handle",[54.05,47.4,1.3],[54.35,47.4,1.3],.02);
 addBox("final-return-threshold",50.5,61.25,1.15,.40,.01,.025,"screen");
 addBox("final-stay-threshold",58.2,61.25,1.15,.40,.01,.025);
+
+// Wall-mounted clocks have a visible face and hands, not a floating square.
+for(const [id,x,y] of [["wake",2.1,1.19],["hospital",48.6,40.19],["final",58.7,52.19]]){
+ beam(id+"-clock-minute",[x,y,1.23],[x,y,1.40],.010,"screen");
+ beam(id+"-clock-hour",[x,y,1.23],[x+.11,y,1.20],.013,"screen");
+}
+for(const x of [49.5,52.5])beam("curtain-hanger-"+x,[x,41,2.4],[x,41,2.8],.018);
+beam("towel-rail",[43.12,30,1.25],[43.68,30,1.25],.018);
+beam("chalk-outside-a",[56.18,13.3,1.26],[56.48,13.3,1.58],.018,"screen");
+beam("chalk-outside-b",[56.18,13.3,1.58],[56.48,13.3,1.26],.018,"screen");
 
 // Structures and low furniture are solid wherever their visible geometry is.
 // Fine wires, rails and tabletop props do not enlarge invisible collision boxes.
