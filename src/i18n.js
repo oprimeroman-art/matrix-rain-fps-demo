@@ -1,5 +1,5 @@
-import {STORY_TEXT} from './story-text.js?v=lansuccess1';
-import {EN} from './story-en.js?v=lansuccess1';
+import {STORY_TEXT} from './story-text.js?v=tetrisscene1';
+import {EN} from './story-en.js?v=tetrisscene1';
 let language='en';try{if(localStorage.getItem('dead-node-language')==='ru')language='ru';}catch{}
 const source=new Map(STORY_TEXT.map(x=>[x.id,x]));
 const listeners=new Set();
@@ -10,6 +10,8 @@ export function story(id){const x=source.get(id);if(!x)return null;if(language==
 export function localizeNote(note){return story(note.id)||{...note,title:language==="en"&&note.id?.startsWith("jack-note-")?"JACK":t(note.title),body:language==="en"?(EN[note.id]??t(note.body)):note.body};}
 export const ui=id=>story(id)?.body||'';
 export const TEXT={
+"Джек, ты можешь играть в тетрис долго, я знаю. Но тебе нужно идти дальше":"Jack, you could play Tetris for hours. I know. But you need to move on.",
+'G — СЛОМАТЬ':'G — BREAK THE RULES',
 'Сначала набери ATZ. Потом Enter.':'First type ATZ. Then press Enter.',
 'Теперь ATDT0199. Без пробелов. И ещё раз Enter.':'Now ATDT0199. No spaces. Then press Enter again.',
 'В МЕНЮ':'MAIN MENU','АДА':'ADA','ДЖЕК':'JACK','ДЖЕК И АДА':'JACK AND ADA','НАЧАТЬ ИГРУ':'NEW GAME','НОВАЯ ИГРА':'NEW GAME','ПРОДОЛЖИТЬ':'CONTINUE','НАСТРОЙКИ':'OPTIONS','НАЗАД':'BACK','НАСТРОЙКИ ЗВУКА':'AUDIO','МУЗЫКА':'MUSIC','ОКРУЖЕНИЕ':'ENVIRONMENT','ГОЛОС АДЫ':'ADA’S VOICE','НАСТРОЙКИ СОХРАНЯЮТСЯ АВТОМАТИЧЕСКИ':'SETTINGS ARE SAVED AUTOMATICALLY','WASD — ДВИЖЕНИЕ · E — ДЕЙСТВИЕ · ESC — ПАУЗА':'WASD — MOVE · E — INTERACT · ESC — PAUSE','РУССКАЯ ОЗВУЧКА · АНГЛИЙСКИЕ СУБТИТРЫ':'RUSSIAN VOICES · ENGLISH SUBTITLES','ЯЗЫК':'LANGUAGE','СНАЧАЛА ОНА. ПОТОМ ДВЕРЬ.':'HER FIRST. THEN THE DOOR.','ВВЕДИТЕ ПАРОЛЬ // ACCESS DENIED':'ENTER PASSWORD // ACCESS DENIED','КОНЕЦ':'THE END','АРКАДА':'ARCADE',

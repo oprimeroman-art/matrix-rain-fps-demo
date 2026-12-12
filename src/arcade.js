@@ -1,4 +1,4 @@
-import {ui,t,onLanguageChange,localizedElement,localizedCanvas} from './i18n.js?v=lansuccess1';
+import {ui,t,onLanguageChange,localizedElement,localizedCanvas} from './i18n.js?v=tetrisscene1';
 const GLYPHS="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ:;+=<>[]{}";
 const SHAPES=[
   [[1,1,1,1]],
@@ -21,6 +21,8 @@ export class ArcadePanel{
     this.asideText=document.getElementById("arcadeAsideText");
     this.attempts=new Map();
     this.keypad=document.getElementById("terminalKeypad");
+    this.tetrisBreak=document.getElementById("tetrisBreakButton");
+    this.tetrisBreak.addEventListener("click",()=>{if(this.isOpen&&this.mode==="tetris")this.glitchTetris();});
     this.keypad.addEventListener("click",event=>{
       const button=event.target.closest("button[data-digit]");
       if(button)this.pressTerminalDigit(button.dataset.digit);
@@ -31,7 +33,7 @@ export class ArcadePanel{
   open(mode,callback){
     this.close(false);
     this.aside.hidden=true;
-    this.isOpen=true;this.mode=mode;this.callback=callback;this.overlay.hidden=false;this.keypad.hidden=mode!=="terminal";
+    this.isOpen=true;this.mode=mode;this.callback=callback;this.overlay.hidden=false;this.keypad.hidden=mode!=="terminal";this.tetrisBreak.hidden=mode!=="tetris";
     this.onCue?.("screen-on");
     this.canvas.width=480;this.canvas.height=mode==="snake"?360:480;
     if(mode==="snake"){
@@ -95,7 +97,9 @@ export class ArcadePanel{
   handleKey(e){
     if(!this.isOpen)return false;
     if(this.mode==="terminal"&&(e.code==="Tab"||(["Enter","Space"].includes(e.code)&&e.target?.closest?.("button[data-digit]"))))return true;
+    if(this.mode==="tetris"&&e.code==="Tab")return true;
     e.preventDefault();
+    if(this.mode==="tetris"&&e.target?.id==="tetrisBreakButton"&&["Enter","Space"].includes(e.code)){this.glitchTetris();return true;}
     if(e.code==="Escape")return true;
     if(this.mode==="terminal"){
       const digit=/^(?:Digit|Numpad)([0-9])$/.exec(e.code)?.[1]||(/^[0-9]$/.test(e.key)?e.key:null);
@@ -145,7 +149,7 @@ export class ArcadePanel{
     this.pendingTimeout=setTimeout(()=>this.close(true),3800);
   }
   suspend(){
-    this.isOpen=false;this.overlay.hidden=true;this.keypad.hidden=true;this.aside.hidden=true;
+    this.isOpen=false;this.overlay.hidden=true;this.keypad.hidden=true;this.tetrisBreak.hidden=true;this.aside.hidden=true;
   }
   resume(){
     if(!this.state||!this.callback)return false;
@@ -156,7 +160,7 @@ export class ArcadePanel{
     clearInterval(this.timer);this.timer=0;
     if(this.pendingTimeout){clearTimeout(this.pendingTimeout);this.pendingTimeout=0;}
     if(!this.isOpen)return;
-    this.isOpen=false;this.aside.hidden=true;this.overlay.hidden=true;this.keypad.hidden=true;this.onCue?.("screen-off");
+    this.isOpen=false;this.aside.hidden=true;this.overlay.hidden=true;this.keypad.hidden=true;this.tetrisBreak.hidden=true;this.onCue?.("screen-off");
     const cb=this.callback,closedMode=this.mode;this.callback=null;this.mode=null;this.state=null;
     this.onClose?.(closedMode);
     if(cb)cb(!!success);
@@ -253,6 +257,7 @@ export class ArcadePanel{
     s.board=s.board.filter(row=>row.some(v=>!v));
     const cleared=before-s.board.length;
     s.lines+=cleared;
+    if(cleared>0&&!s.nudgePlayed){s.nudgePlayed=true;this.restoreAssistance();this.onTetrisNudge?.();}
     while(s.board.length<16)s.board.unshift(Array(10).fill(0));
     this.onCue?.(cleared?"arcade-line":"arcade-lock");
     this.spawnPiece();
@@ -269,7 +274,7 @@ export class ArcadePanel{
   }
   glitchTetris(){
     const s=this.state;if(!s||s.glitched)return;
-    s.glitched=true;s.over=true;s.completed=true;this.onCue?.("glitch");
+    s.glitched=true;s.over=true;s.completed=true;this.tetrisBreak.hidden=true;this.aside.hidden=true;this.onCue?.("glitch");
     clearInterval(this.timer);this.timer=0;
     s.piece.x=-1;
     this.status.textContent=ui("ui-015");
@@ -277,6 +282,7 @@ export class ArcadePanel{
     this.pendingTimeout=setTimeout(()=>{this.pendingTimeout=0;if(this.isOpen)this.drawEnd("ГРАНИЦЫ ОТКЛЮЧЕНЫ");},650);
   }
   drawTetris(){
+    this.tetrisBreak.hidden=!this.isOpen||this.state.glitched;
     const s=this.state,c=this.ctx,w=this.canvas.width,h=this.canvas.height;
     c.fillStyle="#000000";c.fillRect(0,0,w,h);
     const cell=24,ox=120,oy=40;
@@ -399,6 +405,10 @@ export class ArcadePanel{
     if(previous===1)this.onAssistance?.(this.mode);
   }
   restoreAssistance(){
+    if(this.mode==="tetris")this.tetrisBreak.hidden=!this.isOpen||!!this.state?.glitched;
+    if(this.mode==="tetris"&&this.state?.nudgePlayed&&!this.state.glitched){
+      this.aside.hidden=false;this.asideText.textContent=t("Джек, ты можешь играть в тетрис долго, я знаю. Но тебе нужно идти дальше");return;
+    }
     // New short modem prompts are separate from the unchanged physical rescue scene.
     const show=this.mode==="dialup"&&this.state&&!this.state.over&&!this.assistanceReady();
     this.aside.hidden=!show;

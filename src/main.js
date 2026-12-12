@@ -1,16 +1,16 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=lansuccess1";
-import { createPlayer, updatePlayer, hasClearedGate } from "./player.js?v=lansuccess1";
-import { MenuBackdrop } from "./menu-backdrop.js?v=lansuccess1";
-import { MatrixRenderer } from "./renderer.js?v=lansuccess1";
-import { NoteReader } from "./interaction.js?v=lansuccess1";
-import { ArcadePanel } from "./arcade.js?v=lansuccess1";
-import { Soundscape } from "./audio.js?v=lansuccess1";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=tetrisscene1";
+import { createPlayer, updatePlayer, hasClearedGate } from "./player.js?v=tetrisscene1";
+import { MenuBackdrop } from "./menu-backdrop.js?v=tetrisscene1";
+import { MatrixRenderer } from "./renderer.js?v=tetrisscene1";
+import { NoteReader } from "./interaction.js?v=tetrisscene1";
+import { ArcadePanel } from "./arcade.js?v=tetrisscene1";
+import { Soundscape } from "./audio.js?v=tetrisscene1";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=lansuccess1";
-import { STORY_TEXT } from "./story-text.js?v=lansuccess1";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=tetrisscene1";
+import { STORY_TEXT } from "./story-text.js?v=tetrisscene1";
 
-import {EN} from './story-en.js?v=lansuccess1';
-import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=lansuccess1';
+import {EN} from './story-en.js?v=tetrisscene1';
+import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=tetrisscene1';
 const canvas=document.getElementById("world");
 const player=createPlayer();
 let renderer;
@@ -20,13 +20,14 @@ catch(error){const isWebGL=/webgl/i.test(error.message);const message=translated
 const reader=new NoteReader();
 const arcade=new ArcadePanel();
 const sound=new Soundscape();
-sound.loadMedia("./media.json?v=lansuccess1");
+sound.loadMedia("./media.json?v=tetrisscene1");
 reader.onClose=()=>sound.stopVoice();
 arcade.onTerminalPress=()=>sound.cue("terminal");
 arcade.onCue=name=>sound.cue(name);
 arcade.onGuidance=part=>sound.playVoice("ada-modem-intro-"+part);
+arcade.onTetrisNudge=()=>sound.playVoice("ada-tetris-nudge");
 arcade.onAssistance=mode=>{if(["dialup","lan","route","bbs","homepage"].includes(mode))stageModemHelp(mode);};
-arcade.onClose=mode=>{if(["dialup","lan","route","bbs","homepage"].includes(mode))sound.stopVoice();};
+arcade.onClose=mode=>{if(["dialup","lan","route","bbs","homepage","tetris"].includes(mode))sound.stopVoice();};
 const txt=(...lines)=>lines.join("\n");
 
 const progress={
@@ -72,9 +73,7 @@ const notes={
  "Я никому не говорил, почему выбрал эту специальность. Ада знала. Ада всегда знала.",
  "Я боялся терять. С детства. И вот я стою внутри хранилища, где не теряется ничего.",
  "Уговорили. Плохой аргумент.")},
- adaCheat:{id:"ada-cheat-dialogue",title:"АДА // ВНЕ ПОЛЯ",cue:"whisper",body:txt(
- "— Ну вот. Крест за пределами поля. Одиннадцать лет было, а помнишь?",
- "— Не смотри так. Это не трюк. Это единственное, чему я тебя научила.")},
+ adaCheat:{id:"ada-cheat-dialogue",title:"АДА",cue:"whisper",body:"Ну вот. Крест за пределами поля. Одиннадцать лет было, а помнишь?\nНе смотри так. Это не трюк. Это единственное, чему я тебя научила.\n\nТы быстро учишься ломать. Это меня когда-то в тебе пугало.\nЯ сказала \"когда-то\". Чёрт. Забудь, что я это сказала."},
  adaMiddle:{id:"ada-middle-dialogue",title:"АДА // ОГОВОРКА",cue:"whisper",body:txt(
  "— Ты быстро учишься ломать. Это меня когда-то в тебе пугало.",
  "— Ясно. «Когда-то». Забудь, что я это сказала.")},
@@ -516,7 +515,6 @@ reader.onClose=note=>{
   case "jack-note-5":
    progress.note5Read=true;openArchive();break;
   case "ada-cheat-dialogue":
-   progress.adaDialogue=notes.adaMiddle;progress.adaAvailable=true;break;
   case "ada-middle-dialogue":
    progress.tetrisDone=true;hideAdaNow();openChildhood();break;
   case "jack-note-6":

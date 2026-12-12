@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#000000">
   <meta name="description" content="A first-person Matrix-style mystery about Jack, Ada, memory, and limbo.">
   <title>Ada Limb</title>
-  <link rel="stylesheet" href="./style.css?v=lansuccess1">
+  <link rel="stylesheet" href="./style.css?v=tetrisscene1">
 </head>
 <body>
   <canvas id="world" aria-label="Game world"></canvas>
@@ -57,6 +57,7 @@
     <div class="arcadeFrame">
       <div class="arcadeHead"><div id="arcadeTitle">АРКАДА</div><div id="arcadeStatus"></div></div>
       <div class="arcadeDisplay"><canvas id="arcadeCanvas" width="480" height="480"></canvas><div id="terminalKeypad" aria-label="Клавиатура терминала" hidden><button type="button" data-digit="1" aria-label="Цифра 1">1</button><button type="button" data-digit="2" aria-label="Цифра 2">2</button><button type="button" data-digit="3" aria-label="Цифра 3">3</button><button type="button" data-digit="5" aria-label="Цифра 5">5</button><button type="button" data-digit="6" aria-label="Цифра 6">6</button><button type="button" data-digit="7" aria-label="Цифра 7">7</button><button type="button" data-digit="8" aria-label="Цифра 8">8</button><button type="button" data-digit="9" aria-label="Цифра 9">9</button><button type="button" data-digit="0" aria-label="Цифра 0">0</button></div></div>
+      <button id="tetrisBreakButton" type="button" data-ru="G — СЛОМАТЬ" hidden>G — BREAK THE RULES</button>
       <aside id="arcadeAside" aria-live="polite" hidden><strong data-ru="АДА">ADA</strong><p id="arcadeAsideText"></p></aside>
       <div id="arcadeHelp"></div>
     </div>
@@ -70,6 +71,6 @@
       <button id="endingMenu" class="menuButton" type="button" data-ru="В МЕНЮ">MAIN MENU</button>
     </div>
   </section>
-  <script type="module" src="./src/main.js?v=lansuccess1"></script>
+  <script type="module" src="./src/main.js?v=tetrisscene1"></script>
 </body>
 </html>

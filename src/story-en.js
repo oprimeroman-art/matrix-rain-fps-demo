@@ -1,5 +1,6 @@
 // Literary English subtitles. Russian authored recordings remain unchanged.
 export const EN={
+'ada-tetris-nudge':`Jack, you could play Tetris for hours. I know. But you need to move on.`,
 "ada-lan-success":`I remember those cables under the carpet too... No matter how hard you tried to hide them.
 I still tripped over them.`,
 "ada-terminal-four-guidance":`This terminal has no 4 key...
@@ -42,7 +43,10 @@ I never told anyone why I chose that work. Ada knew. Ada always knew.
 I was afraid of losing things. Ever since I was a child. And now I'm standing inside a place where nothing is ever lost.
 Fine. You've made your point. Bad argument, though.`,
 'ada-cheat-dialogue':`There. A cross outside the grid. We were eleven. You remember?
-Don't look at me like that. It's not a trick. It's the one thing I taught you.`,
+Don't look at me like that. It's not a trick. It's the one thing I taught you.
+
+You're quick to learn how to break things. That used to frighten me about you.
+I said “used to.” Shit. Forget I said that.`,
 'ada-middle-dialogue':`You're quick to learn how to break things. That used to frighten me about you.
 I said “used to.” Shit. Forget I said that.`,
 'jack-note-6':`We met in '94. She was eleven. So was I. She beat me at noughts and crosses by putting a cross outside the grid. I said you couldn't do that. She said: where does it say so?
