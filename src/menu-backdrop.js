@@ -1,4 +1,4 @@
-import {MatrixRenderer} from './renderer.js?v=adalimb2';
+import {MatrixRenderer} from './renderer.js?v=modemintro1';
 
 // A separate portrait stage: the real approved Ada mesh, never a story actor.
 // Opening the menu cannot move Ada, open gates, or change a saved game.

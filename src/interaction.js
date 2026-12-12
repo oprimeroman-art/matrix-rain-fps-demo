@@ -1,4 +1,4 @@
-import {ui,localizeNote,onLanguageChange} from './i18n.js?v=adalimb2';
+import {ui,localizeNote,onLanguageChange} from './i18n.js?v=modemintro1';
 const GLYPHS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ:;+=<>[]{}";
 
 export class NoteReader {

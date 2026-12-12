@@ -1,16 +1,16 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=adalimb2";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=modemintro1";
 import { createPlayer, updatePlayer, hasClearedGate } from "./player.js?v=adalimb3";
-import { MenuBackdrop } from "./menu-backdrop.js?v=adalimb2";
-import { MatrixRenderer } from "./renderer.js?v=adalimb2";
-import { NoteReader } from "./interaction.js?v=adalimb2";
-import { ArcadePanel } from "./arcade.js?v=adalimb2";
-import { Soundscape } from "./audio.js?v=adalimb2";
+import { MenuBackdrop } from "./menu-backdrop.js?v=modemintro1";
+import { MatrixRenderer } from "./renderer.js?v=modemintro1";
+import { NoteReader } from "./interaction.js?v=modemintro1";
+import { ArcadePanel } from "./arcade.js?v=modemintro1";
+import { Soundscape } from "./audio.js?v=modemintro1";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=adalimb2";
-import { STORY_TEXT } from "./story-text.js?v=adalimb2";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=modemintro1";
+import { STORY_TEXT } from "./story-text.js?v=modemintro1";
 
-import {EN} from './story-en.js?v=adalimb2';
-import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=adalimb2';
+import {EN} from './story-en.js?v=modemintro1';
+import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=modemintro1';
 const canvas=document.getElementById("world");
 const player=createPlayer();
 let renderer;
@@ -20,10 +20,11 @@ catch(error){const isWebGL=/webgl/i.test(error.message);const message=translated
 const reader=new NoteReader();
 const arcade=new ArcadePanel();
 const sound=new Soundscape();
-sound.loadMedia("./media.json?v=oldvoices2");
+sound.loadMedia("./media.json?v=modemintro1");
 reader.onClose=()=>sound.stopVoice();
 arcade.onTerminalPress=()=>sound.cue("terminal");
 arcade.onCue=name=>sound.cue(name);
+arcade.onGuidance=part=>sound.playVoice("ada-modem-intro-"+part);
 arcade.onAssistance=mode=>{if(["dialup","lan","route","bbs","homepage"].includes(mode))stageModemHelp(mode);};
 arcade.onClose=mode=>{if(["dialup","lan","route","bbs","homepage"].includes(mode))sound.stopVoice();};
 const txt=(...lines)=>lines.join("\n");
@@ -215,7 +216,7 @@ function restoreState(data){
  noDoorEnteredAt=performance.now()-(data.doorless?.enteredElapsed||0);noDoorWait=data.doorless?.wait||0;lastNoDoorX=data.doorless?.lastX??null;lastNoDoorY=data.doorless?.lastY??null;
  pendingAda=find(data.pendingAda)||null;document.getElementById("endingOverlay").hidden=true;
  gameStarted=true;menuOpen=false;menuOverlay.hidden=true;pressed.clear();mouseDelta=0;mouseDeltaY=0;
- if(data.arcade){const target=INTERACTABLES.find(t=>t.type===(data.arcade.mode==="terminal"?"terminal4":data.arcade.mode));if(target){openInteraction(target);arcade.state=JSON.parse(JSON.stringify(data.arcade.state));arcade.status.textContent=data.arcade.status||"";if(data.arcade.mode==="terminal"&&arcade.state.fired){arcade.drawTerminalResult();arcade.pendingTimeout=setTimeout(()=>arcade.close(true),1000);}else if(arcade.state.over){clearInterval(arcade.timer);arcade.drawEnd((data.arcade.status||"").replace(/ · ENTER$/,"")||ui("ui-024"));}else{const draw={dialup:"drawDialup",lan:"drawLan",route:"drawRoute",bbs:"drawBbs",homepage:"drawHomepage",snake:"drawSnake",tetris:"drawTetris",terminal:"drawTerminal"}[data.arcade.mode];if(draw)arcade[draw]();}if(!data.arcade.open)arcade.suspend();}}
+ if(data.arcade){const target=INTERACTABLES.find(t=>t.type===(data.arcade.mode==="terminal"?"terminal4":data.arcade.mode));if(target){arcade.restoring=true;openInteraction(target);arcade.restoring=false;arcade.state=JSON.parse(JSON.stringify(data.arcade.state));arcade.status.textContent=data.arcade.status||"";if(data.arcade.mode==="terminal"&&arcade.state.fired){arcade.drawTerminalResult();arcade.pendingTimeout=setTimeout(()=>arcade.close(true),1000);}else if(arcade.state.over){clearInterval(arcade.timer);arcade.drawEnd((data.arcade.status||"").replace(/ · ENTER$/,"")||ui("ui-024"));}else{const draw={dialup:"drawDialup",lan:"drawLan",route:"drawRoute",bbs:"drawBbs",homepage:"drawHomepage",snake:"drawSnake",tetris:"drawTetris",terminal:"drawTerminal"}[data.arcade.mode];if(draw)arcade[draw]();}arcade.restoreAssistance();if(!data.arcade.open)arcade.suspend();}}
  if(data.reader){const note=find(data.reader);if(note)showNote(note);}
  if(data.help.active)speakModemHelp();
  rebuild();

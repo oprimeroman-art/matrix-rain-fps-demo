@@ -1,5 +1,5 @@
 // Shared geometry for interaction rays and safe character placement.
-import { MAP, FURNITURE, isSolid } from './world.js?v=adalimb2';
+import { MAP, FURNITURE, isSolid } from './world.js?v=modemintro1';
 export function clearWallRay(a,b){
  const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(d/.06));
  for(let i=1;i<n;i++){

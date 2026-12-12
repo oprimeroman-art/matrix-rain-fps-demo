@@ -1,4 +1,4 @@
-import {ui,t,onLanguageChange,localizedElement,localizedCanvas} from './i18n.js?v=adalimb2';
+import {ui,t,onLanguageChange,localizedElement,localizedCanvas} from './i18n.js?v=modemintro1';
 const GLYPHS="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ:;+=<>[]{}";
 const SHAPES=[
   [[1,1,1,1]],
@@ -26,7 +26,7 @@ export class ArcadePanel{
       if(button)this.pressTerminalDigit(button.dataset.digit);
     });
     this.isOpen=false;this.mode=null;this.timer=0;this.pendingTimeout=0;this.callback=null;this.state=null;this.onTerminalPress=null;this.onCue=null;this.onAssistance=null;this.onClose=null;
-    onLanguageChange(()=>{if(!this.state)return;const draw={dialup:"drawDialup",lan:"drawLan",route:"drawRoute",bbs:"drawBbs",homepage:"drawHomepage",snake:"drawSnake",tetris:"drawTetris",terminal:"drawTerminal"}[this.mode];if(this.state.over)this.drawEnd(t(this.status.textContent));else if(draw)this[draw]();});
+    onLanguageChange(()=>{if(!this.state)return;this.restoreAssistance();const draw={dialup:"drawDialup",lan:"drawLan",route:"drawRoute",bbs:"drawBbs",homepage:"drawHomepage",snake:"drawSnake",tetris:"drawTetris",terminal:"drawTerminal"}[this.mode];if(this.state.over)this.drawEnd(t(this.status.textContent));else if(draw)this[draw]();});
   }
   open(mode,callback){
     this.close(false);
@@ -49,7 +49,7 @@ export class ArcadePanel{
     }else if(mode==="dialup"){
       this.title.textContent="MODEM // COM1 // 56K";
       this.help.textContent="ENTER — ОТПРАВИТЬ · ESC — ОТОЙТИ";
-      this.state={step:0,input:"",history:[],over:false,completed:false};
+      this.state={step:0,input:"",history:[],over:false,completed:false,guidanceStep:(this.attempts.get(mode)||0)>0?1:0,guidanceSecondShown:(this.attempts.get(mode)||0)>0};
       this.status.textContent="NO CARRIER";
       this.drawDialup();
     }else if(mode==="lan"){
@@ -90,6 +90,7 @@ export class ArcadePanel{
       this.drawTerminal();
     }
     this.restoreAssistance();
+    if(mode==="dialup"&&!this.assistanceReady()&&!this.restoring)this.onGuidance?.((this.state.guidanceStep||0)+1);
   }
   handleKey(e){
     if(!this.isOpen)return false;
@@ -165,7 +166,7 @@ export class ArcadePanel{
   }
   finish(message,success=false){
     if(this.state.over)return;
-    this.state.over=true;this.state.completed=success;
+    this.state.over=true;this.state.completed=success;this.aside.hidden=true;
     clearInterval(this.timer);this.timer=0;
     this.status.textContent=message===ui("ui-013")?ui("ui-036"):message+" · ENTER";
     this.onCue?.("glitch");this.drawEnd(message);
@@ -313,6 +314,9 @@ export class ArcadePanel{
           s.history.push("ERROR // NO CARRIER");
           this.status.textContent="КОМАНДА НЕ ПРИНЯТА";this.failedAttempt();this.drawDialup();
         }
+        if(!s.over&&!this.assistanceReady()&&!s.guidanceSecondShown){
+          s.guidanceStep=1;s.guidanceSecondShown=true;this.restoreAssistance();this.onGuidance?.(2);
+        }
       }else if(e.code==="Backspace"){s.input=s.input.slice(0,-1);this.drawDialup();}
       else if(typeof e.key==="string"&&e.key.length===1&&!/[\r\n\t]/.test(e.key)&&s.input.length<24){s.input+=e.key;this.drawDialup();}
       return true;
@@ -398,8 +402,11 @@ export class ArcadePanel{
     if(previous===1)this.onAssistance?.(this.mode);
   }
   restoreAssistance(){
-    // All narrative guidance belongs to the physical Ada scene, not the terminal.
-    this.aside.hidden=true;
+    // New short modem prompts are separate from the unchanged physical rescue scene.
+    const show=this.mode==="dialup"&&this.state&&!this.state.over&&!this.assistanceReady();
+    this.aside.hidden=!show;
+    if(show)this.asideText.textContent=t(this.state.guidanceStep===1?
+      "Теперь ATDT0199. Без пробелов. И ещё раз Enter.":"Сначала набери ATZ. Потом Enter.");
   }
   makeLanBoard(){
     const blank=()=>({type:"empty",rot:0});
