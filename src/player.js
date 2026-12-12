@@ -1,6 +1,16 @@
 import { PLAYER_START } from "./world.js?v=adalimb2";
 
 export const MOVE_SPEED=2.16;
+export const PLAYER_RADIUS=0.19;
+export const GATE_CLEARANCE=0.16;
+
+export function hasClearedGate(player,cells,clearance=GATE_CLEARANCE){
+  const radius=PLAYER_RADIUS+clearance;
+  return cells.every(([x,y])=>
+    player.x+radius<=x||player.x-radius>=x+1||
+    player.y+radius<=y||player.y-radius>=y+1
+  );
+}
 
 export function createPlayer() {
   return { ...PLAYER_START, pitch: 0 };
@@ -17,7 +27,7 @@ export function updatePlayer(player, input, deltaTime, wallAt) {
   const strafe = input.strafe * MOVE_SPEED * dt / normalization;
   const dx = Math.cos(player.angle) * forward - Math.sin(player.angle) * strafe;
   const dy = Math.sin(player.angle) * forward + Math.cos(player.angle) * strafe;
-  const radius = 0.19;
+  const radius = PLAYER_RADIUS;
 
   const blocked = (x, y) =>
     wallAt(x - radius, y - radius) ||

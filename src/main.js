@@ -1,5 +1,5 @@
 import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=adalimb2";
-import { createPlayer, updatePlayer } from "./player.js?v=adalimb2";
+import { createPlayer, updatePlayer, hasClearedGate } from "./player.js?v=adalimb3";
 import { MenuBackdrop } from "./menu-backdrop.js?v=adalimb2";
 import { MatrixRenderer } from "./renderer.js?v=adalimb2";
 import { NoteReader } from "./interaction.js?v=adalimb2";
@@ -686,7 +686,7 @@ function updateStoryTriggers(dt,now){
  if(pendingAda){const next=pendingAda;pendingAda=null;setAdaNearPlayer(next);}
  updateCorridorEcho(dt);
  if(reader.isOpen||now<shiftingUntil)return;
- if(progress.echoSeen&&!progress.noDoorEntered&&locationAt(player.x,player.y)==="doorless"){
+ if(progress.echoSeen&&!progress.noDoorEntered&&locationAt(player.x,player.y)==="doorless"&&hasClearedGate(player,GATES.rainDoorless)){
   progress.noDoorEntered=true;noDoorEnteredAt=now;noDoorWait=0;
   lastNoDoorX=player.x;lastNoDoorY=player.y;
   setDoor(GATES.rainDoorless,false);

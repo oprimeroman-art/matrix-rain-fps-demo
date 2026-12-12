@@ -120,8 +120,8 @@ export const PLAN=[
  ['dialup-banner','chapterHeader','56K DIAL-UP',78.82,16.0,'west',2.6,.08],
  ]},
  {room:'lan',title:'15 · ЛОКАЛЬНАЯ СЕТЬ',intent:'Небольшая мастерская локальной сети. Один компьютер, центральный хаб, патч-панель и серверная стойка; кабели не пересекают проход.',objects:[
- ['lan-workstation','computer','Рабочая станция',70.5,27.6,'south',2.1,.95],
- ['lan-chair','chair','Кресло',70.5,28.95,'north',.68,.66],
+ ['lan-workstation','computer','Рабочая станция',71.1,27.6,'south',2.1,.95],
+ ['lan-chair','chair','Кресло',71.1,28.95,'north',.68,.66],
  ['lan-tower','tower','Системный блок',72.8,27.55,'south',.42,.62],
  ['lan-hub-table','hubTable','Сетевой хаб',77.8,31.0,'west',1.15,.75],
  ['lan-patch-panel','patchPanel','Патч-панель',78.82,31.0,'west',2.1,.10],
