@@ -1,4 +1,4 @@
-import { PLAYER_START } from "./world.js?v=enteronly1";
+import { PLAYER_START } from "./world.js?v=continuouswalls1";
 
 export const MOVE_SPEED=2.16;
 export const PLAYER_RADIUS=0.19;

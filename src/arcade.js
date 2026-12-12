@@ -1,4 +1,4 @@
-import {ui,t,onLanguageChange,localizedElement,localizedCanvas} from './i18n.js?v=enteronly1';
+import {ui,t,onLanguageChange,localizedElement,localizedCanvas} from './i18n.js?v=continuouswalls1';
 const GLYPHS="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ:;+=<>[]{}";
 const SHAPES=[
   [[1,1,1,1]],

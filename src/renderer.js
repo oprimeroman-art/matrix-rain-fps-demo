@@ -1,5 +1,5 @@
-import {ui,onLanguageChange} from './i18n.js?v=enteronly1';
-import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=enteronly1";
+import {ui,onLanguageChange} from './i18n.js?v=continuouswalls1';
+import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=continuouswalls1";
 import { ECHO_VERTEX_COUNT, ECHO_INDEX_COUNT, ECHO_POSITION_SCALE, ECHO_UV_SCALE, ECHO_MESH_DATA } from "./echo-human.js";
 
 // One metric coordinate system, one perspective projection, real depth testing.
@@ -72,7 +72,7 @@ const FS = [
 " float light=1.0/(1.0+max(vDepth,0.0)*0.065);",
 " float brightness=0.0;",
 " if(vKind<0.5){",
-"   brightness=max(code*0.18,line*0.17);",
+"   brightness=vKind<0.2?max(code*0.18,line*0.17):code*0.14;",
 " }else if(vKind<1.5){",
 "   brightness=max(code*0.48,line*0.50);",
 " }else if(vKind<2.5){",
@@ -174,7 +174,7 @@ function face(out,a,b,c,d,kind,uvOrigin=null){
   const origin=uvOrigin||[0,0];
   for(const i of [0,1,2,0,2,3]){
     const q=coords[i], v=corners[i];
-    out.push(...v,origin[0]+q[0]*w/2.5,origin[1]+q[1]*h/2.5,...q,w,h,kind,...normal);
+    out.push(...v,origin[0]+q[0]*w/2.5,origin[1]+q[1]*(kind===1?1:h/2.5),...q,w,h,kind,...normal);
   }
 }
 let echoSource=null;
@@ -271,11 +271,30 @@ export function buildScene(map,furniture){
     face(out,a,b,c,d,0,[x/2.5,y/2.5]);
     // The childhood yard is an exposed slab: black void above and around it.
     if(cell==="o")continue;
-    face(out,A,B,C,D,0,[x/2.5,y/2.5]);
-    if(!free(x,y-1))face(out,a,b,B,A,1,[x/2.5,0]);
-    if(!free(x+1,y))face(out,b,c,C,B,1,[y/2.5,0]);
-    if(!free(x,y+1))face(out,c,d,D,C,1,[x/2.5,0]);
-    if(!free(x-1,y))face(out,d,a,A,D,1,[y/2.5,0]);
+    face(out,A,B,C,D,.25,[x/2.5,y/2.5]);
+  }
+  // Walls are continuous full-height surfaces. Tile boundaries belong to the
+  // collision grid, not to the visible architecture. Only real corners are edged.
+  const width=map.reduce((n,row)=>Math.max(n,row.length),0);
+  for(let y=0;y<map.length;y++)for(const north of [true,false]){
+    const boundary=x=>tile(x,y)==="."&&!free(x,y+(north?-1:1));
+    for(let x=0;x<width;){
+      if(!boundary(x)){x++;continue;}
+      const start=x;while(x<width&&boundary(x))x++;
+      const Y=y+(north?0:1);
+      if(north)face(out,[start,Y,0],[x,Y,0],[x,Y,H],[start,Y,H],1,[start/2.5,0]);
+      else face(out,[x,Y,0],[start,Y,0],[start,Y,H],[x,Y,H],1,[-x/2.5,0]);
+    }
+  }
+  for(let x=0;x<width;x++)for(const east of [true,false]){
+    const boundary=y=>tile(x,y)==="."&&!free(x+(east?1:-1),y);
+    for(let y=0;y<map.length;){
+      if(!boundary(y)){y++;continue;}
+      const start=y;while(y<map.length&&boundary(y))y++;
+      const X=x+(east?1:0);
+      if(east)face(out,[X,start,0],[X,y,0],[X,y,H],[X,start,H],1,[start/2.5,0]);
+      else face(out,[X,y,0],[X,start,0],[X,start,H],[X,y,H],1,[-y/2.5,0]);
+    }
   }
   furniture.forEach(b=>boxFaces(out,b));
   return new Float32Array(out);
