@@ -18,7 +18,7 @@ globalThis.Audio=class{constructor(src){this.src=src;this.volume=1;this.loop=fal
 globalThis.requestAnimationFrame=fn=>(frames.push(fn),frames.length);
 globalThis.cancelAnimationFrame=noop;
 globalThis.fetch=async()=>({ok:true,json:async()=>({}),arrayBuffer:async()=>new ArrayBuffer(16)});
-const game=await import('../src/main.js?v=linear2');
+const game=await import('../src/main.js?v=help1');
 const world=await import('../src/world.js?v=linear1');
 const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=linear1');
 const {updatePlayer,MOVE_SPEED}=await import('../src/player.js?v=linear1');
@@ -99,23 +99,30 @@ assert(gateOpen('wakeDialup'));assert(gateClosed('dialupTerminal'),'No bypass of
 interact('modemManual');close();interact('dialup');
 key('Escape');assert(!progress.dialupDone);interact('dialup');
 typeText('NOPE');key('Enter');assert(!progress.dialupDone&&!arcade.state.completed);
-typeText('ATZ');key('Enter');typeText('ATDT0199');key('Enter');finishArcade();
+if(process.argv.includes('--assisted')){
+ typeText('не знаю');key('Enter');assert(!node('arcadeAside').hidden);key('Escape');interact('dialup');typeText('1234');key('Enter');
+}else{typeText('ATZ');key('Enter');typeText('ATDT0199');key('Enter');}
+finishArcade();
 assert.equal(reader.activeNote.id,'jack-note-16');assert(gateClosed('dialupTerminal'),'Thought is read before the next exit opens');close();
 assert(gateOpen('dialupTerminal'));
 interact('terminal4');for(const n of ['1','2','3','5','6','7','8','9','0']){arcade.pressTerminalDigit(n);assert(!progress.terminal4Used);}
 key('Digit4');advance(4000);close();interact('vase');close();interact('backup');close();
 assert(gateOpen('officeLan'));assert(gateClosed('lanArchive'),'LAN is on the only onward route');
 interact('lan');key('Enter');assert(!progress.lanDone);
-for(let i=0;i<3;i++)key('Space');key('ArrowDown');key('ArrowDown');key('Space');key('ArrowRight');key('Space');key('ArrowRight');key('Space');key('Space');
-assert(arcade.lanConnected());key('Enter');finishArcade();assert.equal(reader.activeNote.id,'jack-note-17');close();
+if(process.argv.includes('--assisted')){key('Enter');key('Digit1','1');}
+else{for(let i=0;i<3;i++)key('Space');key('ArrowDown');key('ArrowDown');key('Space');key('ArrowRight');key('Space');key('ArrowRight');key('Space');key('Space');assert(arcade.lanConnected());key('Enter');}
+finishArcade();assert.equal(reader.activeNote.id,'jack-note-17');close();
 assert(gateOpen('lanArchive'));interact('tetris');key('Space');key('ArrowUp');key('KeyG');advance(700);key('Enter');advance(600);
 interact('ada');close();interact('ada');close();assert(gateOpen('archiveYard'));
 interact('yard');close();assert(gateOpen('yardRouting'));assert(gateClosed('routingHomepage'));
-interact('route');key('Enter');assert(!progress.routeDone);key('ArrowRight');key('ArrowDown');key('ArrowRight');key('ArrowDown');key('ArrowRight');key('Enter');finishArcade();assert.equal(reader.activeNote.id,'jack-note-18');close();
+interact('route');key('Enter');assert(!progress.routeDone);
+if(process.argv.includes('--assisted')){key('Enter');key('Digit1','1');}
+else{key('ArrowRight');key('ArrowDown');key('ArrowRight');key('ArrowDown');key('ArrowRight');key('Enter');}
+finishArcade();assert.equal(reader.activeNote.id,'jack-note-18');close();
 assert(gateClosed('routingHomepage'),'Routing is followed by the chat in the same room');
-interact('bbs');key('ArrowDown');key('ArrowDown');key('Enter');key('Enter');finishArcade();assert.equal(reader.activeNote.id,'jack-note-19');close();assert(gateOpen('routingHomepage'));
+interact('bbs');if(process.argv.includes('--assisted'))key('Digit3','3');else{key('ArrowDown');key('ArrowDown');key('Enter');}key('Enter');finishArcade();assert.equal(reader.activeNote.id,'jack-note-19');close();assert(gateOpen('routingHomepage'));
 assert(gateClosed('homepageApartment'),'The guestbook comes before the Sunday phone');
-interact('homepage');key('ArrowDown');key('ArrowDown');key('Enter');assert.equal(arcade.state.page,'guestbook');key('Enter');finishArcade();assert.equal(reader.activeNote.id,'jack-note-20');close();assert(gateOpen('homepageApartment'));
+interact('homepage');if(process.argv.includes('--assisted'))key('Digit3','3');else{key('ArrowDown');key('ArrowDown');key('Enter');}assert.equal(arcade.state.page,'guestbook');key('Enter');finishArcade();assert.equal(reader.activeNote.id,'jack-note-20');close();assert(gateOpen('homepageApartment'));
 assert(!world.INTERACTABLES.some(t=>['internetEntry','internetReturn','webback'].includes(t.type)),'No hidden re-entry or teleport interaction');
 interact('phone1');close();interact('chair');close();interact('phone2');close();
 interact('ada');close();interact('mug');close();interact('ada');close();

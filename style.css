@@ -202,3 +202,10 @@ body.space-change::after{opacity:1;transition:none}
  .menuSubtitle{margin-bottom:30px}
  .menuFootnote{font-size:8px;letter-spacing:1px}
 }
+
+#arcadeAside[hidden]{display:none}
+#arcadeAside{border-left:2px solid #00e84a;padding:2px 0 2px 16px;margin:14px 0;color:#72ff9a;font:15px/1.5 Consolas,monospace}
+#arcadeAside strong{font-size:11px;letter-spacing:3px;color:#00e84a}
+#arcadeAside p{margin:6px 0 0}
+.arcadeFrame{max-height:96vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#087a2b #000}
+#arcadeHelp{color:#54c777}

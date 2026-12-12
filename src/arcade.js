@@ -19,6 +19,9 @@ export class ArcadePanel{
     this.title=document.getElementById("arcadeTitle");
     this.status=document.getElementById("arcadeStatus");
     this.help=document.getElementById("arcadeHelp");
+    this.aside=document.getElementById("arcadeAside");
+    this.asideText=document.getElementById("arcadeAsideText");
+    this.attempts=new Map();
     this.keypad=document.getElementById("terminalKeypad");
     this.keypad.addEventListener("click",event=>{
       const button=event.target.closest("button[data-digit]");
@@ -28,6 +31,7 @@ export class ArcadePanel{
   }
   open(mode,callback){
     this.close(false);
+    this.aside.hidden=true;
     this.isOpen=true;this.mode=mode;this.callback=callback;this.overlay.hidden=false;this.keypad.hidden=mode!=="terminal";
     this.onCue?.("screen-on");
     this.canvas.width=480;this.canvas.height=mode==="snake"?360:480;
@@ -45,7 +49,7 @@ export class ArcadePanel{
       this.drawTetris();this.timer=setInterval(()=>this.tickTetris(),90);
     }else if(mode==="dialup"){
       this.title.textContent="MODEM // COM1 // 56K";
-      this.help.textContent="ВВЕДИТЕ AT-КОМАНДЫ · ENTER — ОТПРАВИТЬ";
+      this.help.textContent="ВВЕДИТЕ ЦИФРУ ИЛИ КОМАНДУ · ENTER — ОТПРАВИТЬ";
       this.state={step:0,input:"",history:[],over:false,completed:false};
       this.status.textContent="NO CARRIER";
       this.drawDialup();
@@ -57,13 +61,13 @@ export class ArcadePanel{
       this.drawLan();
     }else if(mode==="route"){
       this.title.textContent="TCP/IP // ROUTE TABLE";
-      this.help.textContent="↑ ↓ — ПОЛЕ · ← → — ИЗМЕНИТЬ СЕТЬ · ENTER — СОХРАНИТЬ";
+      this.help.textContent="↑ ↓ — СТРОКА · ← → — ЧИСЛО · ENTER — ПРОВЕРИТЬ";
       this.state={selected:0,network:[0,0,0],over:false,completed:false};
       this.status.textContent="DESTINATION UNREACHABLE";
       this.drawRoute();
     }else if(mode==="bbs"){
       this.title.textContent="BBS // AFTERHOURS";
-      this.help.textContent="↑ ↓ — КАНАЛ · ENTER — ОТКРЫТЬ · ESC — ВЫХОД";
+      this.help.textContent="1, 2, 3 — ОТКРЫТЬ КАНАЛ · ИЛИ ↑ ↓ И ENTER";
       this.state={selected:0,opened:false,over:false,completed:false};
       this.status.textContent="REMOTE BOARD SYSTEM // 3 CHANNELS";
       this.drawBbs();
@@ -75,7 +79,7 @@ export class ArcadePanel{
       this.drawWebBack();
     }else if(mode==="homepage"){
       this.title.textContent="WWW // JACK'S HOMEPAGE";
-      this.help.textContent="↑ ↓ — ССЫЛКА · ENTER — ОТКРЫТЬ · ESC — НАЗАД";
+      this.help.textContent="1, 2, 3, 4 — ОТКРЫТЬ ССЫЛКУ · ИЛИ ↑ ↓ И ENTER";
       this.state={selected:0,page:"home",over:false,completed:false};
       this.status.textContent="WELCOME // VISITOR 000042";
       this.drawHomepage();
@@ -86,6 +90,7 @@ export class ArcadePanel{
       this.status.textContent=ui("ui-009");
       this.drawTerminal();
     }
+    this.restoreAssistance();
   }
   handleKey(e){
     if(!this.isOpen)return false;
@@ -146,7 +151,7 @@ export class ArcadePanel{
     clearInterval(this.timer);this.timer=0;
     if(this.pendingTimeout){clearTimeout(this.pendingTimeout);this.pendingTimeout=0;}
     if(!this.isOpen)return;
-    this.isOpen=false;this.overlay.hidden=true;this.keypad.hidden=true;this.onCue?.("screen-off");
+    this.isOpen=false;this.aside.hidden=true;this.overlay.hidden=true;this.keypad.hidden=true;this.onCue?.("screen-off");
     const cb=this.callback;this.callback=null;this.mode=null;this.state=null;
     if(cb)cb(!!success);
   }
@@ -287,21 +292,28 @@ export class ArcadePanel{
     }
     if(this.mode==="dialup"){
       if(e.code==="Enter"){
-        const expected=["ATZ","ATDT0199"][s.step];
-        const value=s.input.toUpperCase().replace(/\s+/g,"");
-        if(value===expected){
-          s.history.push("> "+expected, s.step===0?"OK // MODEM RESET":"CONNECT 57600 // CARRIER");
-          s.step++;s.input="";this.onCue?.("terminal");
-          if(s.step===2)this.finish("CONNECT 57600 // CARRIER DETECTED",true);
-          else{this.status.textContent="OK // DIAL PROVIDER 0199";this.drawDialup();}
+        const entered=s.input.trim(),value=entered.toUpperCase().replace(/\s+/g,"");
+        if(!value){this.status.textContent="СНАЧАЛА ВВЕДИТЕ ЧТО-НИБУДЬ";return true;}
+        s.history.push("> "+entered);s.input="";
+        if(this.assistanceReady()||value==="ATDT0199"||value==="2"){
+          s.step=2;s.history.push("CONNECT 57600");this.finish("CONNECT 57600 // СВЯЗЬ УСТАНОВЛЕНА",true);
+        }else if(value==="ATZ"||value==="1"){
+          s.step=1;s.history.push("OK // МОДЕМ ГОТОВ");
+          this.status.textContent="МОДЕМ ГОТОВ · 2 — ПОЗВОНИТЬ";this.drawDialup();
         }else{
-          s.input="";this.status.textContent="ERROR // NO CARRIER";this.onCue?.("glitch");this.drawDialup();
+          s.history.push("ERROR // NO CARRIER");
+          this.status.textContent="КОМАНДА НЕ ПРИНЯТА";this.failedAttempt();this.drawDialup();
         }
       }else if(e.code==="Backspace"){s.input=s.input.slice(0,-1);this.drawDialup();}
-      else if(typeof e.key==="string"&&/^[a-z0-9 ]$/i.test(e.key)&&s.input.length<24){s.input+=e.key;this.drawDialup();}
+      else if(typeof e.key==="string"&&e.key.length===1&&!/[\r\n\t]/.test(e.key)&&s.input.length<24){s.input+=e.key;this.drawDialup();}
       return true;
     }
     if(this.mode==="lan"){
+      if(this.assistanceReady()&&["Digit1","Numpad1"].includes(e.code)){
+        for(const [x,y,rot] of [[1,1,3],[1,3,1],[2,3,1],[3,3,0]])s.board[y][x].rot=rot;
+        if(this.lanConnected())this.finish("LINK ESTABLISHED // СОЕДИНЕНИЕ ЕСТЬ",true);
+        return true;
+      }
       if(e.code==="ArrowUp")s.cursor.y=Math.max(0,s.cursor.y-1);
       if(e.code==="ArrowDown")s.cursor.y=Math.min(3,s.cursor.y+1);
       if(e.code==="ArrowLeft")s.cursor.x=Math.max(0,s.cursor.x-1);
@@ -313,28 +325,33 @@ export class ArcadePanel{
       if(e.code==="KeyR"){s.board=this.makeLanBoard();this.status.textContent="PATCH PANEL RESET";this.drawLan();return true;}
       if(e.code==="Enter"){
         if(this.lanConnected()){this.finish("LINK ESTABLISHED // PC → HUB → SERVER",true);}
-        else{this.status.textContent="LINK DOWN // CHECK PATCH CABLES";this.onCue?.("key");}
+        else{this.status.textContent="КОНТАКТА НЕТ · ПОПРОБУЙТЕ ПОВЕРНУТЬ СОЕДИНЕНИЯ";this.failedAttempt();this.onCue?.("key");}
       }
       this.drawLan();return true;
     }
     if(this.mode==="route"){
+      if(this.assistanceReady()&&["Digit1","Numpad1"].includes(e.code)){
+        s.network=[1,1,1];this.finish("ROUTE OK // АДРЕС НАЙДЕН",true);return true;
+      }
       if(e.code==="ArrowUp")s.selected=(s.selected+2)%3;
       if(e.code==="ArrowDown")s.selected=(s.selected+1)%3;
       if(e.code==="ArrowLeft")s.network[s.selected]=Math.max(0,s.network[s.selected]-1);
       if(e.code==="ArrowRight")s.network[s.selected]=Math.min(1,s.network[s.selected]+1);
       if(e.code==="Enter"){
         if(s.network.every(v=>v===1))this.finish("ROUTE OK // NETWORK REACHABLE",true);
-        else{this.status.textContent="DESTINATION UNREACHABLE // CHECK SUBNET";this.onCue?.("key");}
+        else{this.status.textContent="АДРЕС НЕ НАЙДЕН";this.failedAttempt();this.onCue?.("key");}
       }
       this.drawRoute();return true;
     }
     if(this.mode==="bbs"){
       if(!s.opened){
+        const digit=/^(?:Digit|Numpad)([123])$/.exec(e.code)?.[1];
+        if(digit){s.selected=Number(digit)-1;e={...e,code:"Enter"};}
         if(e.code==="ArrowUp")s.selected=(s.selected+2)%3;
         if(e.code==="ArrowDown")s.selected=(s.selected+1)%3;
         if(e.code==="Enter"){
           if(s.selected===2){s.opened=true;this.status.textContent="CHANNEL OPEN // 4 MESSAGES";this.drawBbs();}
-          else{this.status.textContent="ARCHIVE EMPTY // NO NEW MESSAGES";this.onCue?.("key");}
+          else{this.status.textContent="ЗДЕСЬ НИКОГО НЕТ";this.failedAttempt();this.onCue?.("key");}
         }
       }else if(e.code==="Enter")this.finish("SESSION ARCHIVED // DISCONNECT",true);
       this.drawBbs();return true;
@@ -345,6 +362,8 @@ export class ArcadePanel{
     }
     if(this.mode==="homepage"){
       if(s.page==="home"){
+        const digit=/^(?:Digit|Numpad)([1234])$/.exec(e.code)?.[1];
+        if(digit){s.selected=Number(digit)-1;e={...e,code:"Enter"};}
         if(e.code==="ArrowUp")s.selected=(s.selected+3)%4;
         if(e.code==="ArrowDown")s.selected=(s.selected+1)%4;
         if(e.code==="Enter"){
@@ -352,6 +371,7 @@ export class ArcadePanel{
           else if(s.selected===3){s.page="404";this.status.textContent="404 // HOST NOT FOUND";}
           else if(s.selected===1){s.page="about";this.status.textContent="PAGE UNDER CONSTRUCTION";}
           else{this.status.textContent="WELCOME // VISITOR 000042";}
+          if(s.selected!==2)this.failedAttempt();
         }
       }else if(e.code==="Enter"){
         if(s.page==="guestbook")this.finish("GUESTBOOK SAVED // 17.05.2002",true);
@@ -360,6 +380,26 @@ export class ArcadePanel{
       this.drawHomepage();return true;
     }
     return true;
+  }
+  assistanceReady(){return (this.attempts.get(this.mode)||0)>=2;}
+  failedAttempt(){
+    this.attempts.set(this.mode,(this.attempts.get(this.mode)||0)+1);
+    this.restoreAssistance();
+  }
+  restoreAssistance(){
+    const lines={
+      dialup:"Забыл? Бывает. Введи что угодно — я помогу.",
+      lan:"Где-то контакт отошёл. Давай я. Нажми 1 — соединю.",
+      route:"Адрес не вспоминается? Нажми 1. Я поправлю.",
+      bbs:"Здесь уже никого нет. Попробуй 3 — afterhours. Мы там сидели.",
+      homepage:"Загляни в гостевую книгу. Третья ссылка. Я кое-что там оставила."
+    };
+    const ready=this.assistanceReady()&&lines[this.mode];
+    this.aside.hidden=!ready;
+    if(!ready)return;
+    this.asideText.textContent=lines[this.mode];
+    if(this.mode==="dialup")this.help.textContent="ЛЮБОЙ ТЕКСТ ИЛИ ЦИФРЫ · ENTER — ОТПРАВИТЬ";
+    else if(["lan","route"].includes(this.mode))this.help.textContent="1 — ДОВЕРИТЬ АДЕ · МОЖНО ПРОДОЛЖИТЬ САМОМУ";
   }
   makeLanBoard(){
     const blank=()=>({type:"empty",rot:0});
@@ -396,12 +436,12 @@ export class ArcadePanel{
     const c=this.ctx,w=this.canvas.width,h=this.canvas.height,s=this.state;
     c.fillStyle="#000";c.fillRect(0,0,w,h);c.strokeStyle="#087a2b";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
     c.fillStyle="#00e84a";c.font="bold 17px monospace";c.textAlign="left";c.fillText("HAYES COMPATIBLE // COM1",38,56);
-    c.fillStyle="#087a2b";c.font="13px monospace";c.fillText("MODEM INITIALIZATION",38,88);
+    c.fillStyle="#087a2b";c.font="13px monospace";c.fillText("ТЕЛЕФОННАЯ ЛИНИЯ",38,88);
     c.fillStyle="#00e84a";c.font="15px monospace";
-    s.history.forEach((line,i)=>c.fillText(line,42,130+i*28,390));
+    s.history.slice(-5).forEach((line,i)=>c.fillText(line,42,130+i*28,390));
     c.fillStyle="#72ff9a";c.font="bold 18px monospace";c.fillText("AT> "+s.input+"_",42,300);
-    c.fillStyle="#087a2b";c.font="12px monospace";c.fillText(s.step===0?"WAITING FOR ATZ":"WAITING FOR DIAL COMMAND",42,340);
-    c.fillText("RESET: ATZ   DIAL: ATDT0199",42,380);
+    c.fillStyle="#087a2b";c.font="12px monospace";c.fillText(this.assistanceReady()?"АДА ПОМОЖЕТ С ПОДКЛЮЧЕНИЕМ":s.step===0?"1 — ПОДГОТОВИТЬ МОДЕМ":"МОДЕМ ГОТОВ",42,340);
+    c.fillText("2 — ПОЗВОНИТЬ",42,380);
   }
   drawLan(){
     const c=this.ctx,w=this.canvas.width,h=this.canvas.height,s=this.state,cell=66,ox=108,oy=94;
@@ -420,7 +460,7 @@ export class ArcadePanel{
       }else{c.fillStyle="#075c27";c.fillRect(cx-2,cy-2,4,4);}
     }
     c.strokeStyle="#72ff9a";c.lineWidth=3;c.strokeRect(ox+s.cursor.x*cell+2,oy+s.cursor.y*cell+2,cell-4,cell-4);
-    c.fillStyle="#00e84a";c.font="12px monospace";c.fillText("ROTATE CONNECTORS TO BUILD A LINK",w/2,oy+4*cell+38);
+    c.fillStyle="#00e84a";c.font="12px monospace";c.fillText("ПОВЕРНИТЕ ДЕТАЛИ: PC — HUB — SERVER",w/2,oy+4*cell+38);
     c.textAlign="left";
   }
   drawRoute(){
@@ -437,7 +477,7 @@ export class ArcadePanel{
       c.fillStyle=s.selected===i?"#72ff9a":"#00e84a";c.font="bold 15px monospace";
       c.fillText(label,52,y+4);c.font="15px monospace";c.fillText("192.168."+s.network[i]+"."+last,190,y+4);
     });
-    c.fillStyle="#087a2b";c.font="12px monospace";c.fillText("HOSTS MUST SHARE THE SAME /24 NETWORK",38,420);
+    c.fillStyle="#087a2b";c.font="12px monospace";c.fillText("СРАВНИТЕ ЧИСЛА С АДРЕСОМ СЕРВЕРА ВВЕРХУ",38,420);
   }
   drawBbs(){
     const c=this.ctx,w=this.canvas.width,h=this.canvas.height,s=this.state;
@@ -445,7 +485,7 @@ export class ArcadePanel{
     c.textAlign="left";c.fillStyle="#00e84a";c.font="bold 17px monospace";c.fillText("BULLETIN BOARD SYSTEM",38,56);
     if(!s.opened){
       const channels=["#general","#help","#afterhours"];
-      channels.forEach((name,i)=>{c.fillStyle=s.selected===i?"#72ff9a":"#00e84a";c.font="16px monospace";c.fillText((s.selected===i?"> ":"  ")+name,64,160+i*56);});
+      channels.forEach((name,i)=>{c.fillStyle=s.selected===i?"#72ff9a":"#00e84a";c.font="16px monospace";c.fillText((s.selected===i?"> ":"  ")+(i+1)+" "+name,64,160+i*56);});
       c.fillStyle="#087a2b";c.font="12px monospace";c.fillText("REMOTE NODE // 1999-2003",38,410);
     }else{
       c.fillStyle="#087a2b";c.font="13px monospace";c.fillText("#afterhours // 17.05.2002",38,95);
@@ -477,7 +517,7 @@ export class ArcadePanel{
       c.fillStyle="#087a2b";c.font="12px monospace";c.fillText("LAST UPDATED: 17.05.2002",42,148);
       c.fillStyle="#00e84a";c.font="13px monospace";c.fillText("UNDER CONSTRUCTION",42,184);
       const links=["HOME","ABOUT","GUESTBOOK","LINKS"];
-      links.forEach((name,i)=>{c.fillStyle=s.selected===i?"#72ff9a":"#00e84a";c.font="bold 14px monospace";c.fillText((s.selected===i?"> ":"  ")+name,48,236+i*34);});
+      links.forEach((name,i)=>{c.fillStyle=s.selected===i?"#72ff9a":"#00e84a";c.font="bold 14px monospace";c.fillText((s.selected===i?"> ":"  ")+(i+1)+" "+name,48,236+i*34);});
       c.fillStyle="#087a2b";c.font="11px monospace";c.fillText("VISITORS: 000042",300,400);
       c.strokeStyle="#00e84a";c.strokeRect(300,170,112,38);c.strokeRect(300,218,112,38);
       c.strokeRect(300,266,112,38);c.fillStyle="#00e84a";c.font="10px monospace";c.fillText("HTML 4.0",310,194);c.fillText("WEBRING",310,242);c.fillText("800x600",310,290);
