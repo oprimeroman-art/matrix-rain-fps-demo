@@ -2,7 +2,7 @@ import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, isSolid
 import { createPlayer, updatePlayer } from "./player.js?v=linear1";
 import { MatrixRenderer } from "./renderer.js?v=linear1";
 import { NoteReader } from "./interaction.js?v=menu1";
-import { ArcadePanel } from "./arcade.js?v=help2";
+import { ArcadePanel } from "./arcade.js?v=helpvoice1";
 import { Soundscape } from "./audio.js?v=linear1";
 
 import { clearInteractionRay, adaMark } from "./spatial.js?v=linear1";
@@ -17,10 +17,12 @@ catch(error){const isWebGL=/webgl/i.test(error.message);const message=STORY_TEXT
 const reader=new NoteReader();
 const arcade=new ArcadePanel();
 const sound=new Soundscape();
-sound.loadMedia("./media.json?v=audio5");
+sound.loadMedia("./media.json?v=helpvoice1");
 reader.onClose=()=>sound.stopVoice();
 arcade.onTerminalPress=()=>sound.cue("terminal");
 arcade.onCue=name=>sound.cue(name);
+arcade.onAssistance=mode=>{if(mode==="dialup")sound.playVoice("ada-old-internet-dialup-help");};
+arcade.onClose=mode=>{if(mode==="dialup")sound.stopVoice();};
 const txt=(...lines)=>lines.join("\n");
 
 const progress={

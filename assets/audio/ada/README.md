@@ -17,3 +17,7 @@
 mainthem.mp3 — зацикленная фоновая музыка.
 
 ada-repeat-1 и ada-repeat-3 остаются текстовыми репликами и не получают голосовую запись. Уровни музыки, окружения и голоса настраиваются отдельно.
+
+`aold1.mp3` — supplied by the author for the modem-help episode. It plays once
+after the second invalid nonempty command, via ada-old-internet-dialup-help.
+The existing a1–a11 order is unchanged.

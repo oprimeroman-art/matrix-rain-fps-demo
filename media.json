@@ -14,6 +14,7 @@
     "ada-corridor-echo": "./assets/audio/ada/a8.mp3",
     "ada-doorless-dialogue": "./assets/audio/ada/a9.mp3",
     "ada-final-dialogue": "./assets/audio/ada/a10.mp3",
-    "ada-ending-dialogue": "./assets/audio/ada/a11.mp3"
+    "ada-ending-dialogue": "./assets/audio/ada/a11.mp3",
+    "ada-old-internet-dialup-help": "./assets/audio/ada/aold1.mp3"
   }
 }

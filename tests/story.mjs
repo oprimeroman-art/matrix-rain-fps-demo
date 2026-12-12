@@ -18,7 +18,7 @@ globalThis.Audio=class{constructor(src){this.src=src;this.volume=1;this.loop=fal
 globalThis.requestAnimationFrame=fn=>(frames.push(fn),frames.length);
 globalThis.cancelAnimationFrame=noop;
 globalThis.fetch=async()=>({ok:true,json:async()=>({}),arrayBuffer:async()=>new ArrayBuffer(16)});
-const game=await import('../src/main.js?v=help2');
+const game=await import('../src/main.js?v=helpvoice1');
 const world=await import('../src/world.js?v=linear1');
 const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=linear1');
 const {updatePlayer,MOVE_SPEED}=await import('../src/player.js?v=linear1');
@@ -87,6 +87,7 @@ function interact(type){
  key("KeyE");
 }
 assert(!available(world.INTERACTABLES.find(t=>t.type==='endingdoor')),'Final is locked at the start');
+const spokenIds=[];const playVoice=game.sound.playVoice.bind(game.sound);game.sound.playVoice=id=>{spokenIds.push(id);playVoice(id);};
 const seenText=[];const openReader=reader.open.bind(reader);reader.open=note=>{seenText.push(note.id);openReader(note);};
 const gateClosed=name=>world.GATES[name].every(([x,y])=>world.MAP[y][x]==='#');
 const gateOpen=name=>world.GATES[name].every(([x,y])=>world.MAP[y][x]==='.');
@@ -152,6 +153,7 @@ for(const choice of ['life','stay']){
  progress.ending=null;
 }
 assert.equal(visited.size,18);
+assert.equal(spokenIds.filter(id=>id==='ada-old-internet-dialup-help').length,process.argv.includes('--assisted')?1:0,'Only the struggling modem player hears the new recording, once');
 for(const [before,after] of [['jack-note-2','jack-note-16'],['jack-note-16','jack-note-3'],['jack-note-5','jack-note-17'],['jack-note-17','ada-cheat-dialogue'],['jack-note-6','jack-note-18'],['jack-note-18','jack-note-19'],['jack-note-19','jack-note-20'],['jack-note-20','jack-note-7']])assert(seenText.indexOf(before)<seenText.indexOf(after),'Linear story order: '+before+' before '+after);
 const actualRooms=[...visited].filter(id=>id!=='passage');assert.deepEqual(actualRooms,world.ROUTE,'Continuous walking follows the authored room sequence'); // 17 rooms and connecting passages
 // STORY 6 dialogue fixture includes the previously requested empty-wall correction.

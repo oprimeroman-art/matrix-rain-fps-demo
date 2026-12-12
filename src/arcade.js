@@ -27,7 +27,7 @@ export class ArcadePanel{
       const button=event.target.closest("button[data-digit]");
       if(button)this.pressTerminalDigit(button.dataset.digit);
     });
-    this.isOpen=false;this.mode=null;this.timer=0;this.pendingTimeout=0;this.callback=null;this.state=null;this.onTerminalPress=null;this.onCue=null;
+    this.isOpen=false;this.mode=null;this.timer=0;this.pendingTimeout=0;this.callback=null;this.state=null;this.onTerminalPress=null;this.onCue=null;this.onAssistance=null;this.onClose=null;
   }
   open(mode,callback){
     this.close(false);
@@ -152,7 +152,8 @@ export class ArcadePanel{
     if(this.pendingTimeout){clearTimeout(this.pendingTimeout);this.pendingTimeout=0;}
     if(!this.isOpen)return;
     this.isOpen=false;this.aside.hidden=true;this.overlay.hidden=true;this.keypad.hidden=true;this.onCue?.("screen-off");
-    const cb=this.callback;this.callback=null;this.mode=null;this.state=null;
+    const cb=this.callback,closedMode=this.mode;this.callback=null;this.mode=null;this.state=null;
+    this.onClose?.(closedMode);
     if(cb)cb(!!success);
   }
   finish(message,success=false){
@@ -383,12 +384,14 @@ export class ArcadePanel{
   }
   assistanceReady(){return (this.attempts.get(this.mode)||0)>=2;}
   failedAttempt(){
-    this.attempts.set(this.mode,(this.attempts.get(this.mode)||0)+1);
+    const previous=this.attempts.get(this.mode)||0;
+    this.attempts.set(this.mode,previous+1);
     this.restoreAssistance();
+    if(previous===1)this.onAssistance?.(this.mode);
   }
   restoreAssistance(){
     const lines={
-      dialup:"Забыл? Бывает. Введи что угодно — я помогу.",
+      dialup:"Забыл?\nБывает. Тем более для тебя сейчас...\nУдивительно что ты помнишь как ходить...\nВведи что угодно — я помогу.",
       lan:"Где-то контакт отошёл. Давай я. Нажми 1 — соединю.",
       route:"Адрес не вспоминается? Нажми 1. Я поправлю.",
       bbs:"Здесь уже никого нет. Попробуй 3 — afterhours. Мы там сидели.",

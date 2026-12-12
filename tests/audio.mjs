@@ -25,10 +25,10 @@ globalThis.fetch=async url=>{
 };
 globalThis.setTimeout=()=>1;globalThis.clearTimeout=()=>{};
 const adaVoiceOrder=['ada-first-dialogue','ada-snake-dialogue','ada-cheat-dialogue','ada-middle-dialogue','ada-february-dialogue','ada-diagnosis-dialogue','ada-terminal-dialogue','ada-corridor-echo','ada-doorless-dialogue','ada-final-dialogue','ada-ending-dialogue'];
-assert.deepEqual(Object.keys(mediaConfig.voices),adaVoiceOrder);
+assert.deepEqual(Object.keys(mediaConfig.voices).slice(0,11),adaVoiceOrder);
 assert.ok(mediaConfig.music.endsWith('/mainthem.mp3'));
 assert.ok(Object.values(mediaConfig.voices).every(url=>url.startsWith('./assets/audio/ada/')));
-assert.deepEqual(Object.values(mediaConfig.voices).map(url=>url.split('/').pop()),Array.from({length:11},(_,i)=>'a'+(i+1)+'.mp3'));
+assert.deepEqual(Object.values(mediaConfig.voices).slice(0,11).map(url=>url.split('/').pop()),Array.from({length:11},(_,i)=>'a'+(i+1)+'.mp3'));
 const {Soundscape,SAMPLE_FILES}=await import('../src/audio.js?v=linear1');
 const s=new Soundscape();
 const manifestLoading=s.loadMedia('./media.json?v=audio5');
@@ -51,6 +51,7 @@ assert.equal(s.music.loop,true);assert.equal(s.music.src,mediaConfig.music);asse
 s.setVolumes({music:.2,ambience:.25,voice:.5},{persist:false});
 assert.equal(s.voice.volume,.5);assert(Math.abs(s.music.volume-.2*.42)<1e-8);
 s.stopVoice();assert.equal(s.music.volume,.2);
+s.playVoice('ada-old-internet-dialup-help');assert.equal(s.voice.src,'./assets/audio/ada/aold1.mp3');assert.equal(s.voice.volume,.5);assert(Math.abs(s.music.volume-.2*.42)<1e-8);s.stopVoice();
 const player={x:51,y:34,angle:0};s.update(player,.7,.016,true,{note6Read:true},'apartment');
 for(const type of ['phone1','mug','terminal4','ada'])s.interact(type,{x:52,y:35});
 for(const name of ['rain','door-open','door-close','shift','ada-appear','ada-disappear','medical','arcade-move','arcade-lock','arcade-line','ring','glitch'])s.cue(name);
