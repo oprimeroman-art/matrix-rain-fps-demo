@@ -1,4 +1,4 @@
-import { ANCHORS, PLACEMENTS } from "./world.js?v=polish6";
+import { ANCHORS, PLACEMENTS } from "./world.js?v=polish7";
 // Downloaded CC0 recordings; provenance and pack licences: assets/audio/.
 const names={
  key:['natural-typing'],medical:[],ring:['natural-phone'],receiver:['natural-receiver'],

@@ -16,10 +16,10 @@ globalThis.window={innerWidth:1280,innerHeight:720,devicePixelRatio:1,addEventLi
 globalThis.requestAnimationFrame=fn=>(frames.push(fn),frames.length);
 globalThis.cancelAnimationFrame=noop;
 globalThis.fetch=async()=>({ok:true,json:async()=>({}),arrayBuffer:async()=>new ArrayBuffer(16)});
-const game=await import('../src/main.js?v=polish6');
-const world=await import('../src/world.js?v=polish6');
-const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=polish6');
-const {updatePlayer}=await import('../src/player.js?v=polish6');
+const game=await import('../src/main.js?v=polish7');
+const world=await import('../src/world.js?v=polish7');
+const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=polish7');
+const {updatePlayer}=await import('../src/player.js?v=polish7');
 const {player,progress,reader,arcade,available,openInteraction,updateStoryTriggers}=game;
 let traversed=0;const visited=new Set();
 function key(code){events.keydown({code,key:code==='Digit4'?'4':'',preventDefault:noop,repeat:false});events.keyup({code});}

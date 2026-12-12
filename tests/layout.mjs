@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {PLAN,MAP,GATES,PLACEMENTS,PLAYER_COLLISIONS,INTERACTABLES} from '../src/world.js?v=polish6';
+import {PLAN,MAP,GATES,PLACEMENTS,PLAYER_COLLISIONS,INTERACTABLES} from '../src/world.js?v=polish7';
 const nonSolid=new Set(['frame','wallClock','arcadeWall','emptyWall','speaker','lifePortal','stayPortal','inlay','crosswalk']);
 const gated=new Set(Object.values(GATES).flat().map(([x,y])=>x+','+y));
 for(const p of PLACEMENTS){
@@ -29,3 +29,6 @@ for(const [id,target] of Object.entries(pairs)){
  assert((b.x-a.x)*v[0]+(b.y-a.y)*v[1]>0,'Chair faces away: '+id);
 }
 console.log('PASS room assemblies: no independent furniture overlaps, chairs face their tables');
+
+const entrance=PLACEMENTS.find(p=>p.id==='archive-shelf-a');
+assert(entrance.maxX<=38.5,'Archive shelf intrudes on entrance approach');

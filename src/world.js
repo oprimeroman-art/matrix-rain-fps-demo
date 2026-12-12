@@ -1,4 +1,4 @@
-import { PLAN } from "./layout.js?v=polish6";
+import { PLAN } from "./layout.js?v=polish7";
 export { PLAN };
 // DEAD NODE — authored scene layout. Coordinates are metres.
 export const ROOM_HEIGHT=2.8;

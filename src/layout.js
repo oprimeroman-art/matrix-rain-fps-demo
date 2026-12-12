@@ -39,7 +39,7 @@ export const PLAN=[
  {room:'archive',title:'05 · АРХИВ',intent:'Параллельные ряды стеллажей, широкий центральный проход. Игровое место смотрит в комнату.',objects:[
  ['archive-rack-a','rack','Стойка',34.50,14.4,'east',.76,.76],
  ['archive-rack-b','rack','Стойка',34.50,19.5,'east',.76,.76],
- ['archive-shelf-a','shelf','Архив',38.1,12.25,'south',2.5,.34],
+ ['archive-shelf-a','shelf','Архив',37.0,12.25,'south',2.5,.34],
  ['archive-shelf-b','shelf','Архив',38.1,21.75,'north',2.5,.34],
  ['archive-storage','cabinet','Хранение',42.3,12.4,'south',1.6,.65],
  ['tetris-station','computer','Тетрис',46.45,19.1,'west',1.8,.9],
