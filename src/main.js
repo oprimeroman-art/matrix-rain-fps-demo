@@ -1,11 +1,11 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=polish2";
-import { createPlayer, updatePlayer } from "./player.js?v=polish2";
-import { MatrixRenderer } from "./renderer.js?v=polish2";
-import { NoteReader } from "./interaction.js?v=polish2";
-import { ArcadePanel } from "./arcade.js?v=polish2";
-import { Soundscape } from "./audio.js?v=polish2";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=polish3";
+import { createPlayer, updatePlayer } from "./player.js?v=polish3";
+import { MatrixRenderer } from "./renderer.js?v=polish3";
+import { NoteReader } from "./interaction.js?v=polish3";
+import { ArcadePanel } from "./arcade.js?v=polish3";
+import { Soundscape } from "./audio.js?v=polish3";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=polish2";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=polish3";
 
 const canvas=document.getElementById("world");
 const player=createPlayer();

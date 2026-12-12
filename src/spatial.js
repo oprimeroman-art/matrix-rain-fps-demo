@@ -1,5 +1,5 @@
 // Shared geometry for interaction rays and safe character placement.
-import { MAP, FURNITURE, isSolid } from './world.js?v=polish2';
+import { MAP, FURNITURE, isSolid } from './world.js?v=polish3';
 export function clearWallRay(a,b){
  const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(d/.06));
  for(let i=1;i<n;i++){
@@ -31,12 +31,12 @@ export function canStand(x,y,r=.34){
 export function adaMark(player,distance=1.85){
  for(const d of [distance,2.25,1.5,2.65])for(const offset of [0,.45,-.45,.9,-.9,1.4,-1.4,Math.PI]){
   const a=player.angle+offset,x=player.x+Math.cos(a)*d,y=player.y+Math.sin(a)*d;
-  if(canStand(x,y)&&clearWallRay(player,{x,y}))return {x,y};
+  if(canStand(x,y)&&clearInteractionRay(player,{x,y,z:1.3}))return {x,y};
  }
  // Search the connected visible floor rather than placing her inside a wall.
  for(let d=1.1;d<6;d+=.35)for(let a=0;a<Math.PI*2;a+=.20){
   const x=player.x+Math.cos(a)*d,y=player.y+Math.sin(a)*d;
-  if(canStand(x,y)&&clearWallRay(player,{x,y}))return {x,y};
+  if(canStand(x,y)&&clearInteractionRay(player,{x,y,z:1.3}))return {x,y};
  }
  return null;
 }
