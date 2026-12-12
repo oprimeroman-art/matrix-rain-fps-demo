@@ -1,4 +1,4 @@
-import { PLAYER_START } from "./world.js?v=modemtext2";
+import { PLAYER_START } from "./world.js?v=terminalada1";
 
 export const MOVE_SPEED=2.16;
 export const PLAYER_RADIUS=0.19;

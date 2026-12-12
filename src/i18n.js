@@ -1,5 +1,5 @@
-import {STORY_TEXT} from './story-text.js?v=modemtext2';
-import {EN} from './story-en.js?v=modemtext2';
+import {STORY_TEXT} from './story-text.js?v=terminalada1';
+import {EN} from './story-en.js?v=terminalada1';
 let language='en';try{if(localStorage.getItem('dead-node-language')==='ru')language='ru';}catch{}
 const source=new Map(STORY_TEXT.map(x=>[x.id,x]));
 const listeners=new Set();

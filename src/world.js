@@ -1,4 +1,4 @@
-import { PLAN, ROUTE, ROOM_FRAMES, roomPoint } from "./layout.js?v=modemtext2";
+import { PLAN, ROUTE, ROOM_FRAMES, roomPoint } from "./layout.js?v=terminalada1";
 export { PLAN, ROUTE, ROOM_FRAMES, roomPoint };
 export const ROOM_HEIGHT=2.8;
 export const EYE_HEIGHT=1.68;
@@ -546,6 +546,7 @@ for(const [id,x,kind] of [['life-door-label',50.5,'label-life'],['stay-door-labe
  const p=roomPoint('final',x,61.68);addBox(id,p.x,p.y,3.6,.025,2.50,2.78,kind);
 }
 export const MARKS={
+ terminal4Ada:roomPoint('terminal',17.2,3.1),
  modemAda:roomPoint('dialup',75.2,18.4),
  internetAda:{dialup:roomPoint('dialup',75.2,18.4),lan:roomPoint('lan',75.2,33.4),route:roomPoint('routing',75.2,48.4),bbs:roomPoint('routing',75.2,48.4),homepage:roomPoint('homepage',75.2,63.4)},
  modemTestStart:roomPoint('dialup',75.3,16.0),

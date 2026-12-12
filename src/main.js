@@ -1,16 +1,16 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=modemtext2";
-import { createPlayer, updatePlayer, hasClearedGate } from "./player.js?v=modemtext2";
-import { MenuBackdrop } from "./menu-backdrop.js?v=modemtext2";
-import { MatrixRenderer } from "./renderer.js?v=modemtext2";
-import { NoteReader } from "./interaction.js?v=modemtext2";
-import { ArcadePanel } from "./arcade.js?v=modemtext2";
-import { Soundscape } from "./audio.js?v=modemtext2";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=terminalada1";
+import { createPlayer, updatePlayer, hasClearedGate } from "./player.js?v=terminalada1";
+import { MenuBackdrop } from "./menu-backdrop.js?v=terminalada1";
+import { MatrixRenderer } from "./renderer.js?v=terminalada1";
+import { NoteReader } from "./interaction.js?v=terminalada1";
+import { ArcadePanel } from "./arcade.js?v=terminalada1";
+import { Soundscape } from "./audio.js?v=terminalada1";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=modemtext2";
-import { STORY_TEXT } from "./story-text.js?v=modemtext2";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=terminalada1";
+import { STORY_TEXT } from "./story-text.js?v=terminalada1";
 
-import {EN} from './story-en.js?v=modemtext2';
-import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=modemtext2';
+import {EN} from './story-en.js?v=terminalada1';
+import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=terminalada1';
 const canvas=document.getElementById("world");
 const player=createPlayer();
 let renderer;
@@ -20,7 +20,7 @@ catch(error){const isWebGL=/webgl/i.test(error.message);const message=translated
 const reader=new NoteReader();
 const arcade=new ArcadePanel();
 const sound=new Soundscape();
-sound.loadMedia("./media.json?v=modemtext2");
+sound.loadMedia("./media.json?v=terminalada1");
 reader.onClose=()=>sound.stopVoice();
 arcade.onTerminalPress=()=>sound.cue("terminal");
 arcade.onCue=name=>sound.cue(name);
@@ -215,6 +215,7 @@ function restoreState(data){
  pendingAda=find(data.pendingAda)||null;document.getElementById("endingOverlay").hidden=true;
  gameStarted=true;menuOpen=false;menuOverlay.hidden=true;pressed.clear();mouseDelta=0;mouseDeltaY=0;
  if(data.arcade){const target=INTERACTABLES.find(t=>t.type===(data.arcade.mode==="terminal"?"terminal4":data.arcade.mode));if(target){arcade.restoring=true;openInteraction(target);arcade.restoring=false;arcade.state=JSON.parse(JSON.stringify(data.arcade.state));arcade.status.textContent=data.arcade.status||"";if(data.arcade.mode==="terminal"&&arcade.state.fired){arcade.drawTerminalResult();arcade.pendingTimeout=setTimeout(()=>arcade.close(true),1000);}else if(arcade.state.over){clearInterval(arcade.timer);arcade.drawEnd((data.arcade.status||"").replace(/ · ENTER$/,"")||ui("ui-024"));}else{const draw={dialup:"drawDialup",lan:"drawLan",route:"drawRoute",bbs:"drawBbs",homepage:"drawHomepage",snake:"drawSnake",tetris:"drawTetris",terminal:"drawTerminal"}[data.arcade.mode];if(draw)arcade[draw]();}arcade.restoreAssistance();if(!data.arcade.open)arcade.suspend();}}
+ if(progress.dialupDone&&!progress.terminal4Used&&locationAt(player.x,player.y)==="terminal")stageTerminal4Ada();
  if(data.reader){const note=find(data.reader);if(note)showNote(note);}
  if(data.help.active)speakModemHelp();
  rebuild();
@@ -403,6 +404,13 @@ function placeAda(x,y,fx,fy){
  const target=INTERACTABLES.find(t=>t.type==="ada");
  if(target){target.x=x;target.y=y;}
 }
+function stageTerminal4Ada(){
+ const {x,y}=MARKS.terminal4Ada;
+ placeAda(x,y,-1,.35);
+ modemHelp.present=false;modemHelp.active=false;worldSpeech.hidden=true;
+ // The author is recording this scene next. Do not substitute repeat dialogue.
+ progress.adaDialogue=null;progress.adaAvailable=false;
+}
 function setAdaScene(dialogue,x,y,fx,fy){
  changeSpace(()=>{
   placeAda(x,y,fx,fy);
@@ -457,7 +465,7 @@ function endGame(choice){
 function available(target){
  if(!gameStarted||menuOpen||progress.ending||performance.now()<shiftingUntil||modemHelp.active)return false;
  switch(target.type){
-  case "ada":if(modemHelp.present&&!progress[modemHelp.mode+"Done"])return !modemHelp.active;return NOTES[0].visible!==false&&!echoPhase&&(progress.adaAvailable||progress.metAda);
+  case "ada":if(progress.dialupDone&&locationAt(NOTES[0].x,NOTES[0].y)==="terminal")return false;if(modemHelp.present&&!progress[modemHelp.mode+"Done"])return !modemHelp.active;return NOTES[0].visible!==false&&!echoPhase&&(progress.adaAvailable||progress.metAda);
   case "thought1":return progress.metAda&&!progress.note1Read;
   case "snake":return progress.note1Read&&!progress.snakeDone;
   case "terminal4":return progress.dialupDone&&progress.snakeLineRead&&!progress.terminal4Used;
@@ -542,7 +550,7 @@ reader.onClose=note=>{
    progress.note13Read=true;break;
   case "terminal-final-integrity":
    progress.terminal3Read=true;openFinal();break;
-  case "jack-note-16":setMemoryVisible("internet-live-dialupDone",true);openGate("dialupTerminal");break;
+  case "jack-note-16":setMemoryVisible("internet-live-dialupDone",true);openGate("dialupTerminal");stageTerminal4Ada();break;
   case "jack-note-17":setMemoryVisible("internet-live-lanDone",true);openGate("lanArchive");break;
   case "jack-note-19":setMemoryVisible("internet-live-bbsDone",true);openGate("routingHomepage");break;
   case "jack-note-20":setMemoryVisible("internet-live-homepageDone",true);openGate("homepageApartment");break;
