@@ -20,7 +20,7 @@ catch(error){const isWebGL=/webgl/i.test(error.message);const message=translated
 const reader=new NoteReader();
 const arcade=new ArcadePanel();
 const sound=new Soundscape();
-sound.loadMedia("./media.json?v=snakeinvite1");
+sound.loadMedia("./media.json?v=modemvoicefix1");
 reader.onClose=()=>sound.stopVoice();
 arcade.onTerminalPress=()=>sound.cue("terminal");
 arcade.onCue=name=>sound.cue(name);

@@ -20,8 +20,8 @@
     "ada-old-internet-route-help": "./assets/audio/ada/aold3.mp3",
     "ada-old-internet-bbs-help": "./assets/audio/ada/aold4.mp3",
     "ada-old-internet-homepage-help": "./assets/audio/ada/aold5.mp3",
-    "ada-modem-intro-1": "./assets/audio/ada/modem-intro-1.mp3",
-    "ada-modem-intro-2": "./assets/audio/ada/modem-intro-2.mp3",
+    "ada-modem-intro-1": "./assets/audio/ada/modem-intro-2.mp3",
+    "ada-modem-intro-2": "./assets/audio/ada/modem-intro-1.mp3",
     "ada-snake-invitation": "./assets/audio/ada/snake-invitation.mp3"
   },
   "voiceDurations": {
