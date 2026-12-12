@@ -1,5 +1,7 @@
 import { PLAYER_START } from "./world.js?v=oldweb1";
 
+export const MOVE_SPEED=2.16;
+
 export function createPlayer() {
   return { ...PLAYER_START, pitch: 0 };
 }
@@ -11,8 +13,8 @@ export function updatePlayer(player, input, deltaTime, wallAt) {
   player.pitch = Math.max(-0.82, Math.min(0.82, player.pitch - input.mouseDeltaY * 0.0024));
 
   const normalization = Math.max(1, Math.hypot(input.forward,input.strafe));
-  const forward = input.forward * 1.8 * dt / normalization;
-  const strafe = input.strafe * 1.8 * dt / normalization;
+  const forward = input.forward * MOVE_SPEED * dt / normalization;
+  const strafe = input.strafe * MOVE_SPEED * dt / normalization;
   const dx = Math.cos(player.angle) * forward - Math.sin(player.angle) * strafe;
   const dy = Math.sin(player.angle) * forward + Math.cos(player.angle) * strafe;
   const radius = 0.19;

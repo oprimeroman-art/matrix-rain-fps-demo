@@ -1,5 +1,5 @@
 import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=menu1";
-import { createPlayer, updatePlayer } from "./player.js?v=menu1";
+import { createPlayer, updatePlayer } from "./player.js?v=move2";
 import { MatrixRenderer } from "./renderer.js?v=menu1";
 import { NoteReader } from "./interaction.js?v=menu1";
 import { ArcadePanel } from "./arcade.js?v=menu1";

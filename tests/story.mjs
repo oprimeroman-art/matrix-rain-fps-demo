@@ -21,8 +21,10 @@ globalThis.fetch=async()=>({ok:true,json:async()=>({}),arrayBuffer:async()=>new 
 const game=await import('../src/main.js?v=audio4');
 const world=await import('../src/world.js?v=menu1');
 const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=menu1');
-const {updatePlayer}=await import('../src/player.js?v=menu1');
+const {updatePlayer,MOVE_SPEED}=await import('../src/player.js?v=move2');
 const {player,progress,reader,arcade,available,openInteraction,updateStoryTriggers}=game;
+assert.equal(MOVE_SPEED,2.16,'Walking speed is increased by 20%');
+const speedProbe={x:0,y:0,angle:0,pitch:0};updatePlayer(speedProbe,{forward:1,strafe:0,turn:0,mouseDelta:0,mouseDeltaY:0},.04,()=>false);assert(Math.abs(speedProbe.x-.0864)<1e-10,'Forward speed uses the 2.16 units/s constant');
 assert.equal(available(world.INTERACTABLES.find(t=>t.type==='ada')),false,'Title screen locks gameplay');
 game.showMenu();
 node('menuSettings').listeners.click();
@@ -66,7 +68,7 @@ function walkTo(target){
   const x=px(id%N),y=py(Math.floor(id/N));
   for(let guard=0;Math.hypot(player.x-x,player.y-y)>.025;guard++){
    assert(guard<30,'Movement stuck');player.angle=Math.atan2(y-player.y,x-player.x);
-   const d=Math.min(.025,Math.hypot(player.x-x,player.y-y)/1.8);
+   const d=Math.min(.025,Math.hypot(player.x-x,player.y-y)/MOVE_SPEED);
    const before=[player.x,player.y];updatePlayer(player,{forward:1,strafe:0,turn:0,mouseDelta:0,mouseDeltaY:0},d,world.isSolid);
    traversed+=Math.hypot(player.x-before[0],player.y-before[1]);
    visited.add(world.locationAt(player.x,player.y));clock+=d*1000;updateStoryTriggers(d,clock);advance(0);
