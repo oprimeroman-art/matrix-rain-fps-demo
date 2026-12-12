@@ -1,7 +1,5 @@
-import { STORY_TEXT } from "./story-text.js?v=menu1";
-const UI_TEXT=new Map(STORY_TEXT.map(x=>[x.id,x.body]));
-const ui=id=>UI_TEXT.get(id)||"";
-import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=stagehelp1";
+import {ui,onLanguageChange} from './i18n.js?v=release1';
+import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=release1";
 import { ECHO_VERTEX_COUNT, ECHO_INDEX_COUNT, ECHO_POSITION_SCALE, ECHO_UV_SCALE, ECHO_MESH_DATA } from "./echo-human.js";
 
 // One metric coordinate system, one perspective projection, real depth testing.
@@ -301,6 +299,16 @@ export class MatrixRenderer{
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,this.texture);
     gl.uniform1i(this.uniforms.uRain,0);
+    this.refreshLabels();onLanguageChange(()=>this.refreshLabels());
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    gl.clearColor(0,0,0,1); this.lastTick=-1;
+    canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();this.lost=true;});
+    canvas.addEventListener("webglcontextrestored",()=>window.location.reload());
+    this.resize();
+  }
+  refreshLabels(){
+    const gl=this.gl;
     this.labels=document.createElement("canvas");this.labels.width=1024;this.labels.height=1024;
     const labels=this.labels.getContext("2d");labels.fillStyle="#000";labels.fillRect(0,0,1024,1024);
     labels.font="bold 42px monospace";labels.textAlign="center";labels.textBaseline="middle";labels.fillStyle="#00e84a";
@@ -312,17 +320,11 @@ export class MatrixRenderer{
       labels.scale(Math.min(3.2,940/Math.max(1,labels.measureText(label).width)),1);
       labels.fillText(label,0,0);labels.restore();
     });
-    this.labelTex=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.labelTex);
+    this.labelTex=this.labelTex||gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.labelTex);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,this.labels);
     gl.uniform1i(gl.getUniformLocation(this.p,"uLabels"),1);gl.activeTexture(gl.TEXTURE0);
-    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-    gl.clearColor(0,0,0,1); this.lastTick=-1;
-    canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();this.lost=true;});
-    canvas.addEventListener("webglcontextrestored",()=>window.location.reload());
-    this.resize();
   }
   rebuildScene(){
     this.sceneCount=0;

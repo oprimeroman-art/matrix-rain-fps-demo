@@ -120,12 +120,12 @@ export const PLAN=[
  ['dialup-banner','chapterHeader','56K DIAL-UP',78.82,16.0,'west',2.6,.08],
  ]},
  {room:'lan',title:'15 · ЛОКАЛЬНАЯ СЕТЬ',intent:'Небольшая мастерская локальной сети. Один компьютер, центральный хаб, патч-панель и серверная стойка; кабели не пересекают проход.',objects:[
- ['lan-workstation','computer','Рабочая станция',70.5,29.4,'south',2.1,.95],
- ['lan-chair','chair','Кресло',70.5,30.75,'north',.68,.66],
- ['lan-tower','tower','Системный блок',72.8,29.4,'south',.42,.62],
+ ['lan-workstation','computer','Рабочая станция',70.5,27.6,'south',2.1,.95],
+ ['lan-chair','chair','Кресло',70.5,28.95,'north',.68,.66],
+ ['lan-tower','tower','Системный блок',72.8,27.55,'south',.42,.62],
  ['lan-hub-table','hubTable','Сетевой хаб',77.8,31.0,'west',1.15,.75],
  ['lan-patch-panel','patchPanel','Патч-панель',78.82,31.0,'west',2.1,.10],
- ['lan-rack','rack','Серверная стойка',77.1,33.2,'west',.76,.76],
+ ['lan-rack','rack','Серверная стойка',77.6,36.6,'west',.76,.76],
  ['lan-floppy-shelf','floppyShelf','Сетевые карты и дискеты',68.4,36.3,'east',1.45,.34],
  ['lan-banner','chapterHeader','LOCAL NETWORK',78.82,31.0,'west',2.6,.08]
  ]},
@@ -134,7 +134,8 @@ export const PLAN=[
  ['route-chair','chair','Кресло',76.4,46.0,'east',.68,.66],
  ['route-tower','tower','Системный блок',77.8,43.0,'west',.42,.62],
  ['route-router-table','routerTable','Маршрутизатор',69.4,49.3,'east',1.15,.75],
- ['route-bbs-panel','bbsPanel','BBS / IRC',78.82,50.2,'west',2.0,.10],
+ ['route-bbs-panel','bbsComputer','BBS / IRC',77.8,50.2,'west',2.0,.95],
+ ['route-bbs-header','bbsHeader','BBS / IRC',78.82,50.2,'west',2.1,.08],
  ['route-rack','rack','Узел сети',77.6,52.5,'west',.76,.76],
  ['route-floppy-shelf','floppyShelf','Архив узла',68.3,52.0,'east',1.45,.34],
  ['route-banner','chapterHeader','ROUTE TABLE',78.82,46.0,'west',2.6,.08]

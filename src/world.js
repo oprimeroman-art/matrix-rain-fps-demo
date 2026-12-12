@@ -1,4 +1,4 @@
-import { PLAN, ROUTE, ROOM_FRAMES, roomPoint } from "./layout.js?v=stagehelp1";
+import { PLAN, ROUTE, ROOM_FRAMES, roomPoint } from "./layout.js?v=release1";
 export { PLAN, ROUTE, ROOM_FRAMES, roomPoint };
 export const ROOM_HEIGHT=2.8;
 export const EYE_HEIGHT=1.68;
@@ -345,7 +345,7 @@ function construct(id,type,w,d){
  case "shelf":addShelf(id,0,0,w,d,1.9);break;
  case "rack":
   addServerRack(id,0,0,2.1);
-  for(let i=0;i<5;i++)cable(id+"-patch-"+i,[[-.2,.40,.35+i*.30],[-.2,.47,.28+i*.30],[.2,.47,.28+i*.30],[.2,.40,.35+i*.30]]);
+  for(const x of [-.24,.24])cable(id+"-patch-"+x,[[x,.40,.25],[x,.415,.75],[x,.415,1.35],[x,.40,1.85]]);
   break;
  case "vaseTable":addTable(id,0,0,w,d);addVase(id+"-vase",0,0);break;
  case "mugTable":
@@ -365,6 +365,8 @@ function construct(id,type,w,d){
    const label=id.includes("dialup")?"label-dialup":id.includes("lan")?"label-lan":id.includes("route")?"label-route":id.includes("snake")?"label-java":id.includes("tetris")?"label-flash":"label-web";
    addWebBanner(id,0,0,w,d,label);break;
   }
+  case "bbsComputer":workstation({id,x:0,y:0,w,d});break;
+  case "bbsHeader":addBox(id+"-face",0,.06,w,.025,2.06,2.55,"label-bbs");break;
   case "bbsPanel":addWebBanner(id,0,0,w,d,"label-bbs");break;
   case "webBadges":addWebBadges(id,0,0,w,d);break;
   case "webBackPanel":addWebBackPanel(id,0,0,w,d);break;
@@ -472,7 +474,7 @@ function addStreetLight(id,x,y){
  cylinder(id+"-base",x,y,.18,0,.12);cylinder(id+"-pole",x,y,.045,.12,2.65);
  addBox(id+"-head",x,y,.48,.25,2.65,2.78,"screen");
 }
-const mounted=new Set(["frame","wallClock","arcadeWall","emptyWall","speaker","lifePortal","stayPortal","inlay","crosswalk","constructionPortal","patchPanel","webBanner","bbsPanel","webBadges","webBackPanel","internetHeader","chapterHeader"]);
+const mounted=new Set(["frame","wallClock","arcadeWall","emptyWall","speaker","lifePortal","stayPortal","inlay","crosswalk","constructionPortal","patchPanel","webBanner","bbsPanel","webBadges","webBackPanel","internetHeader","chapterHeader","bbsHeader"]);
 for(const scene of PLAN)for(const [id,type,label,x,y,facing,w,d] of scene.objects){
  const first=furniture.length,cfirst=collisionAreas.length,wfirst=WORKSTATIONS.length;
  construct(id,type,w,d);
@@ -535,7 +537,7 @@ export const ANCHORS={
  modemCard:physical("dialup-station","-quickstart-card"),
  lan:physical("lan-patch-panel","-face"),
  route:physical("route-workstation","-display-0-screen"),
- bbs:physical("route-bbs-panel","-face"),
+ bbs:physical("route-bbs-panel","-display-0-screen"),
  homepage:physical("web-workstation","-display-0-screen")
 };
 

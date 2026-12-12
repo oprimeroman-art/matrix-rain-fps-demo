@@ -1,6 +1,4 @@
-import { STORY_TEXT } from "./story-text.js?v=menu1";
-const UI_TEXT=new Map(STORY_TEXT.filter(x=>x.role==="Интерфейс").map(x=>[x.id,x.body]));
-const ui=id=>UI_TEXT.get(id)||"";
+import {ui,t,onLanguageChange,localizedElement,localizedCanvas} from './i18n.js?v=release1';
 const GLYPHS="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ:;+=<>[]{}";
 const SHAPES=[
   [[1,1,1,1]],
@@ -15,10 +13,10 @@ export class ArcadePanel{
   constructor(){
     this.overlay=document.getElementById("arcadeOverlay");
     this.canvas=document.getElementById("arcadeCanvas");
-    this.ctx=this.canvas.getContext("2d");
-    this.title=document.getElementById("arcadeTitle");
-    this.status=document.getElementById("arcadeStatus");
-    this.help=document.getElementById("arcadeHelp");
+    this.ctx=localizedCanvas(this.canvas.getContext("2d"));
+    this.title=localizedElement(document.getElementById("arcadeTitle"));
+    this.status=localizedElement(document.getElementById("arcadeStatus"));
+    this.help=localizedElement(document.getElementById("arcadeHelp"));
     this.aside=document.getElementById("arcadeAside");
     this.asideText=document.getElementById("arcadeAsideText");
     this.attempts=new Map();
@@ -28,6 +26,7 @@ export class ArcadePanel{
       if(button)this.pressTerminalDigit(button.dataset.digit);
     });
     this.isOpen=false;this.mode=null;this.timer=0;this.pendingTimeout=0;this.callback=null;this.state=null;this.onTerminalPress=null;this.onCue=null;this.onAssistance=null;this.onClose=null;
+    onLanguageChange(()=>{if(!this.state)return;const draw={dialup:"drawDialup",lan:"drawLan",route:"drawRoute",bbs:"drawBbs",homepage:"drawHomepage",snake:"drawSnake",tetris:"drawTetris",terminal:"drawTerminal"}[this.mode];if(this.state.over)this.drawEnd(t(this.status.textContent));else if(draw)this[draw]();});
   }
   open(mode,callback){
     this.close(false);
@@ -176,6 +175,7 @@ export class ArcadePanel{
     c.fillStyle="#000";c.fillRect(0,0,w,h);
     c.strokeStyle="#075c27";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
     c.textAlign="center";c.fillStyle="#00ed58";c.font="bold 21px monospace";
+    message=t(message);
     const lines=[];let line="";
     for(const word of message.split(/\s+/)){
       const candidate=line?line+" "+word:word;

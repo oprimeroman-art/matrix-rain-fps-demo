@@ -7,6 +7,4 @@ for(const suite of suites){
 }
 const assisted=spawnSync(process.execPath,['tests/story.mjs','--assisted'],{stdio:'inherit'});
 if(assisted.status!==0)process.exit(assisted.status??1);
-const direct=spawnSync(process.execPath,['tests/story.mjs','--modem-start'],{stdio:'inherit'});
-if(direct.status!==0)process.exit(direct.status??1);
 console.log('\\nALL REGRESSION SUITES PASSED');

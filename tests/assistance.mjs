@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 const noop=()=>{},ctx=new Proxy({measureText:t=>({width:t.length*8})},{get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)}),nodes=new Map();
 globalThis.document={getElementById(id){if(!nodes.has(id))nodes.set(id,{hidden:true,textContent:'',width:480,height:480,addEventListener:noop,getContext:()=>ctx});return nodes.get(id);}};
-const {ArcadePanel}=await import('../src/arcade.js?v=stagehelp1');
+const {ArcadePanel}=await import('../src/arcade.js?v=release1');
 const panel=new ArcadePanel();let spoken=[];panel.onAssistance=mode=>spoken.push(mode);
 const key=(code,key='')=>panel.handleKey({code,key,preventDefault:noop});
 const type=text=>{for(const keyValue of text)key('KeyX',keyValue);};

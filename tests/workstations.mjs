@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {WORKSTATIONS,FURNITURE} from '../src/world.js?v=stagehelp1';
-assert.equal(WORKSTATIONS.length,9);
+import {WORKSTATIONS,FURNITURE} from '../src/world.js?v=release1';
+assert.equal(WORKSTATIONS.length,10);
 const get=id=>{const b=FURNITURE.find(b=>b.id===id);assert(b,'Missing '+id);return b;};
 for(const w of WORKSTATIONS){
  const table=get(w.id+'-top'),tray=get(w.keyboard+'-tray');
@@ -20,4 +20,4 @@ for(const w of WORKSTATIONS){
  for(let i=1;i<screens.length;i++)assert(screens[i-1].maxX<screens[i].minX,'Screens overlap');
 }
 for(const id of ['jack-keyboard','jack-office-keyboard','jack-office-desk-monitor','server-console-monitor','tetris-screen'])assert(!FURNITURE.some(b=>b.id===id),'Old duplicate survived: '+id);
-console.log('PASS 9 workstations: one keyboard each, 10 CRT monitors, supported and separated assemblies');
+console.log('PASS 10 workstations: one keyboard each, 11 CRT monitors, supported and separated assemblies');

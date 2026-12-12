@@ -1,6 +1,4 @@
-import { STORY_TEXT } from "./story-text.js?v=menu1";
-const UI_TEXT=new Map(STORY_TEXT.map(x=>[x.id,x.body]));
-const ui=id=>UI_TEXT.get(id)||"";
+import {ui,localizeNote,onLanguageChange} from './i18n.js?v=release1';
 const GLYPHS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ:;+=<>[]{}";
 
 export class NoteReader {
@@ -18,6 +16,7 @@ export class NoteReader {
     this.raf = 0;
     this.columns = [];
     this.onClose = null;
+    onLanguageChange(()=>{if(this.isOpen){this.displayNote=localizeNote(this.activeNote);this.title.textContent=this.activeNote.id?.startsWith("jack-note-")?ui("ui-043"):this.displayNote.title;this.revealAll();}});
   }
 
   setHint(target) {
@@ -27,10 +26,11 @@ export class NoteReader {
 
   open(note) {
     this.activeNote = note;
+    this.displayNote=localizeNote(note);
     this.isOpen = true;
     this.complete = false;
     this.startedAt = performance.now();
-    this.title.textContent = note.id?.startsWith("jack-note-") ? ui("ui-043") : note.title;
+    this.title.textContent = note.id?.startsWith("jack-note-") ? ui("ui-043") : this.displayNote.title;
     this.overlay.dataset.noteStyle = note.style || "plain";
     this.text.textContent = "";
     this.hint.hidden = true;
@@ -63,9 +63,9 @@ export class NoteReader {
     if (!this.isOpen) return;
     const now = performance.now();
     if (!this.complete && this.activeNote) {
-      const count = Math.min(this.activeNote.body.length, Math.floor((now - this.startedAt) / 24));
-      this.text.textContent = this.activeNote.body.slice(0, count);
-      if(count===this.activeNote.body.length)this.complete=true;
+      const count = Math.min(this.displayNote.body.length, Math.floor((now - this.startedAt) / 24));
+      this.text.textContent = this.displayNote.body.slice(0, count);
+      if(count===this.displayNote.body.length)this.complete=true;
     }
 
     const ctx = this.rainContext;
@@ -87,7 +87,7 @@ export class NoteReader {
   revealAll() {
     if (!this.activeNote) return;
     this.complete = true;
-    this.text.textContent = this.activeNote.body;
+    this.text.textContent = this.displayNote.body;
   }
 
   close() {

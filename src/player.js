@@ -1,4 +1,4 @@
-import { PLAYER_START } from "./world.js?v=stagehelp1";
+import { PLAYER_START } from "./world.js?v=release1";
 
 export const MOVE_SPEED=2.16;
 

@@ -1,42 +1,46 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#000000">
   <meta name="description" content="A first-person Matrix-style mystery about Jack, Ada, memory, and limbo.">
-  <title>DEAD NODE — Джек и Ада</title>
-  <link rel="stylesheet" href="./style.css?v=stagehelp1">
+  <title>DEAD NODE — Jack and Ada</title>
+  <link rel="stylesheet" href="./style.css?v=release1">
 </head>
 <body>
-  <canvas id="world" aria-label="Игровой мир"></canvas>
-  <section id="menuOverlay" aria-modal="true" role="dialog" aria-label="Главное меню DEAD NODE">
+  <canvas id="world" aria-label="Game world"></canvas>
+  <section id="menuOverlay" aria-modal="true" role="dialog" aria-label="DEAD NODE main menu">
     <div class="menuFrame">
       <div class="menuEyebrow">NODE 04 // LIMBO CORE</div>
       <h1 class="menuTitle">DEAD NODE</h1>
-      <div class="menuSubtitle">ДЖЕК И АДА</div>
+      <div class="menuSubtitle" data-ru="ДЖЕК И АДА">JACK AND ADA</div>
+      <div class="languagePicker" aria-label="Language"><button id="languageEn" type="button">ENGLISH</button><button id="languageRu" type="button">РУССКИЙ</button></div>
       <div id="menuMainScreen" class="menuScreen">
-        <button id="menuStart" class="menuButton menuButtonPrimary" type="button">НАЧАТЬ ИГРУ</button>
-        <button id="menuSettings" class="menuButton" type="button">НАСТРОЙКИ</button>
-        <div class="menuFootnote">WASD — ДВИЖЕНИЕ · E — ДЕЙСТВИЕ · ESC — ПАУЗА</div>
+        <button id="menuStart" class="menuButton menuButtonPrimary" type="button" hidden>CONTINUE</button>
+        <button id="menuNew" class="menuButton menuButtonPrimary" type="button" data-ru="НОВАЯ ИГРА">NEW GAME</button>
+        <button id="menuSettings" class="menuButton" type="button" data-ru="НАСТРОЙКИ">OPTIONS</button>
+        <div class="menuFootnote" data-ru="WASD — ДВИЖЕНИЕ · E — ДЕЙСТВИЕ · ESC — ПАУЗА">WASD — MOVE · E — INTERACT · ESC — PAUSE</div>
       </div>
       <div id="menuSettingsScreen" class="menuScreen" hidden>
-        <div class="menuSectionTitle">НАСТРОЙКИ ЗВУКА</div>
+        <div class="menuSectionTitle" data-ru="НАСТРОЙКИ ЗВУКА">AUDIO</div>
         <label class="volumeControl" for="musicVolume">
-          <span>МУЗЫКА</span><output id="musicVolumeValue">32%</output>
+          <span data-ru="МУЗЫКА">MUSIC</span><output id="musicVolumeValue">32%</output>
           <input id="musicVolume" type="range" min="0" max="100" step="1" value="32">
         </label>
         <label class="volumeControl" for="ambienceVolume">
-          <span>ОКРУЖЕНИЕ</span><output id="ambienceVolumeValue">65%</output>
+          <span data-ru="ОКРУЖЕНИЕ">ENVIRONMENT</span><output id="ambienceVolumeValue">65%</output>
           <input id="ambienceVolume" type="range" min="0" max="100" step="1" value="65">
         </label>
         <label class="volumeControl" for="voiceVolume">
-          <span>ГОЛОС АДЫ</span><output id="voiceVolumeValue">85%</output>
+          <span data-ru="ГОЛОС АДЫ">ADA’S VOICE</span><output id="voiceVolumeValue">85%</output>
           <input id="voiceVolume" type="range" min="0" max="100" step="1" value="85">
         </label>
-        <button id="menuSettingsBack" class="menuButton" type="button">НАЗАД</button>
-        <div class="menuFootnote">НАСТРОЙКИ СОХРАНЯЮТСЯ АВТОМАТИЧЕСКИ</div>
+        <button id="menuSettingsBack" class="menuButton" type="button" data-ru="НАЗАД">BACK</button>
+        <div class="menuFootnote" data-ru="НАСТРОЙКИ СОХРАНЯЮТСЯ АВТОМАТИЧЕСКИ">SETTINGS ARE SAVED AUTOMATICALLY</div>
       </div>
+      <div class="menuVoiceNote" data-ru="РУССКАЯ ОЗВУЧКА · АНГЛИЙСКИЕ СУБТИТРЫ">RUSSIAN VOICES · ENGLISH SUBTITLES</div>
+      <footer class="menuCredits">by Gagarin <a href="https://gagarin-indie.itch.io/" target="_blank" rel="noopener">itch.io ↗</a></footer>
     </div>
   </section>
   <div id="noteHint" hidden>E — ДЕЙСТВИЕ</div>
@@ -45,15 +49,15 @@
     <div class="noteContent">
       <div id="noteTitle" class="noteTitle"></div>
       <pre id="noteText" class="noteText"></pre>
-      <div class="noteFooter">ENTER   ДОЧИТАТЬ / ЗАКРЫТЬ&nbsp;&nbsp; ESC   ЗАКРЫТЬ</div>
+      <div class="noteFooter" id="noteFooter">ENTER — REVEAL / CLOSE · ESC — CLOSE</div>
     </div>
   </section>
-  <aside id="worldSpeech" hidden aria-live="polite"><strong>АДА</strong><p id="worldSpeechText"></p></aside>
+  <aside id="worldSpeech" hidden aria-live="polite"><strong data-ru="АДА">ADA</strong><p id="worldSpeechText"></p></aside>
   <section id="arcadeOverlay" hidden aria-modal="true" role="dialog">
     <div class="arcadeFrame">
       <div class="arcadeHead"><div id="arcadeTitle">АРКАДА</div><div id="arcadeStatus"></div></div>
       <div class="arcadeDisplay"><canvas id="arcadeCanvas" width="480" height="480"></canvas><div id="terminalKeypad" aria-label="Клавиатура терминала" hidden><button type="button" data-digit="1" aria-label="Цифра 1">1</button><button type="button" data-digit="2" aria-label="Цифра 2">2</button><button type="button" data-digit="3" aria-label="Цифра 3">3</button><button type="button" data-digit="5" aria-label="Цифра 5">5</button><button type="button" data-digit="6" aria-label="Цифра 6">6</button><button type="button" data-digit="7" aria-label="Цифра 7">7</button><button type="button" data-digit="8" aria-label="Цифра 8">8</button><button type="button" data-digit="9" aria-label="Цифра 9">9</button><button type="button" data-digit="0" aria-label="Цифра 0">0</button></div></div>
-      <aside id="arcadeAside" aria-live="polite" hidden><strong>АДА</strong><p id="arcadeAsideText"></p></aside>
+      <aside id="arcadeAside" aria-live="polite" hidden><strong data-ru="АДА">ADA</strong><p id="arcadeAsideText"></p></aside>
       <div id="arcadeHelp"></div>
     </div>
   </section>
@@ -62,9 +66,10 @@
       <div class="endingMark" id="endingMark">DEAD NODE</div>
       <h1 id="endingTitle"></h1>
       <pre id="endingText"></pre>
-      <div class="endingFooter" id="endingFooter">КОНЕЦ</div>
+      <div class="endingFooter" id="endingFooter">THE END</div>
+      <button id="endingMenu" class="menuButton" type="button" data-ru="В МЕНЮ">MAIN MENU</button>
     </div>
   </section>
-  <script type="module" src="./src/main.js?v=oldvoices2"></script>
+  <script type="module" src="./src/main.js?v=release1"></script>
 </body>
 </html>

@@ -108,12 +108,19 @@ uses recorded phone, receiver, keyboard, cup, computer and fridge sounds,
 quiet door/cloth foley and surface footsteps. Reading and Ada have no generic
 UI cue. A short digital glitch is reserved for the arcade.
 
-## Direct modem test
+## Release — English / Russian
 
-Open `?test=modem` to start at the second-room workstation without the opening
-scenes or title screen. This is isolated to that URL; the normal start is unchanged.
-Two wrong nonempty modem submissions leave the terminal and stage the approved
-Ada mesh beside the player, with the author's aold1 voice and world subtitles.
-After her line, E resumes the same computer; any input can connect. There are
-no initial 1/2 shortcuts or inline solutions. Other Internet help also appears
-in the room through Ada; all five help scenes use the author’s aold1–aold5 recordings.
+The first screen is always the main menu, including old development URLs.
+New Game resets only story progress; Continue restores the browser save.
+Progress, room changes, Ada's position, unfinished text and Internet tasks are
+saved automatically and when opening the pause menu or leaving the page.
+Audio levels and language are retained separately.
+
+English is the default written language. The menu offers ENGLISH / РУССКИЙ.
+All narration, Ada dialogue, subtitles, endings, puzzle interfaces and archived
+messages are localised. The author's Russian voice recordings are unchanged.
+The footer credits by Gagarin and links to https://gagarin-indie.itch.io/.
+
+The LAN rack is clear of the doorway, and the BBS station has its own supported
+desk, CRT and keyboard. Rack cabling runs against the case instead of jutting
+out in repeated shelf-like loops.

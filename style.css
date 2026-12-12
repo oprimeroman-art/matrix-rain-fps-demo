@@ -214,3 +214,5 @@ body.space-change::after{opacity:1;transition:none}
 #worldSpeech{position:fixed;left:6vw;bottom:7vh;z-index:6;max-width:min(620px,88vw);color:#72ff9a;font:clamp(15px,2vw,20px)/1.55 Consolas,monospace;pointer-events:none;text-shadow:0 2px 4px #000,0 0 14px #000}
 #worldSpeech strong{font-size:12px;letter-spacing:3px;color:#00e84a}
 #worldSpeech p{white-space:pre-line;margin:8px 0 0}
+
+.languagePicker{display:flex;gap:12px;margin:18px 0 26px}.languagePicker button{background:none;border:1px solid #075c27;padding:8px 13px;color:#087a2b;font:11px Consolas,monospace;cursor:pointer}.languagePicker button[aria-pressed="true"]{border-color:#00e84a;color:#72ff9a}.menuCredits{display:flex;justify-content:space-between;margin-top:24px;padding-top:16px;border-top:1px solid #06451d;color:#54c777;font:12px Consolas,monospace}.menuCredits a{color:#72ff9a;text-decoration:none}.menuVoiceNote{font:10px/1.6 Consolas,monospace;color:#54c777;margin-top:16px;letter-spacing:1px}#menuStart[hidden]{display:none}.menuFrame{max-height:94vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#087a2b #000}

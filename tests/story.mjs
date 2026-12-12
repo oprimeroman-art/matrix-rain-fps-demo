@@ -10,34 +10,20 @@ globalThis.clearInterval=globalThis.clearTimeout;
 function advance(ms){const end=clock+ms;let count=0;while(true){let chosen=null;for(const [id,t] of timers)if(t.at<=end&&(!chosen||t.at<chosen[1].at))chosen=[id,t];if(!chosen)break;const [id,t]=chosen;clock=t.at;if(t.once)timers.delete(id);else t.at+=t.ms;t.fn();assert(++count<10000);}clock=end;}
 const noop=()=>{},ctx=new Proxy({measureText:s=>({width:s.length*10})},{get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)});
 const gl=new Proxy({COMPILE_STATUS:1,LINK_STATUS:2,getShaderParameter:()=>true,getProgramParameter:()=>true,getAttribLocation:()=>1,getUniformLocation:()=>1,createBuffer:()=>({}),createTexture:()=>({}),createShader:()=>({}),createProgram:()=>({})},{get:(o,k)=>o[k]??noop});
-const nodes=new Map();function node(id){if(!nodes.has(id))nodes.set(id,{id,hidden:true,dataset:{},textContent:'',value:'',width:512,height:512,offsetWidth:1,parentElement:{scrollTop:0},classList:{add:noop,remove:noop},listeners:{},getContext:k=>k==='webgl'?gl:ctx,addEventListener(name,fn){this.listeners[name]=fn;}});return nodes.get(id);}
-globalThis.document={getElementById:node,createElement:()=>node('texture'),body:node('body'),addEventListener:(name,fn)=>events['doc:'+name]=fn,exitPointerLock:noop};
+const nodes=new Map();function node(id){if(!nodes.has(id))nodes.set(id,{id,hidden:true,dataset:{},textContent:'',value:'',width:512,height:512,offsetWidth:1,parentElement:{scrollTop:0},classList:{add:noop,remove:noop},listeners:{},setAttribute:noop,getContext:k=>k==='webgl'?gl:ctx,addEventListener(name,fn){this.listeners[name]=fn;}});return nodes.get(id);}
+globalThis.document={documentElement:{setAttribute:noop},querySelectorAll:()=>[],querySelector:()=>node('voiceNote'),getElementById:node,createElement:()=>node('texture'),body:node('body'),addEventListener:(name,fn)=>events['doc:'+name]=fn,exitPointerLock:noop};
 globalThis.window={innerWidth:1280,innerHeight:720,devicePixelRatio:1,addEventListener:(name,fn)=>events[name]=fn};
 if(process.argv.includes('--modem-start'))window.location={search:'?test=modem'};
-const savedSettings={};globalThis.localStorage={getItem:key=>savedSettings[key]??null,setItem:(key,value)=>savedSettings[key]=value};
+const savedSettings={'dead-node-language':'ru'};globalThis.localStorage={getItem:key=>savedSettings[key]??null,setItem:(key,value)=>savedSettings[key]=value};
 globalThis.Audio=class{constructor(src){this.src=src;this.volume=1;this.loop=false;this.paused=true;this.currentTime=0;}play(){this.paused=false;return Promise.resolve();}pause(){this.paused=true;}addEventListener(){}};
 globalThis.requestAnimationFrame=fn=>(frames.push(fn),frames.length);
 globalThis.cancelAnimationFrame=noop;
 globalThis.fetch=async()=>({ok:true,json:async()=>JSON.parse(readFileSync(new URL('../media.json',import.meta.url),'utf8')),arrayBuffer:async()=>new ArrayBuffer(16)});
-const game=await import('../src/main.js?v=oldvoices2');
-const world=await import('../src/world.js?v=stagehelp1');
-const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=stagehelp1');
-const {updatePlayer,MOVE_SPEED}=await import('../src/player.js?v=stagehelp1');
+const game=await import('../src/main.js?v=release1');
+const world=await import('../src/world.js?v=release1');
+const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=release1');
+const {updatePlayer,MOVE_SPEED}=await import('../src/player.js?v=release1');
 const {player,progress,reader,arcade,available,openInteraction,updateStoryTriggers}=game;
-if(process.argv.includes('--modem-start')){
- assert.equal(world.locationAt(player.x,player.y),'dialup');assert(node('menuOverlay').hidden);assert(progress.snakeLineRead&&!progress.dialupDone);assert.equal(world.NOTES[0].visible,false);
- key('KeyE');assert(arcade.isOpen&&arcade.mode==='dialup');
- typeText('1');key('Enter');assert(!progress.dialupDone&&arcade.isOpen);
- typeText('2');key('Enter');advance(600);
- assert(!arcade.isOpen&&game.modemHelp.active);assert(world.NOTES[0].visible);assert.equal(world.locationAt(world.NOTES[0].x,world.NOTES[0].y),'dialup');
- assert.equal(node('worldSpeechText').textContent,'Забыл?\nБывает. Тем более для тебя сейчас...\nУдивительно что ты помнишь как ходить...\nВведи что угодно — я помогу.');
- for(const c of world.PLAYER_COLLISIONS.filter(c=>c.visible!==false))assert(world.NOTES[0].x+.34<c.minX||world.NOTES[0].x-.34>c.maxX||world.NOTES[0].y+.34<c.minY||world.NOTES[0].y-.34>c.maxY,'Ada is clear of furniture');
- assert(clearInteractionRay(player,{...world.NOTES[0],z:1.5}),'Ada is visibly in front of the player');assert(!node('worldSpeech').hidden);assert(node('arcadeAside').hidden);
- for(let i=0;i<400&&game.modemHelp.active;i++){advance(50);updateStoryTriggers(.05,clock);}
- assert(!game.modemHelp.active);player.angle=0;player.pitch=0;key('KeyE');assert(arcade.isOpen,'Return to the same waiting computer');
- typeText('1234');key('Enter');key('Enter');assert(progress.dialupDone);assert.equal(reader.activeNote.id,'jack-note-16');
- console.log('PASS direct modem test start: no intro, two failed digits, visible Ada in the room, authored captions, speech, resume and arbitrary input');process.exit(0);
-}
 assert.equal(MOVE_SPEED,2.16,'Walking speed is increased by 20%');
 const speedProbe={x:0,y:0,angle:0,pitch:0};updatePlayer(speedProbe,{forward:1,strafe:0,turn:0,mouseDelta:0,mouseDeltaY:0},.04,()=>false);assert(Math.abs(speedProbe.x-.0864)<1e-10,'Forward speed uses the 2.16 units/s constant');
 assert.equal(available(world.INTERACTABLES.find(t=>t.type==='ada')),false,'Title screen locks gameplay');

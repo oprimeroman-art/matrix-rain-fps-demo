@@ -1,18 +1,20 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=stagehelp1";
-import { createPlayer, updatePlayer } from "./player.js?v=stagehelp1";
-import { MatrixRenderer } from "./renderer.js?v=stagehelp1";
-import { NoteReader } from "./interaction.js?v=menu1";
-import { ArcadePanel } from "./arcade.js?v=stagehelp1";
-import { Soundscape } from "./audio.js?v=stagehelp1";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=release1";
+import { createPlayer, updatePlayer } from "./player.js?v=release1";
+import { MatrixRenderer } from "./renderer.js?v=release1";
+import { NoteReader } from "./interaction.js?v=release1";
+import { ArcadePanel } from "./arcade.js?v=release1";
+import { Soundscape } from "./audio.js?v=release1";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=stagehelp1";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=release1";
 import { STORY_TEXT } from "./story-text.js?v=menu1";
 
+import {EN} from './story-en.js?v=release1';
+import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=release1';
 const canvas=document.getElementById("world");
 const player=createPlayer();
 let renderer;
 try{renderer=new MatrixRenderer(canvas,MAP);}
-catch(error){const isWebGL=/webgl/i.test(error.message);const message=STORY_TEXT.find(x=>x.id===(isWebGL?"error-02":"error-01"))?.body||"Не удалось запустить 3D: [сообщение об ошибке]";document.body.textContent=message.replace("[сообщение об ошибке]",error.message);throw error;}
+catch(error){const isWebGL=/webgl/i.test(error.message);const message=translatedStory(isWebGL?"error-02":"error-01")?.body||"Не удалось запустить 3D: [сообщение об ошибке]";document.body.textContent=message.replace("[сообщение об ошибке]",error.message);throw error;}
 
 const reader=new NoteReader();
 const arcade=new ArcadePanel();
@@ -176,6 +178,47 @@ const notes={
 
 progress.adaDialogue=notes.adaFirst;
 
+let worldEpoch=0;
+const SAVE_KEY="dead-node-progress-release1";
+let savedProgress=null,initialState=null,saveTimer=0,lastSave=0;
+try{const data=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");if(data?.format===1&&data.map?.length===MAP.length&&data.map[0]?.length===MAP[0].length&&Number.isFinite(data.player?.x)&&Number.isFinite(data.player?.y))savedProgress=data;}catch{}
+function captureState(){return {
+ format:1,player:{...player},progress:{...progress,adaDialogue:progress.adaDialogue?.id||null},map:[...MAP],
+ hidden:FURNITURE.filter(o=>o.visible===false).map(o=>o.id),ada:{...NOTES[0],facing:[...(NOTES[0].facing||[1,0])]},
+ reader:reader.isOpen?reader.activeNote.id:null,
+ arcade:arcade.state?{mode:arcade.mode,state:JSON.parse(JSON.stringify(arcade.state)),open:arcade.isOpen,status:arcade.status.textContent,attempts:[...arcade.attempts]}:null,
+ help:{...modemHelp},echo:{phase:echoPhase,elapsed:echoElapsed,visibleTime:echoVisibleTime},
+ doorless:{enteredElapsed:performance.now()-noDoorEnteredAt,wait:noDoorWait,lastX:lastNoDoorX,lastY:lastNoDoorY},
+ pendingAda:pendingAda?.id||null
+};}
+function saveGame(){
+ if(!gameStarted||progress.ending||performance.now()<shiftingUntil)return;
+ try{savedProgress=captureState();localStorage.setItem(SAVE_KEY,JSON.stringify(savedProgress));}catch{}
+}
+function queueSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveGame,650);}
+function clearSavedProgress(){savedProgress=null;clearTimeout(saveTimer);try{localStorage.removeItem(SAVE_KEY);}catch{}}
+function restoreState(data){
+ worldEpoch++;clearTimeout(saveTimer);clearTimeout(changeSpace.timer);shiftingUntil=0;document.body.classList.remove("space-change");
+ arcade.callback=null;arcade.close(false);arcade.state=null;arcade.mode=null;arcade.attempts=new Map(data.arcade?.attempts||[]);
+ cancelAnimationFrame(reader.raf);reader.isOpen=false;reader.activeNote=null;reader.overlay.hidden=true;
+ sound.stopVoice();sound.ended=false;sound.setVolumes(sound.getVolumes(),{persist:false});
+ const all=[...Object.values(notes),...Object.values(webNotes)].flat();const find=id=>all.find(n=>n?.id===id);
+ Object.assign(progress,data.progress);progress.adaDialogue=find(data.progress.adaDialogue)||notes.adaFirst;
+ for(let y=0;y<MAP.length;y++)for(let x=0;x<MAP[y].length;x++)if(MAP[y][x]!==data.map[y][x])setTile(x,y,data.map[y][x]!=="#");
+ const hidden=new Set(data.hidden);for(const object of FURNITURE)object.visible=!hidden.has(object.id);
+ for(const c of PLAYER_COLLISIONS)c.visible=!FURNITURE.some(o=>o.owner===c.owner&&hidden.has(o.id));
+ Object.assign(player,data.player);Object.assign(NOTES[0],data.ada);
+ if(data.ada.visible===false)hideAda();else{moveAda(data.ada.x,data.ada.y);const a=INTERACTABLES.find(t=>t.type==="ada");a.x=data.ada.x;a.y=data.ada.y;}
+ Object.assign(modemHelp,data.help,{active:false});worldSpeech.hidden=true;
+ echoPhase=data.echo?.phase||0;echoElapsed=data.echo?.elapsed||0;echoVisibleTime=data.echo?.visibleTime||0;
+ noDoorEnteredAt=performance.now()-(data.doorless?.enteredElapsed||0);noDoorWait=data.doorless?.wait||0;lastNoDoorX=data.doorless?.lastX??null;lastNoDoorY=data.doorless?.lastY??null;
+ pendingAda=find(data.pendingAda)||null;document.getElementById("endingOverlay").hidden=true;
+ gameStarted=true;menuOpen=false;menuOverlay.hidden=true;pressed.clear();mouseDelta=0;mouseDeltaY=0;
+ if(data.arcade){const target=INTERACTABLES.find(t=>t.type===(data.arcade.mode==="terminal"?"terminal4":data.arcade.mode));if(target){openInteraction(target);arcade.state=JSON.parse(JSON.stringify(data.arcade.state));arcade.status.textContent=data.arcade.status||"";if(data.arcade.mode==="terminal"&&arcade.state.fired){arcade.drawTerminalResult();arcade.pendingTimeout=setTimeout(()=>arcade.close(true),1000);}else if(arcade.state.over){clearInterval(arcade.timer);arcade.drawEnd((data.arcade.status||"").replace(/ · ENTER$/,"")||ui("ui-024"));}else{const draw={dialup:"drawDialup",lan:"drawLan",route:"drawRoute",bbs:"drawBbs",homepage:"drawHomepage",snake:"drawSnake",tetris:"drawTetris",terminal:"drawTerminal"}[data.arcade.mode];if(draw)arcade[draw]();}if(!data.arcade.open)arcade.suspend();}}
+ if(data.reader){const note=find(data.reader);if(note)showNote(note);}
+ if(data.help.active)speakModemHelp();
+ rebuild();
+}
 const menuOverlay=document.getElementById("menuOverlay");
 const menuMainScreen=document.getElementById("menuMainScreen");
 const menuSettingsScreen=document.getElementById("menuSettingsScreen");
@@ -193,9 +236,12 @@ function paintVolumeControls(){
  }
 }
 function showMenu(){
+ if(gameStarted&&!progress.ending)saveGame();
  menuOpen=true;menuOverlay.hidden=false;menuMainScreen.hidden=false;menuSettingsScreen.hidden=true;
  sound.focus(false);
- menuStartButton.textContent=gameStarted?"ПРОДОЛЖИТЬ":"НАЧАТЬ ИГРУ";
+ if(progress.ending)gameStarted=false;
+ menuStartButton.hidden=!gameStarted&&!savedProgress;
+ menuStartButton.textContent=t("ПРОДОЛЖИТЬ");
  document.body.classList.add("menu-open");
  pressed.clear();mouseDelta=0;mouseDeltaY=0;
  if(document.pointerLockElement===canvas)document.exitPointerLock();
@@ -208,7 +254,14 @@ function resumeGame(playAudio=true){
  canvas.requestPointerLock?.();
 }
 function beginGame(playAudio=true){gameStarted=true;resumeGame(playAudio);}
-menuStartButton.addEventListener("click",()=>beginGame(true));
+menuStartButton.addEventListener("click",()=>{
+ if(!gameStarted&&savedProgress)restoreState(savedProgress);
+ beginGame(true);
+});
+document.getElementById("menuNew").addEventListener("click",()=>{
+ clearSavedProgress();restoreState(initialState);beginGame(true);queueSave();
+});
+document.getElementById("endingMenu").addEventListener("click",()=>{document.getElementById("endingOverlay").hidden=true;showMenu();});
 menuSettingsButton.addEventListener("click",()=>{menuMainScreen.hidden=true;menuSettingsScreen.hidden=false;paintVolumeControls();});
 menuSettingsBack.addEventListener("click",()=>{menuSettingsScreen.hidden=true;menuMainScreen.hidden=false;});
 for(const key of Object.keys(volumeControls)){
@@ -294,11 +347,14 @@ const modemHelp={active:false,present:false,elapsed:0,mode:"dialup"};
 const worldSpeech=document.getElementById("worldSpeech");
 const worldSpeechText=document.getElementById("worldSpeechText");
 const modemHelpText="Забыл?\nБывает. Тем более для тебя сейчас...\nУдивительно что ты помнишь как ходить...\nВведи что угодно — я помогу.";
+const englishHelp=Object.fromEntries(["dialup","lan","route","bbs","homepage"].map(mode=>[mode,EN["ada-old-internet-"+mode+"-help"]]));
 const internetHelpVoices={dialup:"ada-old-internet-dialup-help",lan:"ada-old-internet-lan-help",route:"ada-old-internet-route-help",bbs:"ada-old-internet-bbs-help",homepage:"ada-old-internet-homepage-help"};
+function translatedHelp(mode){return englishHelp[mode]||"";}
+const russianHelp={dialup:modemHelpText,lan:"Дай сюда. Ты сейчас эти провода в узел завяжешь.\nНажми один — я соединю.\nПомню ещё, куда какой.",route:"Раньше ты эти цифры наизусть помнил.\nЯ ещё злилась: их помнишь, а мой день рождения — нет.\nЛадно. Нажми один, я поправлю.",bbs:"Здесь уже никого нет, Джек.\nПопробуй afterhours. Третий в списке, нажми три.\nМы там ночами сидели. Ты всё говорил, что работаешь.",homepage:"Сайт свой узнаёшь?\nЯ тебе говорила: сделай нормальные ссылки. Сам теперь найти ничего не можешь.\nНажми три. Это гостевая книга.\nЯ тебе там кое-что оставила."};
 function speakModemHelp(){
  modemHelp.active=true;modemHelp.elapsed=0;
  const lines={dialup:modemHelpText,lan:"Дай сюда. Ты сейчас эти провода в узел завяжешь.\nНажми один — я соединю.\nПомню ещё, куда какой.",route:"Раньше ты эти цифры наизусть помнил.\nЯ ещё злилась: их помнишь, а мой день рождения — нет.\nЛадно. Нажми один, я поправлю.",bbs:"Здесь уже никого нет, Джек.\nПопробуй afterhours. Третий в списке, нажми три.\nМы там ночами сидели. Ты всё говорил, что работаешь.",homepage:"Сайт свой узнаёшь?\nЯ тебе говорила: сделай нормальные ссылки. Сам теперь найти ничего не можешь.\nНажми три. Это гостевая книга.\nЯ тебе там кое-что оставила."};
- worldSpeechText.textContent=lines[modemHelp.mode];worldSpeech.hidden=false;
+ worldSpeechText.textContent=getLanguage()==="en"?translatedHelp(modemHelp.mode):lines[modemHelp.mode];worldSpeech.hidden=false;
  sound.playVoice(internetHelpVoices[modemHelp.mode]);
 }
 function stageModemHelp(mode){
@@ -330,7 +386,8 @@ function changeSpace(action,cue="shift"){
  // A black frame masks the actual mutation; no object pops in front of the eye.
  shiftingUntil=performance.now()+480;
  document.body.classList.add("space-change");
- setTimeout(()=>{action();worldShift(cue);},120);
+ const epoch=worldEpoch;
+ setTimeout(()=>{if(epoch!==worldEpoch)return;action();worldShift(cue);queueSave();},120);
  clearTimeout(changeSpace.timer);
  changeSpace.timer=setTimeout(()=>document.body.classList.remove("space-change"),260);
 }
@@ -382,11 +439,12 @@ function openFinal(){openGate("hospitalFinal");}
 
 function endGame(choice){
  if(progress.ending)return;
+ clearSavedProgress();
  progress.ending=choice;
  const overlay=document.getElementById("endingOverlay");
  document.getElementById("endingMark").textContent=storyTextById.get("ui-044")?.body||"DEAD NODE";
  document.getElementById("endingTitle").textContent=storyTextById.get("ui-044")?.body||"DEAD NODE";
- const endingBlock=storyTextById.get(choice==="life"?"ending-life":"ending-stay");
+ const endingBlock=translatedStory(choice==="life"?"ending-life":"ending-stay");
   document.getElementById("endingText").textContent=endingBlock?.body||lastWords+"\n\n"+endingWords[choice];
  document.getElementById("endingFooter").hidden=true;
  overlay.hidden=false;
@@ -494,6 +552,7 @@ reader.onClose=note=>{
   case "ada-ending-dialogue":
    progress.endingSpeechClosed=true;progress.adaAvailable=false;break;
  }
+ queueSave();
 };
 
 function openInteraction(target){
@@ -651,7 +710,7 @@ window.addEventListener("keydown",event=>{
    if(!menuSettingsScreen.hidden){menuSettingsScreen.hidden=true;menuMainScreen.hidden=false;}
    else resumeGame();
   }
-  event.preventDefault();return;
+  return;
  }
  if(reader.isOpen){
   if(event.code==="Escape"){reader.close();return;}
@@ -675,7 +734,8 @@ window.addEventListener("keydown",event=>{
 });
 window.addEventListener("keyup",event=>pressed.delete(event.code));
 window.addEventListener("blur",()=>{pressed.clear();mouseDelta=0;mouseDeltaY=0;});
-document.addEventListener("visibilitychange",()=>{pressed.clear();mouseDelta=0;mouseDeltaY=0;sound.focus(!document.hidden);});
+window.addEventListener("pagehide",saveGame);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)saveGame();pressed.clear();mouseDelta=0;mouseDeltaY=0;sound.focus(!document.hidden);});
 document.addEventListener("pointerlockchange",()=>{pressed.clear();mouseDelta=0;mouseDeltaY=0;});
 canvas.addEventListener("click",()=>{
  if(gameStarted&&!menuOpen&&!progress.ending){sound.startAmbient();if(!sound.musicStarted)sound.startMusic();}
@@ -714,6 +774,7 @@ function frame(now){
  const deltaTime=Math.min((now-previousTime)/1000,.05);previousTime=now;
  const before={x:player.x,y:player.y};
  const inWorld=gameStarted&&!menuOpen&&!reader.isOpen&&!arcade.isOpen&&!progress.ending&&now>=shiftingUntil;
+ if(gameStarted&&!progress.ending&&now-lastSave>3000){saveGame();lastSave=now;}
  if(inWorld)updatePlayer(player,getInput(),deltaTime,isSolid);
  sound.update(player,Math.hypot(player.x-before.x,player.y-before.y),deltaTime,inWorld,progress,locationAt(player.x,player.y));
  updateStoryTriggers(deltaTime,now);
@@ -725,15 +786,24 @@ function frame(now){
  renderer.render(player,NOTES,FURNITURE,now/1000,nearbyTarget,echoProgress);
  requestAnimationFrame(frame);
 }
-// Direct, isolated tester entry. The normal URL retains the complete opening.
-if(new URLSearchParams(window.location?.search||"").get("test")==="modem"){
- Object.assign(progress,{metAda:true,note1Read:true,snakeDone:true,snakeLineRead:true,note2Read:true,internetUnlocked:true,adaAvailable:false});
- for(const [x,y] of GATES.wakeDialup)setTile(x,y,true);
- hideAda();Object.assign(player,MARKS.modemTestStart,{angle:0,pitch:0});
- gameStarted=true;menuOpen=false;menuOverlay.hidden=true;document.body.classList.remove("menu-open");
- rebuild();
+function refreshLanguage(){
+ document.documentElement.lang=getLanguage();document.title=getLanguage()==="en"?"DEAD NODE — Jack and Ada":"DEAD NODE — Джек и Ада";
+ document.querySelectorAll("[data-ru]").forEach(el=>{el.textContent=t(el.dataset.ru);});
+ document.getElementById("noteFooter").textContent=ui("ui-042");
+ document.getElementById("world").setAttribute("aria-label",getLanguage()==="en"?"Game world":"Игровой мир");
+ document.getElementById("menuOverlay").setAttribute("aria-label",getLanguage()==="en"?"DEAD NODE main menu":"Главное меню DEAD NODE");
+ document.querySelectorAll("button[data-digit]").forEach(el=>el.setAttribute("aria-label",(getLanguage()==="en"?"Digit ":"Цифра ")+el.dataset.digit));
+ if(modemHelp.active)worldSpeechText.textContent=getLanguage()==="en"?translatedHelp(modemHelp.mode):russianHelp[modemHelp.mode];
+ menuStartButton.textContent=t("ПРОДОЛЖИТЬ");menuStartButton.hidden=!gameStarted&&!savedProgress;
+ document.getElementById("languageEn").setAttribute("aria-pressed",String(getLanguage()==="en"));
+ document.getElementById("languageRu").setAttribute("aria-pressed",String(getLanguage()==="ru"));
+ const voiceNote=document.querySelector(".menuVoiceNote");voiceNote.textContent=getLanguage()==="en"?"RUSSIAN VOICES · ENGLISH SUBTITLES":"РУССКАЯ ОЗВУЧКА И СУБТИТРЫ";
 }
+document.getElementById("languageEn").addEventListener("click",()=>setLanguage("en"));
+document.getElementById("languageRu").addEventListener("click",()=>setLanguage("ru"));
+onLanguageChange(refreshLanguage);refreshLanguage();
+initialState=captureState();
 requestAnimationFrame(frame);
 
 // Module exports for the offline traversal regression; no browser debug globals.
-export { player, progress, notes, webNotes, reader, arcade, available, openInteraction, updateStoryTriggers, findNearbyTarget, sound, beginGame, showMenu, modemHelp };
+export { player, progress, notes, webNotes, reader, arcade, available, openInteraction, updateStoryTriggers, findNearbyTarget, sound, beginGame, showMenu, modemHelp, captureState, restoreState, saveGame };
