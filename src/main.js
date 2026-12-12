@@ -1,16 +1,16 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=modemintro1";
-import { createPlayer, updatePlayer, hasClearedGate } from "./player.js?v=adalimb3";
-import { MenuBackdrop } from "./menu-backdrop.js?v=modemintro1";
-import { MatrixRenderer } from "./renderer.js?v=modemintro1";
-import { NoteReader } from "./interaction.js?v=modemintro1";
-import { ArcadePanel } from "./arcade.js?v=modemintro1";
-import { Soundscape } from "./audio.js?v=modemintro1";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=adaopening2";
+import { createPlayer, updatePlayer, hasClearedGate } from "./player.js?v=adaopening2";
+import { MenuBackdrop } from "./menu-backdrop.js?v=adaopening2";
+import { MatrixRenderer } from "./renderer.js?v=adaopening2";
+import { NoteReader } from "./interaction.js?v=adaopening2";
+import { ArcadePanel } from "./arcade.js?v=adaopening2";
+import { Soundscape } from "./audio.js?v=adaopening2";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=modemintro1";
-import { STORY_TEXT } from "./story-text.js?v=modemintro1";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=adaopening2";
+import { STORY_TEXT } from "./story-text.js?v=adaopening2";
 
-import {EN} from './story-en.js?v=modemintro1';
-import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=modemintro1';
+import {EN} from './story-en.js?v=adaopening2';
+import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=adaopening2';
 const canvas=document.getElementById("world");
 const player=createPlayer();
 let renderer;
@@ -20,7 +20,7 @@ catch(error){const isWebGL=/webgl/i.test(error.message);const message=translated
 const reader=new NoteReader();
 const arcade=new ArcadePanel();
 const sound=new Soundscape();
-sound.loadMedia("./media.json?v=modemintro1");
+sound.loadMedia("./media.json?v=adaopening2");
 reader.onClose=()=>sound.stopVoice();
 arcade.onTerminalPress=()=>sound.cue("terminal");
 arcade.onCue=name=>sound.cue(name);
@@ -43,10 +43,7 @@ const progress={
 };
 
 const notes={
- adaFirst:{id:"ada-first-dialogue",title:"АДА",cue:"whisper",body:txt(
- "— Ты долго спал. Не вставай резко — тут пол не всегда под ногами, где ты его оставил.",
- "— Я Ада. Ты меня знаешь. Просто сначала вспомни, а потом спорь.",
- "— Здесь всё построено из твоего. Даже тишина.")},
+ adaFirst:{id:"ada-first-dialogue",title:"АДА",cue:"whisper",body:"Не удивляйся. Не делай быстрых движений. Ты Джек. Ты дома.\n\nЕсли это можно назвать домом.\n\nЯ Ада. Ты меня знаешь. Много лет знаешь. Вспоминай, а потом спорь.\n\nЗдесь всё построено из частей тебя. Даже тишина."},
  note1:{id:"jack-note-1",title:"ЗАПИСКА 01 // СПАВН",style:"typed",body:txt(
  "Меня зовут Джек. Мне 41 год. Я программист.",
  "Здесь тихо. Здесь нет окон, но есть свет. Свет без источника — это неправильно. Фиксирую, чтобы потом разобраться.",

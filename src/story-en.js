@@ -2,9 +2,13 @@
 export const EN={
 'ui-044':'Ada Limb',
 'caption-016':'Ada Limb',
-'ada-first-dialogue':`You've been asleep a long time. Don't get up too fast. The floor here isn't always where you left it.
-I'm Ada. You know me. Just remember first. Argue later.
-Everything here is made of you. Even the silence.`,
+'ada-first-dialogue':`Don't look so surprised. No sudden movements. You're Jack. You're home.
+
+If you can call this home.
+
+I'm Ada. You know me. You've known me for years. Remember first. Argue later.
+
+Everything here is built from pieces of you. Even the silence.`,
 'jack-note-1':`My name is Jack. I'm forty-one. I'm a programmer.
 It's quiet here. No windows, but there is light. Light without a source. That's wrong. Making a note of it so I can work it out later.
 If I'm writing this down, I must believe there will be a later.
