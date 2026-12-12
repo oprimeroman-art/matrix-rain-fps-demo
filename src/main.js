@@ -3,7 +3,7 @@ import { createPlayer, updatePlayer } from "./player.js?v=menu1";
 import { MatrixRenderer } from "./renderer.js?v=menu1";
 import { NoteReader } from "./interaction.js?v=menu1";
 import { ArcadePanel } from "./arcade.js?v=menu1";
-import { Soundscape } from "./audio.js?v=menu1";
+import { Soundscape } from "./audio.js?v=audio2";
 
 import { clearInteractionRay, adaMark } from "./spatial.js?v=menu1";
 import { STORY_TEXT } from "./story-text.js?v=menu1";

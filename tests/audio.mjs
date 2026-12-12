@@ -23,7 +23,7 @@ const mediaConfig=JSON.parse(readFileSync('media.json','utf8'));
 const adaVoiceOrder=['ada-first-dialogue','ada-snake-dialogue','ada-cheat-dialogue','ada-middle-dialogue','ada-february-dialogue','ada-diagnosis-dialogue','ada-terminal-dialogue','ada-corridor-echo','ada-doorless-dialogue','ada-final-dialogue','ada-ending-dialogue'];
 assert.deepEqual(Object.keys(mediaConfig.voices),adaVoiceOrder);
 assert.equal(mediaConfig.music,'./assets/audio/mainthem.mp3');
-const {Soundscape,SAMPLE_FILES}=await import('../src/audio.js?v=menu1');
+const {Soundscape,SAMPLE_FILES}=await import('../src/audio.js?v=audio2');
 const s=new Soundscape();s.startAmbient();await s.ready;assert.equal(s.buffers.size,SAMPLE_FILES.length);
 s.media={music:'./assets/audio/mainthem.mp3',voices:{'ada-first-dialogue':'./assets/audio/ada/a1.mp3'}};
 s.setVolumes({music:.3,ambience:.4,voice:.7},{persist:false});
