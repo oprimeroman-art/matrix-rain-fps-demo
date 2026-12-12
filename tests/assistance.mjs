@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 const noop=()=>{},ctx=new Proxy({measureText:t=>({width:t.length*8})},{get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)}),nodes=new Map();
 globalThis.document={getElementById(id){if(!nodes.has(id))nodes.set(id,{hidden:true,textContent:'',width:480,height:480,addEventListener:noop,getContext:()=>ctx});return nodes.get(id);}};
-const {ArcadePanel}=await import('../src/arcade.js?v=help1');
+const {ArcadePanel}=await import('../src/arcade.js?v=help2');
 const panel=new ArcadePanel();
 const key=(code,key='')=>panel.handleKey({code,key,preventDefault:noop});
 const type=text=>{for(const keyValue of text)key('KeyX',keyValue);};
@@ -18,5 +18,5 @@ for(const command of ['ATDT0199','2']){
 open('lan');key('Enter');assert(!panel.assistanceReady());key('Enter');assert(panel.assistanceReady());key('Digit1','1');assert(panel.lanConnected(),'Ada really joins the connectors');assert(panel.state.completed);key('Enter');
 open('route');key('Enter');key('Enter');assert(panel.assistanceReady());key('Numpad1','1');assert.deepEqual(panel.state.network,[1,1,1]);assert(panel.state.completed);key('Enter');
 open('bbs');key('Enter');key('Enter');assert(panel.assistanceReady());key('Digit3','3');assert(panel.state.opened&&!panel.state.over,'Shortcut opens the historical messages instead of skipping them');key('Enter');key('Enter');
-open('homepage');key('Digit4','4');key('Enter');key('Digit2','2');assert(panel.assistanceReady());key('Enter');key('Digit3','3');assert.equal(panel.state.page,'guestbook');assert(!panel.state.over,'Ada guestbook entry must still be read');key('Enter');key('Enter');
+open('homepage');key('Digit4','4');key('Enter');key('Digit2','2');assert(panel.assistanceReady());key('Digit3','3');assert.equal(panel.state.page,'guestbook');assert(!panel.state.over,'Ada guestbook entry must still be read');key('Enter');key('Enter');
 console.log('PASS accessible Internet: errors, Russian input, persistent Ada help, expert commands, short controls, real solved states, readable archives');

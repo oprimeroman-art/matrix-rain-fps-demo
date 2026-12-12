@@ -18,7 +18,7 @@ globalThis.Audio=class{constructor(src){this.src=src;this.volume=1;this.loop=fal
 globalThis.requestAnimationFrame=fn=>(frames.push(fn),frames.length);
 globalThis.cancelAnimationFrame=noop;
 globalThis.fetch=async()=>({ok:true,json:async()=>({}),arrayBuffer:async()=>new ArrayBuffer(16)});
-const game=await import('../src/main.js?v=help1');
+const game=await import('../src/main.js?v=help2');
 const world=await import('../src/world.js?v=linear1');
 const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=linear1');
 const {updatePlayer,MOVE_SPEED}=await import('../src/player.js?v=linear1');

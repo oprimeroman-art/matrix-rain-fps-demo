@@ -2,7 +2,7 @@ import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, isSolid
 import { createPlayer, updatePlayer } from "./player.js?v=linear1";
 import { MatrixRenderer } from "./renderer.js?v=linear1";
 import { NoteReader } from "./interaction.js?v=menu1";
-import { ArcadePanel } from "./arcade.js?v=help1";
+import { ArcadePanel } from "./arcade.js?v=help2";
 import { Soundscape } from "./audio.js?v=linear1";
 
 import { clearInteractionRay, adaMark } from "./spatial.js?v=linear1";

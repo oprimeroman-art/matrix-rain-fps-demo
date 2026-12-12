@@ -361,9 +361,9 @@ export class ArcadePanel{
       return true;
     }
     if(this.mode==="homepage"){
+      const digit=/^(?:Digit|Numpad)([1234])$/.exec(e.code)?.[1];
+      if(digit){s.page="home";s.selected=Number(digit)-1;e={...e,code:"Enter"};}
       if(s.page==="home"){
-        const digit=/^(?:Digit|Numpad)([1234])$/.exec(e.code)?.[1];
-        if(digit){s.selected=Number(digit)-1;e={...e,code:"Enter"};}
         if(e.code==="ArrowUp")s.selected=(s.selected+3)%4;
         if(e.code==="ArrowDown")s.selected=(s.selected+1)%4;
         if(e.code==="Enter"){
