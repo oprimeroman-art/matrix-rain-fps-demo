@@ -18,7 +18,7 @@ globalThis.Audio=class{constructor(src){this.src=src;this.volume=1;this.loop=fal
 globalThis.requestAnimationFrame=fn=>(frames.push(fn),frames.length);
 globalThis.cancelAnimationFrame=noop;
 globalThis.fetch=async()=>({ok:true,json:async()=>({}),arrayBuffer:async()=>new ArrayBuffer(16)});
-const game=await import('../src/main.js?v=linear1');
+const game=await import('../src/main.js?v=linear2');
 const world=await import('../src/world.js?v=linear1');
 const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=linear1');
 const {updatePlayer,MOVE_SPEED}=await import('../src/player.js?v=linear1');
@@ -80,7 +80,9 @@ function walkTo(target){
 }
 function interact(type){
  const t=world.INTERACTABLES.find(t=>t.type===type);assert(t&&available(t),'Unavailable '+type);
- walkTo(t);assert(clearInteractionRay(player,t),'Occluded '+type);
+ walkTo(t);
+ if(["dialup","lan","route","bbs","homepage"].includes(type))player.pitch=.7; // A natural glance at the title above the equipment.
+ assert(clearInteractionRay(player,t),'Occluded '+type);
  assert.equal(game.findNearbyTarget()?.id,t.id,'Reticle target '+type);
  key("KeyE");
 }

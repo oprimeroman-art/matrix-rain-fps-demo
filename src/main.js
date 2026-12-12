@@ -664,7 +664,10 @@ function findNearbyTarget(){
   if(horizontalError>.52)continue;
   const targetPitch=Math.atan2((target.z??1.25)-EYE_HEIGHT,distance);
   const verticalError=Math.abs(targetPitch-(player.pitch||0));
-  if(verticalError>.64||!clearInteractionRay(player,target))continue;
+  // A whole workstation is usable while looking at its equipment or title,
+  // not just at an exact low screen pixel. Walls still use the real control point.
+  const verticalLimit=["dialup","lan","route","bbs","homepage"].includes(target.type)?1.2:.64;
+  if(verticalError>verticalLimit||!clearInteractionRay(player,target))continue;
   const score=distance+horizontalError*2+verticalError+(target.type==="ada"&&!progress.adaAvailable?3:0);
   if(score<bestScore){best=target;bestScore=score;}
  }
