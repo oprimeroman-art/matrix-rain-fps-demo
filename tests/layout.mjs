@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {PLAN,MAP,GATES,PLACEMENTS,PLAYER_COLLISIONS,INTERACTABLES,ROOM_FRAMES,LINKS,ROUTE} from '../src/world.js?v=adalimb2';
+import {PLAN,MAP,GATES,PLACEMENTS,PLAYER_COLLISIONS,INTERACTABLES,ROOM_FRAMES,LINKS,ROUTE} from '../src/world.js?v=enteronly1';
 const nonSolid=new Set(['frame','wallClock','arcadeWall','emptyWall','speaker','lifePortal','stayPortal','inlay','crosswalk','constructionPortal','patchPanel','webBanner','bbsPanel','webBadges','webBackPanel','internetHeader','chapterHeader','bbsHeader']);
 const gated=new Set(Object.values(GATES).flat().map(([x,y])=>x+','+y));
 assert.equal(PLAN.length,17,'13 original rooms plus four Old Internet rooms');

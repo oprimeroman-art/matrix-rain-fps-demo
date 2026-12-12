@@ -19,10 +19,10 @@ globalThis.Audio=class{constructor(src){this.src=src;this.volume=1;this.loop=fal
 globalThis.requestAnimationFrame=fn=>(frames.push(fn),frames.length);
 globalThis.cancelAnimationFrame=noop;
 globalThis.fetch=async()=>({ok:true,json:async()=>JSON.parse(readFileSync(new URL('../media.json',import.meta.url),'utf8')),arrayBuffer:async()=>new ArrayBuffer(16)});
-const game=await import('../src/main.js?v=adalimb2');
-const world=await import('../src/world.js?v=adalimb2');
-const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=adalimb2');
-const {updatePlayer,MOVE_SPEED}=await import('../src/player.js?v=adalimb2');
+const game=await import('../src/main.js?v=enteronly1');
+const world=await import('../src/world.js?v=enteronly1');
+const {clearInteractionRay,canStand}=await import('../src/spatial.js?v=enteronly1');
+const {updatePlayer,MOVE_SPEED}=await import('../src/player.js?v=enteronly1');
 const {player,progress,reader,arcade,available,openInteraction,updateStoryTriggers}=game;
 assert.equal(MOVE_SPEED,2.16,'Walking speed is increased by 20%');
 const speedProbe={x:0,y:0,angle:0,pitch:0};updatePlayer(speedProbe,{forward:1,strafe:0,turn:0,mouseDelta:0,mouseDeltaY:0},.04,()=>false);assert(Math.abs(speedProbe.x-.0864)<1e-10,'Forward speed uses the 2.16 units/s constant');
@@ -44,8 +44,8 @@ game.beginGame(false);assert.equal(available(world.INTERACTABLES.find(t=>t.type=
 let traversed=0;const visited=new Set();
 function key(code,keyValue){const value=keyValue??(code==='Digit4'?'4':code.startsWith('Key')?code.slice(3).toLowerCase():'');events.keydown({code,key:value,preventDefault:noop,repeat:false});events.keyup({code});}
 function typeText(value){for(const ch of value){const code=/[A-Z]/.test(ch)?'Key'+ch:/[0-9]/.test(ch)?'Digit'+ch:'Space';key(code,ch);}}
-function finishArcade(){assert(arcade.isOpen,'Expected arcade panel');key('Enter');advance(600);}
-function close(){assert(reader.isOpen,'Expected text screen');key('Enter');key('Enter');advance(600);}
+function finishArcade(){assert(arcade.isOpen,'Expected arcade panel');key('Escape');key('Space');assert(arcade.isOpen,'Only Enter closes a completed minigame');key('Enter');advance(600);}
+function close(){assert(reader.isOpen,'Expected text screen');const id=reader.activeNote.id;key('Escape');key('Space');assert(reader.isOpen&&reader.activeNote.id===id,'Escape and Space cannot dismiss '+id);key('Enter');key('Enter');advance(600);}
 // A continuous 20cm navigation lattice, checked with the actual player radius.
 const STEP=.2,N=Math.ceil(world.MAP[0].length/.2)+2,M=Math.ceil(world.MAP.length/.2)+2;
 function free(x,y){const r=.191;return [[-r,-r],[-r,r],[r,-r],[r,r]].every(([dx,dy])=>!world.isSolid(x+dx,y+dy));}
@@ -93,13 +93,13 @@ const seenText=[];const openReader=reader.open.bind(reader);reader.open=note=>{s
 const gateClosed=name=>world.GATES[name].every(([x,y])=>world.MAP[y][x]==='#');
 const gateOpen=name=>world.GATES[name].every(([x,y])=>world.MAP[y][x]==='.');
 assert(gateClosed('wakeDialup'));
-interact('ada');close();interact('ada');assert(reader.activeNote.id.startsWith('ada-repeat-'));close();interact('thought1');close();interact('snake');
-key('Escape');assert(!progress.snakeDone,'Cancelling snake must not advance story');interact('snake');
+interact('ada');close();interact('ada');assert(reader.activeNote.id.startsWith('ada-repeat-'));close();interact('thought1');close();interact('ada');assert.equal(reader.activeNote.id,'ada-snake-invitation');close();interact('snake');
+key('Escape');assert(arcade.isOpen&&!progress.snakeDone,'Escape leaves snake open without advancing the story');
 key('ArrowRight');advance(13000);key('Enter');close();
 assert.equal(reader.activeNote?.id,'ada-snake-dialogue');close();
 assert(gateOpen('wakeDialup'));assert(gateClosed('dialupTerminal'),'No bypass of the modem room');
 interact('dialup');
-key('Escape');assert(!progress.dialupDone);interact('dialup');
+key('Escape');assert(arcade.isOpen&&!progress.dialupDone,'Escape cannot cancel the modem');
 typeText('NOPE');key('Enter');assert(!progress.dialupDone&&!arcade.state.completed);
 if(process.argv.includes('--assisted')){
  typeText('не знаю');key('Enter');advance(600);
@@ -111,7 +111,7 @@ if(process.argv.includes('--assisted')){
 finishArcade();
 assert.equal(reader.activeNote.id,'jack-note-16');assert(gateClosed('dialupTerminal'),'Thought is read before the next exit opens');close();
 assert(gateOpen('dialupTerminal'));
-interact('terminal4');for(const n of ['1','2','3','5','6','7','8','9','0']){arcade.pressTerminalDigit(n);assert(!progress.terminal4Used);}
+interact('ada');assert.equal(reader.activeNote.id,'ada-terminal-four-guidance');close();interact('terminal4');for(const n of ['1','2','3','5','6','7','8','9','0']){arcade.pressTerminalDigit(n);assert(!progress.terminal4Used);}
 key('Digit4');advance(4000);close();interact('vase');close();interact('backup');close();
 assert(gateOpen('officeLan'));assert(gateClosed('lanArchive'),'LAN is on the only onward route');
 interact('lan');key('Enter');assert(!progress.lanDone);
@@ -162,7 +162,7 @@ assert.equal(spokenIds.filter(id=>id==='ada-old-internet-dialup-help').length,pr
 for(const [before,after] of [['jack-note-2','jack-note-16'],['jack-note-16','jack-note-3'],['jack-note-5','jack-note-17'],['jack-note-17','ada-cheat-dialogue'],['jack-note-6','jack-note-18'],['jack-note-18','jack-note-19'],['jack-note-19','jack-note-20'],['jack-note-20','jack-note-7']])assert(seenText.indexOf(before)<seenText.indexOf(after),'Linear story order: '+before+' before '+after);
 const actualRooms=[...visited].filter(id=>id!=='passage');assert.deepEqual(actualRooms,world.ROUTE,'Continuous walking follows the authored room sequence'); // 17 rooms and connecting passages
 // STORY 6 dialogue fixture includes the previously requested empty-wall correction.
-const {STORY_TEXT}=await import('../src/story-text.js?v=adalimb2');
+const {STORY_TEXT}=await import('../src/story-text.js?v=enteronly1');
 const sourceById=new Map(STORY_TEXT.map(block=>[block.id,block]));
 function verifyText(value){
  if(!value||typeof value!=='object')return;
@@ -175,7 +175,7 @@ function verifyText(value){
  else for(const child of Object.values(value))if(child&&typeof child==='object')verifyText(child);
 }
 verifyText(game.notes);verifyText(game.webNotes);
-assert.equal(STORY_TEXT.filter(x=>x.role==='Ада'&&!x.id.startsWith('ada-repeat-')).length,11);
+assert.equal(STORY_TEXT.filter(x=>x.role==='Ада'&&!x.id.startsWith('ada-repeat-')).length,13);
 assert.equal(Object.values(game.webNotes).filter(n=>n.id.startsWith('jack-note-')).length,5);
 for(const n of Object.values(game.webNotes))assert(!n.cue,"Jack Internet memories and historical records must remain silent");
-console.log(JSON.stringify({result:'PASS',endings:2,locations:[...visited],walkedMetres:Math.round(traversed),props:world.FURNITURE.length,correctedTextBlocks:STORY_TEXT.length,adaVoiceBlocks:11}));
+console.log(JSON.stringify({result:'PASS',endings:2,locations:[...visited],walkedMetres:Math.round(traversed),props:world.FURNITURE.length,correctedTextBlocks:STORY_TEXT.length,adaVoiceBlocks:13}));

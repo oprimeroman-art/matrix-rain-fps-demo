@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { GATES, ROOM_FRAMES } from '../src/world.js?v=adalimb2';
-import { PLAYER_RADIUS, GATE_CLEARANCE, hasClearedGate } from '../src/player.js?v=adalimb2';
+import { GATES, ROOM_FRAMES } from '../src/world.js?v=enteronly1';
+import { PLAYER_RADIUS, GATE_CLEARANCE, hasClearedGate } from '../src/player.js?v=enteronly1';
 
 const main=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
 assert.match(main,/locationAt\(player\.x,player\.y\)===\"doorless\"&&hasClearedGate\(player,GATES\.rainDoorless\)/,'The doorless story trigger must wait for safe gate clearance');

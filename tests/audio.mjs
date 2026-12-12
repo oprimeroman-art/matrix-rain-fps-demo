@@ -28,10 +28,10 @@ const adaVoiceOrder=['ada-first-dialogue','ada-snake-dialogue','ada-cheat-dialog
 assert.deepEqual(Object.keys(mediaConfig.voices).slice(0,11),adaVoiceOrder);
 assert.ok(mediaConfig.music.endsWith('/mainthem.mp3'));
 assert.ok(Object.values(mediaConfig.voices).every(url=>url.startsWith('./assets/audio/ada/')));
-assert.deepEqual(Object.values(mediaConfig.voices).slice(0,11).map(url=>url.split('/').pop()),Array.from({length:11},(_,i)=>'a'+(i+1)+'.mp3'));
-const {Soundscape,SAMPLE_FILES}=await import('../src/audio.js?v=adalimb2');
+assert.deepEqual(Object.values(mediaConfig.voices).slice(0,11).map(url=>url.split('/').pop()),Array.from({length:11},(_,i)=>i===0?'a1-v2.mp3':'a'+(i+1)+'.mp3'));
+const {Soundscape,SAMPLE_FILES}=await import('../src/audio.js?v=enteronly1');
 const s=new Soundscape();
-const manifestLoading=s.loadMedia('./media.json?v=audio5');
+const manifestLoading=s.loadMedia('./media.json?v=enteronly1');
 s.startAmbient();
 s.startMusic(); // Music must start correctly even if the manifest request is still pending.
 assert.equal(s.music.src,mediaConfig.music);

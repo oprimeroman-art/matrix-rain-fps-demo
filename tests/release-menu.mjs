@@ -19,9 +19,9 @@ globalThis.Audio=class{constructor(src){this.src=src;this.volume=1;this.loop=fal
 globalThis.requestAnimationFrame=fn=>(frames.push(fn),frames.length);
 globalThis.cancelAnimationFrame=noop;
 globalThis.fetch=async()=>({ok:true,json:async()=>JSON.parse(readFileSync(new URL('../media.json',import.meta.url),'utf8')),arrayBuffer:async()=>new ArrayBuffer(16)});
-const game=await import('../src/main.js?v=adalimb2');
-const world=await import('../src/world.js?v=adalimb2');
-const {getLanguage,setLanguage,story,localizeNote}=await import('../src/i18n.js?v=adalimb2');
+const game=await import('../src/main.js?v=enteronly1');
+const world=await import('../src/world.js?v=enteronly1');
+const {getLanguage,setLanguage,story,localizeNote}=await import('../src/i18n.js?v=enteronly1');
 assert.equal(getLanguage(),'en');assert.equal(game.available(world.INTERACTABLES[0]),false);assert.equal(node('menuStart').hidden,true);
 node('menuNew').listeners.click();assert.equal(game.progress.metAda,false);assert.equal(game.available(world.INTERACTABLES[0]),true);
 game.progress.metAda=true;game.player.x+=.2;game.saveGame();const stored=JSON.parse(savedSettings['dead-node-progress-release1']);assert(stored.progress.metAda);
