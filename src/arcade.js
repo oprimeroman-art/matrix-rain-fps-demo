@@ -16,11 +16,16 @@ export class ArcadePanel{
     this.title=document.getElementById("arcadeTitle");
     this.status=document.getElementById("arcadeStatus");
     this.help=document.getElementById("arcadeHelp");
+    this.keypad=document.getElementById("terminalKeypad");
+    this.keypad.addEventListener("click",event=>{
+      const button=event.target.closest("button[data-digit]");
+      if(button)this.pressTerminalDigit(button.dataset.digit);
+    });
     this.isOpen=false;this.mode=null;this.timer=0;this.pendingTimeout=0;this.callback=null;this.state=null;this.onTerminalPress=null;this.onCue=null;
   }
   open(mode,callback){
     this.close(false);
-    this.isOpen=true;this.mode=mode;this.callback=callback;this.overlay.hidden=false;
+    this.isOpen=true;this.mode=mode;this.callback=callback;this.overlay.hidden=false;this.keypad.hidden=mode!=="terminal";
     this.onCue?.("screen-on");
     this.canvas.width=480;this.canvas.height=mode==="snake"?360:480;
     if(mode==="snake"){
@@ -45,16 +50,12 @@ export class ArcadePanel{
   }
   handleKey(e){
     if(!this.isOpen)return false;
+    if(this.mode==="terminal"&&(e.code==="Tab"||(["Enter","Space"].includes(e.code)&&e.target?.closest?.("button[data-digit]"))))return true;
     e.preventDefault();
     if(e.code==="Escape"){this.close(false);return true;}
     if(this.mode==="terminal"){
-      if(!this.state.fired&&(e.code==="Digit4"||e.code==="Numpad4"||e.key==="4")){
-        this.state.fired=true;
-        if(this.onTerminalPress)this.onTerminalPress();
-        this.status.textContent="ГОТОВО · ПОТЕРЯНО: 1 ЗАПИСЬ";
-        this.drawTerminalResult();
-        this.pendingTimeout=setTimeout(()=>this.close(true),3800);
-      }
+      const digit=/^(?:Digit|Numpad)([0-9])$/.exec(e.code)?.[1]||(/^[0-9]$/.test(e.key)?e.key:null);
+      if(digit!==null)this.pressTerminalDigit(digit);
       return true;
     }
     if(this.state.over){
@@ -86,11 +87,21 @@ export class ArcadePanel{
     }
     return true;
   }
+  pressTerminalDigit(digit){
+    if(!this.isOpen||this.mode!=="terminal"||this.state.fired||!/^[0-9]$/.test(digit))return;
+    if(digit!=="4"){
+      this.onCue?.("key");this.status.textContent="ВВЕДЕНО: "+digit+" · ОЖИДАЕТСЯ: 4";return;
+    }
+    this.state.fired=true;this.keypad.hidden=true;
+    if(this.onTerminalPress)this.onTerminalPress();
+    this.status.textContent="ГОТОВО · ПОТЕРЯНО: 1 ЗАПИСЬ";this.drawTerminalResult();
+    this.pendingTimeout=setTimeout(()=>this.close(true),3800);
+  }
   close(success=false){
     clearInterval(this.timer);this.timer=0;
     if(this.pendingTimeout){clearTimeout(this.pendingTimeout);this.pendingTimeout=0;}
     if(!this.isOpen)return;
-    this.isOpen=false;this.overlay.hidden=true;this.onCue?.("screen-off");
+    this.isOpen=false;this.overlay.hidden=true;this.keypad.hidden=true;this.onCue?.("screen-off");
     const cb=this.callback;this.callback=null;this.mode=null;this.state=null;
     if(cb)cb(!!success);
   }
@@ -228,8 +239,8 @@ export class ArcadePanel{
     c.fillStyle="#000";c.fillRect(0,0,w,h);
     c.strokeStyle="#087a2b";c.lineWidth=2;c.strokeRect(18,18,w-36,h-36);
     c.fillStyle="#087a2b";c.font="14px monospace";c.textAlign="left";c.fillText("SYSTEM INPUT // NODE 04",36,58);
-    c.fillStyle="#72ff9a";c.font="bold 48px monospace";c.textAlign="center";c.fillText("4",w/2,h/2+16);
-    c.fillStyle="#00e84a";c.font="13px monospace";c.fillText("PRESS THE KEY",w/2,h/2+62);
+    c.fillStyle="#72ff9a";c.font="bold 48px monospace";c.textAlign="center";c.fillText("4",w/2,h*.29);
+    c.fillStyle="#00e84a";c.font="13px monospace";c.fillText("ВВЕДИТЕ КОМАНДУ",w/2,h*.38);
   }
   drawTerminalResult(){
     const c=this.ctx,w=this.canvas.width,h=this.canvas.height;

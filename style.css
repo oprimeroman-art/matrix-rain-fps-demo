@@ -157,3 +157,11 @@ body.space-change::after{opacity:1;transition:none}
 .endingFrame{margin:24px auto}
 @media(max-height:560px){.noteText{font-size:13px;line-height:1.55}.noteTitle{margin-bottom:14px}.noteFooter{margin-top:20px}}
 @media(prefers-reduced-motion:reduce){.noteText,#noteHint,.noteText::after{animation:none!important}body::after{transition:none}}
+
+.arcadeDisplay{position:relative;width:min(480px,82vw,58vh);margin:18px auto 12px}
+.arcadeDisplay #arcadeCanvas{width:100%;margin:0}
+#terminalKeypad{position:absolute;left:50%;top:46%;transform:translateX(-50%);width:58%;height:44%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:clamp(4px,1vw,10px)}
+#terminalKeypad[hidden]{display:none}
+#terminalKeypad button{appearance:none;min-width:0;min-height:0;border:1px solid #087a2b;background:#000;color:#72ff9a;font:clamp(15px,3vh,25px)/1 Consolas,monospace;cursor:pointer;padding:0;transition:border-color .12s,background .12s}
+#terminalKeypad button:hover,#terminalKeypad button:focus-visible{outline:1px solid #00e84a;outline-offset:2px;background:#06210d;border-color:#00e84a}
+#terminalKeypad button:active{background:#087a2b;color:#000}

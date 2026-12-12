@@ -2,7 +2,7 @@ import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, isSolid, setTi
 import { createPlayer, updatePlayer } from "./player.js?v=polish6";
 import { MatrixRenderer } from "./renderer.js?v=polish6";
 import { NoteReader } from "./interaction.js?v=polish6";
-import { ArcadePanel } from "./arcade.js?v=polish6";
+import { ArcadePanel } from "./arcade.js?v=keypad1";
 import { Soundscape } from "./audio.js?v=polish6";
 
 import { clearInteractionRay, adaMark } from "./spatial.js?v=polish6";

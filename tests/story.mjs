@@ -68,7 +68,9 @@ assert(!clearInteractionRay({x:8.5,y:4.5,z:1.68},{x:11.5,y:4.5,z:1.2}),'Closed p
 interact('ada');close();interact('ada');assert(reader.activeNote.id.startsWith('ada-repeat-'));close();interact('thought1');close();interact('snake');
 key('Escape');assert(!progress.snakeDone,'Cancelling snake must not advance story');interact('snake');
 key('ArrowRight');advance(13000);key('Enter');close();
-assert.equal(reader.activeNote?.id,'ada-snake-dialogue','Snake reply comes from offscreen');close();interact('terminal4');key('Digit4');advance(4000);close();
+assert.equal(reader.activeNote?.id,'ada-snake-dialogue','Snake reply comes from offscreen');close();interact('terminal4');
+for(const n of ['1','2','3','5','6','7','8','9','0']){arcade.pressTerminalDigit(n);assert.equal(arcade.state.fired,false);assert.equal(progress.terminal4Used,false);}
+key('Digit4');advance(4000);close();
 interact('vase');close();interact('backup');close();interact('tetris');
 key('Space');key('ArrowUp');key('KeyG');advance(700);key('Enter');advance(600);
 interact('ada');close();interact('ada');close();
