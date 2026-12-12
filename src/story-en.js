@@ -109,9 +109,10 @@ I'll wait for you the way you waited for me those three days, staring at the wal
 'ada-repeat-3':`Quiet. Listen to the walls. Sometimes they repeat what we say. Sometimes they speak for us.`,
 'jack-note-16':`1999. Sixteen years old.
 I connected my first modem to the phone line myself. At night, so I wouldn't disturb anyone.
-At first it was quiet. Then it started screaming, as if two machines were arguing over which one was in charge.
-I sat beside it, waiting for the word CONNECT.
-Back then, I thought the whole world was on the other side of that sound.`,
+At first it was silent. Then it started making noise, followed by an awful screech. I covered it with a pillow.
+
+Then I'd sit and wait for the word CONNECT.
+Back then, it felt like the whole world was waiting on the other side of that sound.`,
 'jack-note-17':`2001. Three computers, one hub and a cable along the skirting board.
 The network worked as long as every contact held. One bad crimp, and nobody could see anybody else.
 I liked knowing where a fault lived. A wire. A port. A particular reason.

@@ -1,5 +1,5 @@
-import {ui,onLanguageChange} from './i18n.js?v=snakeinvite1';
-import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=snakeinvite1";
+import {ui,onLanguageChange} from './i18n.js?v=modemtext2';
+import { ROOM_HEIGHT, EYE_HEIGHT } from "./world.js?v=modemtext2";
 import { ECHO_VERTEX_COUNT, ECHO_INDEX_COUNT, ECHO_POSITION_SCALE, ECHO_UV_SCALE, ECHO_MESH_DATA } from "./echo-human.js";
 
 // One metric coordinate system, one perspective projection, real depth testing.

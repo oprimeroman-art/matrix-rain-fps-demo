@@ -1,16 +1,16 @@
-import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=snakeinvite1";
-import { createPlayer, updatePlayer, hasClearedGate } from "./player.js?v=snakeinvite1";
-import { MenuBackdrop } from "./menu-backdrop.js?v=snakeinvite1";
-import { MatrixRenderer } from "./renderer.js?v=snakeinvite1";
-import { NoteReader } from "./interaction.js?v=snakeinvite1";
-import { ArcadePanel } from "./arcade.js?v=snakeinvite1";
-import { Soundscape } from "./audio.js?v=snakeinvite1";
+import { MAP, NOTES, FURNITURE, INTERACTABLES, GATES, EYE_HEIGHT, MARKS, PLAYER_COLLISIONS, isSolid, setTile, moveAda, hideAda, setMemoryVisible, locationAt } from "./world.js?v=modemtext2";
+import { createPlayer, updatePlayer, hasClearedGate } from "./player.js?v=modemtext2";
+import { MenuBackdrop } from "./menu-backdrop.js?v=modemtext2";
+import { MatrixRenderer } from "./renderer.js?v=modemtext2";
+import { NoteReader } from "./interaction.js?v=modemtext2";
+import { ArcadePanel } from "./arcade.js?v=modemtext2";
+import { Soundscape } from "./audio.js?v=modemtext2";
 
-import { clearInteractionRay, adaMark } from "./spatial.js?v=snakeinvite1";
-import { STORY_TEXT } from "./story-text.js?v=snakeinvite1";
+import { clearInteractionRay, adaMark } from "./spatial.js?v=modemtext2";
+import { STORY_TEXT } from "./story-text.js?v=modemtext2";
 
-import {EN} from './story-en.js?v=snakeinvite1';
-import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=snakeinvite1';
+import {EN} from './story-en.js?v=modemtext2';
+import {getLanguage,setLanguage,onLanguageChange,t,story as translatedStory,ui} from './i18n.js?v=modemtext2';
 const canvas=document.getElementById("world");
 const player=createPlayer();
 let renderer;
@@ -20,7 +20,7 @@ catch(error){const isWebGL=/webgl/i.test(error.message);const message=translated
 const reader=new NoteReader();
 const arcade=new ArcadePanel();
 const sound=new Soundscape();
-sound.loadMedia("./media.json?v=modemvoicefix1");
+sound.loadMedia("./media.json?v=modemtext2");
 reader.onClose=()=>sound.stopVoice();
 arcade.onTerminalPress=()=>sound.cue("terminal");
 arcade.onCue=name=>sound.cue(name);
@@ -289,13 +289,7 @@ const webNotes={
   "WAIT FOR: CONNECT 57600",
   "IF THE LINE FAILS: HANG UP AND TRY AGAIN."
  )},
- note16:{id:"jack-note-16",title:"ДЖЕК // 56K",style:"typed",body:txt(
-  "1999. Шестнадцать лет.",
-  "Первый модем я подключал к телефонной линии сам. Ночью, чтобы никому не мешать.",
-  "Он сначала молчал, потом начинал кричать так, будто два устройства спорили, кто из них главный.",
-  "Я сидел рядом и ждал слова CONNECT.",
-  "В тот момент мне казалось, что за этим звуком находится весь мир."
- )},
+ note16:{id:"jack-note-16",title:"ДЖЕК",style:"typed",body:"1999. Шестнадцать лет.\nПервый модем я подключал к телефонной линии сам. Ночью, чтобы никому не мешать.\nОн сначала молчал, потом начинал шуметь и издавать противный писк. Я закрывал его подушкой.\n\nА потом сидел и ждал слова CONNECT.\nВ тот момент мне казалось, что за этим звуком находится весь мир."},
  note17:{id:"jack-note-17",title:"ДЖЕК // ЛОКАЛЬНАЯ СЕТЬ",style:"typed",body:txt(
   "2001. Три компьютера, один хаб и кабель вдоль плинтуса.",
   "Сеть работала, пока каждый контакт был на месте. Один плохой обжим — и все переставали видеть друг друга.",
